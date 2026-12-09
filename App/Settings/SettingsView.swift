@@ -21,11 +21,8 @@ private struct HistorySettings: View {
 
 	var body: some View {
 		Section {
-			Picker("Keep measurements", selection: $retention) {
-				ForEach(HistoryRetention.allCases) { option in
-					Text(option.title)
-						.tag(option)
-				}
+			LabeledContent("Keep measurements") {
+				MenuField(title: "Keep measurements", selection: $retention, options: HistoryRetention.allCases.map { .init(value: $0, title: $0.title) })
 			}
 		} header: {
 			Text("History")

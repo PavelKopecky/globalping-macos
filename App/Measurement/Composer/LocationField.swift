@@ -180,7 +180,7 @@ private struct SuggestionPanel: View {
 			}
 		}
 		.frame(minWidth: 300, maxWidth: .infinity)
-		.gpFloatingGlass(in: .rect(cornerRadius: CornerRadius.card))
+		.gpFloatingPanel(in: .rect(cornerRadius: CornerRadius.card - 2))
 	}
 
 	private func row(_ suggestion: LocationSuggestion) -> some View {

@@ -9,11 +9,8 @@ struct GeneralSettings: View {
 
 	var body: some View {
 		Section {
-			Picker("Appearance", selection: $appearance) {
-				ForEach(AppAppearance.allCases) { option in
-					Text(option.title)
-						.tag(option)
-				}
+			LabeledContent("Appearance") {
+				MenuField(title: "Appearance", selection: $appearance, options: AppAppearance.allCases.map { .init(value: $0, title: $0.title) })
 			}
 			.onChange(of: appearance) {
 				appearance.apply()

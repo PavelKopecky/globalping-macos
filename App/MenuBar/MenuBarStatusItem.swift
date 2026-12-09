@@ -16,6 +16,8 @@ final class MenuBarStatusItem {
 	private let clickTarget = ClickTarget()
 	/// When the panel last closed by losing the keyboard, which a click on the item itself does first.
 	private var lastResignedKey: Date?
+	/// Whether the keyboard is in a dropdown of the panel, a child window, from which it comes back to the panel.
+	private var isKeyInDropdown = false
 
 	/// The gap between the menu bar and the panel.
 	private static let gap: CGFloat = 5
@@ -36,11 +38,15 @@ final class MenuBarStatusItem {
 		self.window = window
 
 		window.onResignKey = { [weak self] in
-			self?.lastResignedKey = .now
-			self?.close()
+			self?.closeUnlessKeyStaysInside()
 		}
-		window.onBecomeKey = { [panel] in
-			panel.didPresent()
+		window.onBecomeKey = { [weak self, panel] in
+			// The keyboard coming back from the panel's own dropdown is not the panel being opened.
+			if self?.isKeyInDropdown == true {
+				self?.isKeyInDropdown = false
+			} else {
+				panel.didPresent()
+			}
 		}
 		panel.onClose = { [weak self] in
 			self?.close()
@@ -74,6 +80,30 @@ final class MenuBarStatusItem {
 
 		window.makeKeyAndOrderFront(nil)
 		statusItem.button?.highlight(true)
+	}
+
+	/// Closes the panel once the keyboard has left it, unless it went to a dropdown of the panel, which is a child
+	/// window; then it closes when the keyboard leaves that for anything but the panel.
+	private func closeUnlessKeyStaysInside() {
+		Task { @MainActor in
+			guard let child = NSApp.keyWindow, child.parent === window else {
+				if !window.isKeyWindow {
+					isKeyInDropdown = false
+					lastResignedKey = .now
+					close()
+				}
+
+				return
+			}
+
+			isKeyInDropdown = true
+
+			for await _ in NotificationCenter.default.notifications(named: NSWindow.didResignKeyNotification, object: child).map({ _ in () }) {
+				break
+			}
+
+			closeUnlessKeyStaysInside()
+		}
 	}
 
 	func close() {

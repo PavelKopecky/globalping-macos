@@ -80,7 +80,8 @@ struct NumberField: View {
 	}
 }
 
-/// A choice from a short list in a field well, so it lines up with the text fields around it.
+/// A choice from a short list in a field well, so it lines up with the text fields around it. Its options open in
+/// the app's dropdown, the chosen one checked.
 struct MenuField<Value: Hashable>: View {
 	struct Option: Identifiable {
 		let value: Value
@@ -94,16 +95,12 @@ struct MenuField<Value: Hashable>: View {
 	let options: [Option]
 	var isInvalid = false
 
+	@State private var isOpen = false
+	@State private var width: CGFloat = 0
+
 	var body: some View {
-		Menu {
-			Picker(title, selection: $selection) {
-				ForEach(options) { option in
-					Text(option.title)
-						.tag(option.value)
-				}
-			}
-			.pickerStyle(.inline)
-			.labelsHidden()
+		Button {
+			isOpen.toggle()
 		} label: {
 			HStack(spacing: Spacing.small) {
 				Text(options.first { $0.value == selection }?.title ?? "")
@@ -113,13 +110,20 @@ struct MenuField<Value: Hashable>: View {
 					.font(.system(size: 10, weight: .semibold))
 					.foregroundStyle(.gpTextSecondary)
 			}
-			.gpFieldWell(isInvalid: isInvalid)
+			.gpFieldWell(isFocused: isOpen, isInvalid: isInvalid)
 			.contentShape(.rect)
 		}
-		.menuStyle(.button)
-		.buttonStyle(.plain)
-		.menuIndicator(.hidden)
+		.gpRowButtonStyle()
 		.fixedSize()
+		.onGeometryChange(for: CGFloat.self, of: \.size.width) { width = $0 }
+		.gpDropdown(isPresented: $isOpen) {
+			DropdownMenu(
+				entries: options.map { option in
+					.action(option.title, isOn: option.value == selection) { selection = option.value }
+				},
+				minWidth: width
+			)
+		}
 		.accessibilityLabel(title)
 		.accessibilityValue(options.first { $0.value == selection }?.title ?? "")
 	}

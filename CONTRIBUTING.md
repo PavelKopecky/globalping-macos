@@ -49,8 +49,10 @@ Set `GLOBALPING_TOKEN` to run it signed in.
 - Logic ported from the [globalping.io website](https://github.com/jsdelivr/globalping.io) is tested with expected
   values produced by running the website's function in Node on the same fixture.
 - Colours come from `App/Resources/Assets.xcassets` through `App/DesignSystem/Palette.swift` only. Content sits on
-  solid cards over a flat page; floating panels such as the location suggestions use Liquid Glass on macOS 26 and
-  later and a material before (`Surfaces.swift`, the only place with macOS 26 availability checks).
+  solid cards over a flat page; floating panels such as the dropdowns and the location suggestions are cards with a
+  stronger outline and a shadow (`gpFloatingPanel` in `Surfaces.swift`). Every select and button menu opens the app's
+  own dropdown (`gpDropdown` in `Components/Dropdown.swift`), never a system `Menu`, `Picker` or popover; right-click
+  context menus stay the system's.
 - Every third-party work that ships in the app gets an `Acknowledgement` (the About window) and its licence text in
   `App/Resources/Licenses/`.
 - Commit messages follow [Conventional Commits](https://www.conventionalcommits.org) (`feat:`, `fix:`, `chore:`, …).
@@ -65,7 +67,7 @@ Set `GLOBALPING_TOKEN` to run it signed in.
 | `App/` | The `Globalping` app target: SwiftUI entry point, main window, menu bar panel and design system. |
 | `App/Lifecycle/` | `AppDelegate`, the composition root (account, service, history, session, the status item, the global shortcut), and `DockIconPolicy`. |
 | `App/Lifecycle/Updater.swift` | Sparkle's updater behind Check for Updates (CONTRIBUTING › Release › Sparkle). |
-| `App/DesignSystem/` | Colours (`Palette.swift`, backed by `Resources/Assets.xcassets`), typography, surfaces (`Surfaces.swift`: cards and insets, and the floating glass, the only place with macOS 26 availability checks), motion (`Motion.swift`), hover feedback and list-row parts (`Hover.swift`), expanding and collapsing (`Reveal.swift`), components. |
+| `App/DesignSystem/` | Colours (`Palette.swift`, backed by `Resources/Assets.xcassets`), typography, surfaces (`Surfaces.swift`: cards, insets and floating panels), motion (`Motion.swift`), hover feedback and list-row parts (`Hover.swift`), expanding and collapsing (`Reveal.swift`), components. |
 | `App/Resources/AppIcon.icon` | The app icon; edit it in Icon Composer. It is light in every appearance: the dark appearance repeats the light fill, so macOS 26 doesn't generate a dark icon. Xcode builds the icon for macOS 15–25 from it too. |
 | `App/Navigation/` | The main window: the sidebar with its screens, the sidebar's selection style, and `MainWindowRouter`, which other windows use to open a screen in it. |
 | `App/MenuBar/` | The menu bar: the status item and its panel window (`MenuBarStatusItem.swift`), the panel with the quick measure, its results and the recent runs, and the quick measure's remembered type, location and probe count (`QuickMeasureDefaults.swift`). |

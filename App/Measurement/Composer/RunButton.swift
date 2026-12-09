@@ -27,6 +27,8 @@ struct RunButton: View {
 	/// The gap between the halves, which shows the card as a divider.
 	private static let gap: CGFloat = 1
 
+	@State private var isMenuOpen = false
+
 	var body: some View {
 		HStack(spacing: Self.gap) {
 			Button(action: phase == .running ? onStop : onRun) {
@@ -52,14 +54,15 @@ struct RunButton: View {
 			.accessibilityValue(phase == .starting ? "Starting" : phase == .running ? "Running" : "")
 
 			if let onRunOnSameProbes {
-				Menu {
-					Button("Run on the Same Probes", systemImage: "arrow.triangle.2.circlepath", action: onRunOnSameProbes)
-				} label: {
-					Label("More Ways to Run", systemImage: "chevron.down")
+				Button("More Ways to Run", systemImage: "chevron.down") {
+					isMenuOpen.toggle()
 				}
-				.menuStyle(.button)
-				.menuIndicator(.hidden)
 				.gpPrimaryButtonStyle(minWidth: Self.menuWidth, squaredEdge: .leading, iconOnly: true)
+				.gpDropdown(isPresented: $isMenuOpen, edge: .trailing) {
+					DropdownMenu(entries: [
+						.action("Run on the Same Probes", systemImage: "arrow.triangle.2.circlepath", perform: onRunOnSameProbes),
+					])
+				}
 				.disabled(phase != .idle)
 				.help("Run what the form holds on the probes of the latest run")
 				.transition(.opacity)

@@ -19,42 +19,28 @@ struct ResultShareMenu: View {
 		let link = ResultText.websiteURL(of: run)
 		let hasResults = run.targets.contains { $0.snapshot != nil }
 
-		GhostMenu(title: "Share", systemImage: "square.and.arrow.up", isIconOnly: isIconOnly, isCopied: isCopied) {
-			Button("Copy Link", systemImage: "link") {
+		GhostMenu(title: "Share", systemImage: "square.and.arrow.up", isIconOnly: isIconOnly, isCopied: isCopied, entries: [
+			.action("Copy Link", systemImage: "link", isEnabled: link != nil) {
 				link.map { copy($0.absoluteString) }
-			}
-			.disabled(link == nil)
-
-			Button("Copy CLI Command", systemImage: "terminal") {
+			},
+			.action("Copy CLI Command", systemImage: "terminal", isEnabled: hasResults) {
 				share.flatMap(\.cliCommand).map(copy)
-			}
-			.disabled(!hasResults)
-
-			Button("Copy Markdown", systemImage: "text.document") {
+			},
+			.action("Copy Markdown", systemImage: "text.document", isEnabled: run.isFinished) {
 				share.flatMap(\.markdown).map(copy)
-			}
-			.disabled(!run.isFinished)
-
-			Button("Copy Raw Output", systemImage: "doc.on.doc") {
+			},
+			.action("Copy Raw Output", systemImage: "doc.on.doc", isEnabled: hasResults) {
 				copy(ResultText.rawOutput(of: run, rows: rows))
-			}
-			.disabled(!hasResults)
-
-			Divider()
-
-			Button("Save JSON…", systemImage: "square.and.arrow.down") {
+			},
+			.divider,
+			.action("Save JSON…", systemImage: "square.and.arrow.down", isEnabled: hasResults) {
 				exportedFile = JSONFile(run: run)
-			}
-			.disabled(!hasResults)
-
-			if let link {
-				Divider()
-
-				ShareLink(item: link) {
-					Label("Share Link", systemImage: "square.and.arrow.up")
-				}
-			}
-		}
+			},
+			.divider,
+			.action("Share Link…", systemImage: "square.and.arrow.up", isEnabled: link != nil) {
+				link.map(Self.offerSharing)
+			},
+		])
 		.help("Share the results or save them")
 		// The menu's title says "Copied" for a moment after any of its copy items.
 		.gpCopiedFeedback(after: copies, isCopied: $isCopied)
@@ -66,6 +52,17 @@ struct ResultShareMenu: View {
 		) { _ in
 			exportedFile = nil
 		}
+	}
+
+	/// Shows the system's share services for the link, where the pointer is: on the menu's row, by the Share button.
+	private static func offerSharing(_ link: URL) {
+		guard let window = NSApp.keyWindow, let view = window.contentView else {
+			return
+		}
+
+		let point = view.convert(window.mouseLocationOutsideOfEventStream, from: nil)
+
+		NSSharingServicePicker(items: [link]).show(relativeTo: NSRect(origin: point, size: .zero), of: view, preferredEdge: .minY)
 	}
 
 	private func copy(_ text: String) {
