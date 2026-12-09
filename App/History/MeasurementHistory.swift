@@ -463,6 +463,17 @@ extension MeasurementRecord {
 		StoredRun(record: self, includingResults: false).run
 	}
 
+	/// The requests that run the record again (`MeasurementRun.rerunRequests`). A run that itself reused probes names
+	/// its locations only in its results, which are loaded for it.
+	func rerunRequests(onSameProbes: Bool) -> [MeasurementRequest]? {
+		sentRun?.rerunRequests(onSameProbes: onSameProbes) ?? (onSameProbes ? nil : run?.rerunRequests(onSameProbes: false))
+	}
+
+	/// Whether `rerunRequests(onSameProbes: false)` has what it needs, told without loading the results.
+	var canRerunFromSameLocations: Bool {
+		!isSummaryOnly || sentRun?.rerunRequests(onSameProbes: false) != nil
+	}
+
 	/// The run as it was saved, with each target's last results; `nil` if the record cannot be read.
 	var run: MeasurementRun? {
 		storedRun.run

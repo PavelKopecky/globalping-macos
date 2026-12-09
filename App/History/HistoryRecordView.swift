@@ -15,7 +15,7 @@ struct HistoryRecordView: View {
 	let onBack: () -> Void
 	/// Opens another record, such as another run of the same chain.
 	let onOpen: (UUID) -> Void
-	let onRunAgain: (MeasurementRecord) -> Void
+	let onRunAgain: (MeasurementRecord, _ onSameProbes: Bool) -> Void
 	let onDelete: () -> Void
 
 	@Environment(MeasurementSession.self) private var session
@@ -122,7 +122,7 @@ struct HistoryRecordView: View {
 				comparisonFailure: isLive ? session.comparisonFailure : nil,
 				pollingFailure: isLive ? session.pollingFailure : nil,
 				record: record,
-				onRunAgain: { onRunAgain(record) },
+				onRunAgain: { onRunAgain(record, $0) },
 				onStop: stop,
 				onDelete: onDelete
 			)

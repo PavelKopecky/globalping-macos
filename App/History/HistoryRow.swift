@@ -13,7 +13,7 @@ struct HistoryRow: View {
 	var now: Date?
 	/// Whether a schedule's run is marked as one; off where every row is the same schedule's.
 	var showsSchedule = true
-	var onRunAgain: (() -> Void)?
+	var onRunAgain: ((_ onSameProbes: Bool) -> Void)?
 
 	static let height: CGFloat = 56
 
@@ -61,11 +61,7 @@ struct HistoryRow: View {
 			ListedTime(record: record, now: now)
 
 			if let onRunAgain {
-				Button("Run Again", systemImage: "arrow.clockwise", action: onRunAgain)
-					.gpGhostButtonStyle(iconOnly: true)
-					.controlSize(.small)
-					.disabled(record.measurementIDs.isEmpty)
-					.help("Run the same measurement again on the same probes")
+				RunAgainButton(record: record, isIconOnly: true, onRunAgain: onRunAgain)
 			}
 		}
 		.gpListRow(height: Self.height, isSelected: isSelected)
@@ -73,7 +69,7 @@ struct HistoryRow: View {
 		.accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
 		.accessibilityActions {
 			if let onRunAgain {
-				Button("Run Again", action: onRunAgain)
+				RunAgainActions(record: record, onRunAgain: onRunAgain)
 			}
 		}
 	}
@@ -242,4 +238,22 @@ struct ListedTime: View {
 
 		return (times + dates).max { ($0 as NSString).size(withAttributes: [.font: font]).width < ($1 as NSString).size(withAttributes: [.font: font]).width } ?? ""
 	}()
+}
+
+/// Run Again both ways, as the items of a context menu or as accessibility actions.
+struct RunAgainActions: View {
+	let record: MeasurementRecord
+	let onRunAgain: (_ onSameProbes: Bool) -> Void
+
+	var body: some View {
+		Button("Run Again from the Same Locations") {
+			onRunAgain(false)
+		}
+		.disabled(!record.canRerunFromSameLocations)
+
+		Button("Run Again on the Same Probes") {
+			onRunAgain(true)
+		}
+		.disabled(record.measurementIDs.isEmpty)
+	}
 }

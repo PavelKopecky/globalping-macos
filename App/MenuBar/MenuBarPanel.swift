@@ -58,8 +58,8 @@ struct MenuBarPanel: View {
 
 			MenuBarRecentRuns { id in
 				show(.history(record: id))
-			} onRunAgain: { record in
-				session.rerun(record, from: .quickMeasure)
+			} onRunAgain: { record, onSameProbes in
+				session.rerun(record, onSameProbes: onSameProbes, from: .quickMeasure)
 			}
 
 			Hairline(.rule)

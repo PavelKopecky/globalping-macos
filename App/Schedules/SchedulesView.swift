@@ -212,8 +212,8 @@ private struct ScheduleRunPage: View {
 				linksSchedule: false,
 				onBack: onBack,
 				onOpen: { _ in },
-				onRunAgain: { record in
-					session.rerun(record, from: .composer)
+				onRunAgain: { record, onSameProbes in
+					session.rerun(record, onSameProbes: onSameProbes, from: .composer)
 					showNewMeasurement()
 				},
 				onDelete: {

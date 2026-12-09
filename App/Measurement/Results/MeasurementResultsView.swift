@@ -15,8 +15,8 @@ struct MeasurementResultsView: View {
 	var pollingFailure: RunFailure?
 	/// The run's record in the history, for its tags, note and pin; `nil` before the API accepted the run.
 	var record: MeasurementRecord?
-	/// Runs the same measurement again on the same probes; `nil` hides the button.
-	var onRunAgain: (() -> Void)?
+	/// Runs the recorded measurement again, on the same probes or from the same locations; `nil` hides the button.
+	var onRunAgain: ((_ onSameProbes: Bool) -> Void)?
 	/// Stops waiting for the remaining results; `nil` hides the button.
 	var onStop: (() -> Void)?
 	/// Deletes the run's record; `nil` leaves Delete out of the More menu.
@@ -100,11 +100,8 @@ struct MeasurementResultsView: View {
 			Button("Stop", systemImage: "stop.fill", action: onStop)
 				.gpSecondaryButtonStyle()
 				.help("Stop waiting for the remaining probes")
-		} else if let onRunAgain {
-			Button("Run Again", systemImage: "arrow.clockwise", action: onRunAgain)
-				.gpSecondaryButtonStyle()
-				.disabled(run.probeSourceID == nil)
-				.help("Run the same measurement again on the same probes")
+		} else if let record, let onRunAgain {
+			RunAgainButton(record: record, onRunAgain: onRunAgain)
 		}
 	}
 }

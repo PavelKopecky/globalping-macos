@@ -2,11 +2,11 @@ import GlobalpingKit
 import SwiftData
 import SwiftUI
 
-/// The last few recorded runs in the menu bar panel. A row opens its run in the main window; each runs again on the
-/// same probes from its button, with the results in the panel.
+/// The last few recorded runs in the menu bar panel. A row opens its run in the main window; each runs again from
+/// its button, with the results in the panel.
 struct MenuBarRecentRuns: View {
 	let onOpen: (UUID?) -> Void
-	let onRunAgain: (MeasurementRecord) -> Void
+	let onRunAgain: (MeasurementRecord, _ onSameProbes: Bool) -> Void
 
 	@Query(.latestRecords(5)) private var recent: [MeasurementRecord]
 
@@ -41,7 +41,7 @@ struct MenuBarRecentRuns: View {
 				VStack(spacing: 0) {
 					ForEach(recent) { record in
 						MenuBarRecentRow(record: record, now: now) {
-							onRunAgain(record)
+							onRunAgain(record, $0)
 						}
 						.gpOpensOnActivation {
 							onOpen(record.id)
@@ -62,7 +62,7 @@ private struct MenuBarRecentRow: View {
 	let record: MeasurementRecord
 	/// A run from a day other than `now`'s shows its date rather than its time.
 	let now: Date
-	var onRunAgain: () -> Void
+	var onRunAgain: (_ onSameProbes: Bool) -> Void
 
 	static let height: CGFloat = 44
 
@@ -87,18 +87,14 @@ private struct MenuBarRecentRow: View {
 
 			ListedTime(record: record, now: now, font: .gpSubLabel)
 
-			Button("Run Again", systemImage: "arrow.clockwise", action: onRunAgain)
-				.gpGhostButtonStyle(iconOnly: true)
-				.controlSize(.small)
-				.disabled(record.measurementIDs.isEmpty)
-				.help("Run the same measurement again on the same probes")
+			RunAgainButton(record: record, isIconOnly: true, onRunAgain: onRunAgain)
 		}
 		.gpListRow(height: Self.height)
 		.help("Open in the main window")
 		.accessibilityElement(children: .combine)
 		.accessibilityAddTraits(.isButton)
 		.accessibilityActions {
-			Button("Run Again", action: onRunAgain)
+			RunAgainActions(record: record, onRunAgain: onRunAgain)
 		}
 	}
 

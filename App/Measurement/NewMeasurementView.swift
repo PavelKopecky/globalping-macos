@@ -29,7 +29,7 @@ struct NewMeasurementView: View {
 						.gpRevealTransition()
 				} else {
 					// Collapses while the results open under it, so the page's height changes in one movement.
-					ResultsPlaceholder(openRecord: openRecord) { session.rerun($0, from: .composer) }
+					ResultsPlaceholder(openRecord: openRecord) { session.rerun($0, onSameProbes: $1, from: .composer) }
 						.gpRevealTransition()
 				}
 			}
@@ -96,7 +96,6 @@ private struct LiveResults: View {
 				comparisonFailure: session.comparisonFailure,
 				pollingFailure: session.pollingFailure,
 				record: records.first,
-				onRunAgain: { session.rerun(from: .composer) },
 				onStop: session.stop
 			)
 			// A new run starts with its own sort, open rows and chosen target.
@@ -110,7 +109,7 @@ private struct LiveResults: View {
 private struct ResultsPlaceholder: View {
 	/// Opens a recorded run in the history; `nil` opens the history itself.
 	let openRecord: (UUID?) -> Void
-	let runAgain: (MeasurementRecord) -> Void
+	let runAgain: (MeasurementRecord, _ onSameProbes: Bool) -> Void
 
 	@Query(.latestRecords(5)) private var recent: [MeasurementRecord]
 
@@ -132,7 +131,7 @@ private struct ResultsPlaceholder: View {
 				VStack(spacing: 0) {
 					ForEach(recent) { record in
 						HistoryRow(record: record, now: now) {
-							runAgain(record)
+							runAgain(record, $0)
 						}
 						.gpOpensOnActivation {
 							openRecord(record.id)

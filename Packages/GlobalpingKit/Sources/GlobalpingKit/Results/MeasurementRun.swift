@@ -142,12 +142,28 @@ public struct MeasurementRun: Sendable, Equatable, Identifiable {
 		targets.indices.contains(index) ? targets[index].measurement?.results ?? [] : []
 	}
 
-	/// A request that runs the same type, options and targets again on this run's probes.
-	public func rerunRequests() -> [MeasurementRequest]? {
-		guard let probeSourceID else {
+	/// Requests that run the same type, options and targets again: on this run's probes, or from the same locations
+	/// on probes selected anew. `nil` without a measurement to take the probes from, or when the run itself reused
+	/// probes and its measurement, which names their locations, is not at hand.
+	public func rerunRequests(onSameProbes: Bool) -> [MeasurementRequest]? {
+		if onSameProbes {
+			return probeSourceID.map { id in targets.map { $0.request.onProbes(of: id) } }
+		}
+
+		guard var first = targets.first?.request else {
 			return nil
 		}
 
-		return targets.map { $0.request.onProbes(of: probeSourceID) }
+		if case .previousMeasurement = first.locations {
+			guard let measurement = targets.first?.measurement else {
+				return nil
+			}
+
+			first.locations = measurement.locations.map { .list($0) }
+			first.limit = measurement.limit
+		}
+
+		// The other targets run on the probes the first one gets (`GlobalpingService.createRun`).
+		return [first] + targets.dropFirst().map(\.request)
 	}
 }

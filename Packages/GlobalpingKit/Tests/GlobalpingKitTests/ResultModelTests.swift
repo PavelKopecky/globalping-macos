@@ -102,12 +102,12 @@ struct MeasurementRunTests {
 		let requests = try MeasurementDraft(type: .dns, target: "a.example, b.example", location: "Europe").requests(maximumLimit: 50)
 		var run = MeasurementRun(startedAt: Date(timeIntervalSince1970: 0), requests: requests)
 
-		#expect(run.rerunRequests() == nil)
+		#expect(run.rerunRequests(onSameProbes: true) == nil)
 
 		run.targets[0].id = "first"
 		run.targets[1].id = "second"
 
-		let rerun = try #require(run.rerunRequests())
+		let rerun = try #require(run.rerunRequests(onSameProbes: true))
 
 		#expect(rerun.map(\.target) == ["a.example", "b.example"])
 		#expect(rerun.allSatisfy { $0.locations == .previousMeasurement(id: "first") && $0.limit == nil })

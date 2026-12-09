@@ -85,8 +85,8 @@ struct HistoryView: View {
 		selection = HistorySelection()
 	}
 
-	private func runAgain(_ record: MeasurementRecord) {
-		session.rerun(record, from: .composer)
+	private func runAgain(_ record: MeasurementRecord, onSameProbes: Bool) {
+		session.rerun(record, onSameProbes: onSameProbes, from: .composer)
 		showNewMeasurement()
 	}
 }
@@ -144,7 +144,7 @@ private struct HistoryList: View {
 	@Binding var limit: Int
 	@Binding var selection: HistorySelection
 	let onOpen: (UUID) -> Void
-	let onRunAgain: (MeasurementRecord) -> Void
+	let onRunAgain: (MeasurementRecord, _ onSameProbes: Bool) -> Void
 	let onDelete: ([MeasurementRecord]) -> Void
 
 	@Environment(MeasurementHistory.self) private var history
@@ -156,7 +156,7 @@ private struct HistoryList: View {
 		limit: Binding<Int>,
 		selection: Binding<HistorySelection>,
 		onOpen: @escaping (UUID) -> Void,
-		onRunAgain: @escaping (MeasurementRecord) -> Void,
+		onRunAgain: @escaping (MeasurementRecord, _ onSameProbes: Bool) -> Void,
 		onDelete: @escaping ([MeasurementRecord]) -> Void
 	) {
 		_filter = filter
@@ -297,10 +297,8 @@ private struct HistoryList: View {
 				onOpen(record.id)
 			}
 			.accessibilityActions {
-				if !record.measurementIDs.isEmpty {
-					Button("Run Again") {
-						onRunAgain(record)
-					}
+				RunAgainActions(record: record) {
+					onRunAgain(record, $0)
 				}
 
 				if let link = MeasurementShare.link(measurementIDs: record.measurementIDs) {
@@ -343,10 +341,9 @@ private struct HistoryList: View {
 				onOpen(record.id)
 			}
 
-			Button("Run Again") {
-				onRunAgain(record)
+			RunAgainActions(record: record) {
+				onRunAgain(record, $0)
 			}
-			.disabled(record.measurementIDs.isEmpty)
 
 			if let link = MeasurementShare.link(measurementIDs: record.measurementIDs) {
 				Button("Copy Link") {

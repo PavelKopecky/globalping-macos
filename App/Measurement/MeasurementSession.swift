@@ -27,7 +27,7 @@ final class MeasurementSession {
 	}
 	/// The ID of `run`.
 	private(set) var runID: UUID?
-	/// The measurement whose probes `run` reuses for Run Again and the comparison target.
+	/// The measurement whose probes "Run on the Same Probes" and the comparison target reuse.
 	private(set) var probeSourceID: String?
 	/// Whether results of `run` are still coming in.
 	private(set) var isRunning = false
@@ -52,8 +52,6 @@ final class MeasurementSession {
 	private let service: GlobalpingService
 	/// Where runs are recorded; `nil` keeps them in memory only, as in previews.
 	private let history: MeasurementHistory?
-	/// The Run Again chain of `run`: the ID of its first run.
-	private var groupID: UUID?
 	/// Creates the comparison measurement of `run` and polls its targets.
 	@ObservationIgnored private var pollingTask: Task<Void, Never>? {
 		didSet {
@@ -135,18 +133,10 @@ final class MeasurementSession {
 		return isRunning && (origin == .composer || runID == quickRunID) ? .running : .idle
 	}
 
-	/// Runs the current run's targets again on the same probes.
-	func rerun(from origin: RunOrigin) {
-		guard let requests = run?.rerunRequests() else {
-			return
-		}
-
-		start(requests, groupID: groupID, origin: origin)
-	}
-
-	/// Runs a recorded run's targets again on the same probes, in the same Run Again chain.
-	func rerun(_ record: MeasurementRecord, from origin: RunOrigin) {
-		guard let requests = record.sentRun?.rerunRequests() else {
+	/// Runs a recorded run's targets again, on the same probes or from the same locations, in the same Run Again
+	/// chain.
+	func rerun(_ record: MeasurementRecord, onSameProbes: Bool, from origin: RunOrigin) {
+		guard let requests = record.rerunRequests(onSameProbes: onSameProbes) else {
 			return
 		}
 
@@ -254,7 +244,6 @@ final class MeasurementSession {
 			comparisonFailure = nil
 			pollingFailure = nil
 			self.run = run
-			self.groupID = groupID ?? run.id
 
 			if origin == .quickMeasure {
 				quickRunID = run.id
