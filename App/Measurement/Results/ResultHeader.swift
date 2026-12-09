@@ -2,14 +2,18 @@ import GlobalpingKit
 import SwiftUI
 
 /// The top of a run's results: the target, or the compared targets, with the run's status in a chip and its
-/// actions; a line with the type, where from, how many probes and when; and for a finished comparison, which target
-/// was faster.
-struct ResultHeader<Actions: View>: View {
+/// actions; a line with the type, where from, how many probes and when; for a finished comparison, which target
+/// was faster; and what the user added to the run, its tags and note.
+struct ResultHeader<Actions: View, Annotations: View>: View {
 	let run: MeasurementRun
 	let isRunning: Bool
+	/// Whether the run is kept whatever the history's retention, which a pin after the title shows.
+	var isPinned = false
 	/// What can be done with the results, as styled buttons. `isCompact` asks for icons without titles, when the
 	/// titled buttons would not leave room for the targets.
 	@ViewBuilder var actions: (_ isCompact: Bool) -> Actions
+	/// The recorded run's tags and note, on the last line.
+	@ViewBuilder var annotations: Annotations
 
 	var body: some View {
 		VStack(alignment: .leading, spacing: 6) {
@@ -32,6 +36,9 @@ struct ResultHeader<Actions: View>: View {
 					.lineLimit(1)
 					.gpRevealTransition()
 			}
+
+			annotations
+				.padding(.top, Spacing.xxSmall)
 		}
 	}
 
@@ -40,6 +47,15 @@ struct ResultHeader<Actions: View>: View {
 			title
 				// The compact row is the last resort, where a long title truncates.
 				.fixedSize(horizontal: !isCompact, vertical: false)
+
+			if isPinned {
+				Image(systemName: "pin.fill")
+					.font(.system(size: 11))
+					.foregroundStyle(.gpBrand)
+					.padding(.leading, -Spacing.xSmall)
+					.help("Pinned: kept whatever the history’s retention")
+					.accessibilityLabel("Pinned")
+			}
 
 			let status = RunStatus(run: run, isRunning: isRunning)
 			StatusChip(status.title, kind: status.kind)

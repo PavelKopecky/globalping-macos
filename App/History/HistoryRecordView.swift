@@ -2,8 +2,8 @@ import GlobalpingKit
 import SwiftData
 import SwiftUI
 
-/// A recorded run opened from the history or a schedule's page: its tags and notes, the other runs of its Run Again
-/// chain or the schedule that ran it, and its stored results in the result views. While the run is still the latest
+/// A recorded run opened from the history or a schedule's page: the other runs of its Run Again chain or the schedule
+/// that ran it, and its stored results in the result views, whose header has its tags, note and actions. While the run is still the latest
 /// one of New Measurement, its live results show instead.
 struct HistoryRecordView: View {
 	let record: MeasurementRecord
@@ -19,7 +19,6 @@ struct HistoryRecordView: View {
 	let onDelete: () -> Void
 
 	@Environment(MeasurementSession.self) private var session
-	@Environment(MeasurementHistory.self) private var history
 	@Environment(MainWindowRouter.self) private var router
 	/// The stored run, decoded off the main actor once per saved state of the record.
 	@State private var storedRun = StoredRunState.loading
@@ -30,10 +29,7 @@ struct HistoryRecordView: View {
 		let run: StoredRunState = isLive ? session.run.map(StoredRunState.loaded) ?? .loading : storedRun
 
 		PageScrollView {
-			header
-	
-			RecordNotesCard(record: record)
-				.padding(.bottom, Spacing.card)
+			header(showsRecordActions: lacksResults(run, isLive: isLive))
 
 			if record.isScheduled {
 				if linksSchedule, let schedule = record.schedule {
@@ -75,24 +71,26 @@ struct HistoryRecordView: View {
 		}
 	}
 
-	private var header: some View {
+	/// Whether the result views can't show, whose header has the record's tags, note and More menu: only the run's
+	/// figures are kept, or its results can't be read.
+	private func lacksResults(_ run: StoredRunState, isLive: Bool) -> Bool {
+		if case .unreadable = run {
+			true
+		} else {
+			record.isSummaryOnly && !isLive
+		}
+	}
+
+	/// - Parameter showsRecordActions: Whether the More menu is here, as there are no results to show it.
+	private func header(showsRecordActions: Bool) -> some View {
 		PageHeader(title: title) {
 			Button("Back", systemImage: "chevron.left", action: onBack)
 				.gpGhostButtonStyle(iconOnly: true)
 				.keyboardShortcut("[", modifiers: .command)
 				.help(backHelp)
 		} accessory: {
-			HStack(spacing: Spacing.small) {
-				Button(record.isPinned ? "Unpin" : "Pin", systemImage: record.isPinned ? "pin.slash" : "pin") {
-					record.isPinned.toggle()
-					history.save()
-				}
-				.gpGhostButtonStyle()
-				.help(record.isPinned ? "Let the history’s retention delete this measurement" : "Keep this measurement whatever the history’s retention")
-
-				Button("Delete", systemImage: "trash", action: onDelete)
-					.gpGhostButtonStyle()
-					.help("Delete this measurement from the history")
+			if showsRecordActions {
+				RecordMoreMenu(record: record, onDelete: onDelete)
 			}
 		}
 	}
@@ -104,6 +102,8 @@ struct HistoryRecordView: View {
 		if record.isSummaryOnly, !isLive {
 			// Its results were dropped; `run` holds only the requests as sent.
 			VStack(alignment: .leading, spacing: Spacing.medium) {
+				AnnotationLine(item: record)
+
 				HStack(spacing: Spacing.medium) {
 					HistoryFigures(record: record)
 
@@ -121,16 +121,22 @@ struct HistoryRecordView: View {
 				isRunning: isLive && session.isRunning,
 				comparisonFailure: isLive ? session.comparisonFailure : nil,
 				pollingFailure: isLive ? session.pollingFailure : nil,
+				record: record,
 				onRunAgain: { onRunAgain(record) },
-				onStop: stop
+				onStop: stop,
+				onDelete: onDelete
 			)
 			.id(run.id)
 			.padding(.top, Spacing.large)
 		} else if case .unreadable = run {
-			Text("These results can’t be read.")
-				.font(.gpBody)
-				.foregroundStyle(.gpTextSecondary)
-				.padding(.top, Spacing.large)
+			VStack(alignment: .leading, spacing: Spacing.medium) {
+				AnnotationLine(item: record)
+
+				Text("These results can’t be read.")
+					.font(.gpBody)
+					.foregroundStyle(.gpTextSecondary)
+			}
+			.padding(.top, Spacing.large)
 		}
 	}
 
@@ -147,110 +153,22 @@ private enum StoredRunState {
 	case unreadable
 }
 
-/// The record's tags and notes. Notes are saved when editing ends.
-private struct RecordNotesCard: View {
-	/// Fits a tag chip, so adding the first tag doesn't move anything; one line of notes matches it.
-	private static let rowHeight: CGFloat = 22
-
+/// The More menu of a recorded run: pinning it, and deleting it where `onDelete` is given.
+struct RecordMoreMenu: View {
 	@Bindable var record: MeasurementRecord
+	var onDelete: (() -> Void)?
 
 	@Environment(MeasurementHistory.self) private var history
-	@State private var notes = ""
-	@State private var newTag = ""
-	@FocusState private var isEditingNotes: Bool
 
 	var body: some View {
-		VStack(alignment: .leading, spacing: Spacing.medium) {
-			HStack(spacing: Spacing.small) {
-				Text("Tags")
-					.font(.gpFieldLabel)
-					.foregroundStyle(.gpTextSecondary)
-					.frame(width: 44, alignment: .leading)
-
-				ForEach(record.tags, id: \.self) { tag in
-					HStack(spacing: 2) {
-						TagChip(tag)
-
-						Button("Remove \(tag)", systemImage: "xmark") {
-							record.tags.removeAll { $0 == tag }
-							commit()
-						}
-						.font(.system(size: 8, weight: .bold))
-						.gpIconButtonStyle(width: 16, height: 18)
-					}
-				}
-
-				TextField("Add a tag", text: $newTag)
-					.textFieldStyle(.plain)
-					.font(.gpBody)
-					.frame(minWidth: 80, maxWidth: 160)
-					.onSubmit(addTag)
-					.help("Type a tag and press Return")
-			}
-			.frame(minHeight: Self.rowHeight)
-
-			Hairline(.row)
-
-			HStack(alignment: .firstTextBaseline, spacing: Spacing.small) {
-				Text("Notes")
-					.font(.gpFieldLabel)
-					.foregroundStyle(.gpTextSecondary)
-					.frame(width: 44, alignment: .leading)
-
-				TextField("Add notes about this measurement", text: $notes, axis: .vertical)
-					.textFieldStyle(.plain)
-					.font(.gpBody)
-					.lineLimit(1 ... 8)
-					.focused($isEditingNotes)
-					.onSubmit(saveNotes)
-			}
-			.frame(minHeight: Self.rowHeight)
+		let pin = DropdownEntry.action(record.isPinned ? "Unpin" : "Pin", systemImage: record.isPinned ? "pin.slash" : "pin") {
+			record.isPinned.toggle()
+			history.save()
 		}
-		.padding(.horizontal, Spacing.card)
-		.padding(.vertical, Spacing.large)
-		.frame(maxWidth: .infinity, alignment: .leading)
-		.gpCard()
-		.onAppear {
-			notes = record.notes
-		}
-		.onChange(of: isEditingNotes) {
-			if !isEditingNotes {
-				saveNotes()
-			}
-		}
-		.onDisappear(perform: saveNotes)
-	}
+		let delete = onDelete.map { [.divider, DropdownEntry.action("Delete Measurement", systemImage: "trash", isDestructive: true, perform: $0)] }
 
-	private func addTag() {
-		let tags = newTag.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
-		newTag = ""
-
-		for tag in tags where !record.tags.contains(tag) {
-			record.tags.append(tag)
-		}
-
-		commit()
-	}
-
-	private func saveNotes() {
-		// The record may be gone, such as when Delete was clicked while editing.
-		guard !record.isDeleted, record.modelContext != nil else {
-			return
-		}
-
-		let trimmed = notes.trimmingCharacters(in: .whitespacesAndNewlines)
-
-		guard trimmed != record.notes else {
-			return
-		}
-
-		record.notes = trimmed
-		commit()
-	}
-
-	private func commit() {
-		record.updateSearchText()
-		history.save()
+		GhostMenu(title: "More", systemImage: "ellipsis", isIconOnly: true, entries: [pin] + (delete ?? []))
+			.help(record.isPinned ? "Unpin, so the history’s retention can delete this measurement" : "Pin, to keep this measurement whatever the history’s retention")
 	}
 }
 

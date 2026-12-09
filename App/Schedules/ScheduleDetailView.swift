@@ -20,7 +20,11 @@ struct ScheduleDetailView: View {
 
 		PageScrollView {
 			header(health)
-	
+
+			AnnotationLine(item: schedule)
+				.padding(.top, Spacing.medium)
+				.padding(.bottom, Spacing.large)
+
 			VStack(alignment: .leading, spacing: Spacing.card) {
 				if let banner = banner(health) {
 					FailureBanner(content: banner)

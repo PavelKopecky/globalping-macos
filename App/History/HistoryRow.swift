@@ -199,26 +199,6 @@ struct HistoryStatusLabel: View {
 	}
 }
 
-/// A user's tag, as a small neutral capsule.
-struct TagChip: View {
-	let tag: String
-
-	init(_ tag: String) {
-		self.tag = tag
-	}
-
-	var body: some View {
-		Text(tag)
-			.font(.gpColumnHeader)
-			.foregroundStyle(.gpTextSecondary)
-			.lineLimit(1)
-			.padding(.horizontal, 7)
-			.frame(height: 18)
-			.background(.gpWash, in: .capsule)
-			.fixedSize()
-	}
-}
-
 /// When a run was created, as lists show it: the time, or the date on another day than `now`. The column is as wide as
 /// the widest time or date the user's locale gives, such as `10:58 PM` or `28 Sept`, so the figures before it line up
 /// down the list whatever the clock format.

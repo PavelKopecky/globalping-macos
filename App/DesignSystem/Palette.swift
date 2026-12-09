@@ -74,6 +74,15 @@ extension ShapeStyle where Self == Color {
 	static var gpPhaseTLS: Color { Color("PhaseTLS") }
 	static var gpPhaseFirstByte: Color { Color("PhaseFirstByte") }
 	static var gpPhaseDownload: Color { Color("PhaseDownload") }
+
+	/// The dots of the user's tags (`TagColor`): seven hues told apart at a glance, never used for anything else.
+	static var gpTagTeal: Color { Color("TagTeal") }
+	static var gpTagBlue: Color { Color("TagBlue") }
+	static var gpTagViolet: Color { Color("TagViolet") }
+	static var gpTagPink: Color { Color("TagPink") }
+	static var gpTagAmber: Color { Color("TagAmber") }
+	static var gpTagRed: Color { Color("TagRed") }
+	static var gpTagSlate: Color { Color("TagSlate") }
 }
 
 extension Color {

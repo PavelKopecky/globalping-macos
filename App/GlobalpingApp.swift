@@ -15,6 +15,7 @@ struct GlobalpingApp: App {
 				.environment(appDelegate.session)
 				.environment(appDelegate.router)
 				.environment(appDelegate.scheduleRunner)
+				.gpProvidesTagColors()
 				.modelContainer(appDelegate.history.container)
 		}
 		.defaultSize(width: 1100, height: 720)

@@ -60,6 +60,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 				.environment(router)
 				.environment(scheduleRunner)
 				.environment(panel)
+				.gpProvidesTagColors()
 				.modelContainer(history.container)
 		}
 		self.menuBar = menuBar

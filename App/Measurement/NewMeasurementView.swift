@@ -24,8 +24,8 @@ struct NewMeasurementView: View {
 				.padding(.bottom, Spacing.section)
 
 			Group {
-				if session.runID != nil {
-					LiveResults()
+				if let runID = session.runID {
+					LiveResults(runID: runID)
 						.gpRevealTransition()
 				} else {
 					// Collapses while the results open under it, so the page's height changes in one movement.
@@ -78,9 +78,15 @@ private struct ComposerSection: View {
 	}
 }
 
-/// The latest run's results, which redraw with each snapshot.
+/// The latest run's results, which redraw with each snapshot, with the run's record once the API accepted it, so it
+/// can be tagged and noted while it runs.
 private struct LiveResults: View {
 	@Environment(MeasurementSession.self) private var session
+	@Query private var records: [MeasurementRecord]
+
+	init(runID: UUID) {
+		_records = Query(filter: #Predicate { $0.id == runID })
+	}
 
 	var body: some View {
 		if let run = session.run {
@@ -89,6 +95,7 @@ private struct LiveResults: View {
 				isRunning: session.isRunning,
 				comparisonFailure: session.comparisonFailure,
 				pollingFailure: session.pollingFailure,
+				record: records.first,
 				onRunAgain: { session.rerun(from: .composer) },
 				onStop: session.stop
 			)

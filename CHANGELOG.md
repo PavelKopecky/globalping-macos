@@ -10,7 +10,8 @@ The first release of Globalping for Mac.
   button, or run the form again on the latest run's probes. Share a result as a link, a CLI command or Markdown, or
   save its JSON.
 - **History.** Every run is kept on this Mac, with search, a source filter, pinning, undoable deletion, export and
-  sharing; choose how long runs are kept in Settings.
+  sharing; choose how long runs are kept in Settings. Tag a run or a schedule with coloured tags picked from those in
+  use, and add a note, right under its header, while it runs or later.
 - **Account.** Sign in with a dashboard API token for a higher hourly allowance, more probes per measurement and
   credits.
 - **Menu bar.** A quick measure in the menu bar, opened from any app with a global shortcut, and an option to open

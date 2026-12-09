@@ -73,6 +73,7 @@ Set `GLOBALPING_TOKEN` to run it signed in.
 | `App/MenuBar/` | The menu bar: the status item and its panel window (`MenuBarStatusItem.swift`), the panel with the quick measure, its results and the recent runs, and the quick measure's remembered type, location and probe count (`QuickMeasureDefaults.swift`). |
 | `App/Measurement/` | The New Measurement screen: `MeasurementSession` (the run and its polling), the composer, the results views with their Share menu (`Results/ResultShareMenu.swift`), and the recent runs below the composer. |
 | `App/History/` | The history kept on this Mac: the SwiftData store (`HistorySchema.swift`, a `VersionedSchema` with its migration plan), `MeasurementHistory` (recording runs, resuming unfinished ones at launch, retention, undoable deletion), and the History screen. |
+| `App/History/Tags/` | The user's tags: their colours (`TagColor`), the chip, the tags and note of a run or a schedule under its header (`AnnotationLine`), the tag picker, and the sheet that renames, recolours and deletes tags. |
 | `App/Schedules/` | Scheduled measurements: `ScheduleRunner` (the timer that runs them), `ScheduleNotifier` (alerts through `UserNotifications`), the Schedules screen, a schedule's page with its trend, and the editor sheet. |
 | `App/Account/` | The Account screen and `Account`: signing in with a dashboard token or through the browser, who is signed in. |
 | `App/Settings/` | The Settings window: opening at login, the quick measure shortcut, and how long the history is kept. |
@@ -115,9 +116,11 @@ Support): the requests, measurement IDs, the list's figures and the full JSON of
 stopped following, such as when it quit, are polled again at launch; once the API no longer has them they are marked
 incomplete. Change the schema by adding a `VersionedSchema` and a stage to `HistoryMigrationPlan`; never edit a shipped
 version. Version 2 added schedules (lightweight stage); version 3 added `isScheduled` and indexes, with a custom stage
-that marks existing schedule runs, so runs kept after their schedule is deleted stay out of the Recent lists. Settings
-keep the history forever or 30, 90 or 365 days; pinned runs are always kept. History shows runs by hand and schedule
-runs, with a Source filter; the Recent lists below the composer and in the menu bar show only runs by hand.
+that marks existing schedule runs, so runs kept after their schedule is deleted stay out of the Recent lists; version 4
+added `RecordTag`, with a custom stage that makes one for every tag name the records carry; version 5 added a
+schedule's note and tags (lightweight stage). Settings keep the history forever or 30, 90 or 365 days; pinned runs are
+always kept. History shows runs by hand and schedule runs, with a Source filter; the Recent lists below the composer
+and in the menu bar show only runs by hand.
 
 The History screen filters and searches in the store (`HistoryFilter.descriptor(limit:now:)`) and loads 100 rows at a
 time as the list scrolls; a schedule's trend merges its runs into at most 360 points. With 100,000 records a page

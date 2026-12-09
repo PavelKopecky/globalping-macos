@@ -27,7 +27,7 @@ final class MeasurementHistory {
 
 	/// The store in Application Support, or an empty one in memory when it cannot be opened, so the app still runs.
 	static func makeContainer(inMemory: Bool = false) -> ModelContainer {
-		let schema = Schema(versionedSchema: HistorySchemaV3.self)
+		let schema = Schema(versionedSchema: HistorySchemaV5.self)
 		let configuration = ModelConfiguration("History", schema: schema, isStoredInMemoryOnly: inMemory)
 
 		do {
@@ -276,6 +276,109 @@ final class MeasurementHistory {
 			}
 		}
 		undoManager?.setActionName(count == 1 ? "Delete Measurement" : "Delete Measurements")
+	}
+
+	// MARK: - Tags
+
+	/// The tag with this name, whatever its case.
+	func tag(named name: String) -> RecordTag? {
+		fetch(FetchDescriptor<RecordTag>()).first { $0.name.caseInsensitiveCompare(name) == .orderedSame }
+	}
+
+	/// Makes a tag. `name` is what the user typed; `nil` when nothing is left of it trimmed, or a tag has that name.
+	@discardableResult
+	func createTag(named name: String, color: TagColor) -> RecordTag? {
+		let name = name.trimmingCharacters(in: .whitespaces)
+
+		guard !name.isEmpty, tag(named: name) == nil else {
+			return nil
+		}
+
+		let tag = RecordTag(name: name, color: color.rawValue, createdAt: .now)
+		context.insert(tag)
+		save()
+
+		return tag
+	}
+
+	/// Renames a tag on every run and schedule that carries it; `false` when nothing is left of `name` trimmed, or another tag
+	/// has it.
+	@discardableResult
+	func rename(_ tag: RecordTag, to name: String) -> Bool {
+		let name = name.trimmingCharacters(in: .whitespaces)
+
+		guard name != tag.name else {
+			return true
+		}
+
+		guard !name.isEmpty, self.tag(named: name).map({ $0 === tag }) ?? true else {
+			return false
+		}
+
+		for item in annotated(carrying: tag.name) {
+			item.tags = item.tags.map { $0 == tag.name ? name : $0 }
+			item.annotationsChanged()
+		}
+
+		tag.name = name
+		save()
+
+		return true
+	}
+
+	/// Deletes a tag, taking it off every run and schedule that carries it. Not undoable.
+	func delete(_ tag: RecordTag) {
+		for item in annotated(carrying: tag.name) {
+			item.tags.removeAll { $0 == tag.name }
+			item.annotationsChanged()
+		}
+
+		context.delete(tag)
+		save()
+	}
+
+	/// Puts the tag on the run or schedule, or takes it off.
+	func toggle(_ tag: RecordTag, on item: some Annotated) {
+		if item.tags.contains(tag.name) {
+			item.tags.removeAll { $0 == tag.name }
+		} else {
+			item.tags.append(tag.name)
+		}
+
+		item.annotationsChanged()
+		save()
+	}
+
+	/// How many runs and schedules carry each tag, by name. Of the records it reads only the tags, as the history
+	/// can hold a hundred thousand of them.
+	func tagUsage() -> [String: Int] {
+		var records = FetchDescriptor<MeasurementRecord>()
+		records.propertiesToFetch = [\.tags]
+
+		let tags = fetch(records).map(\.tags) + fetch(FetchDescriptor<Schedule>()).map(\.tags)
+
+		return tags.joined().reduce(into: [:]) { usage, tag in
+			usage[tag, default: 0] += 1
+		}
+	}
+
+	/// The runs and schedules that carry the tag. The records are narrowed in the store by their search text, which
+	/// holds their tags.
+	private func annotated(carrying tag: String) -> [any Annotated] {
+		let records = fetch(FetchDescriptor<MeasurementRecord>(predicate: #Predicate { $0.searchText.contains(tag) }))
+		let items: [any Annotated] = records + fetch(FetchDescriptor<Schedule>())
+
+		return items.filter { $0.tags.contains(tag) }
+	}
+
+	private func fetch<Model: PersistentModel>(_ descriptor: FetchDescriptor<Model>) -> [Model] {
+		do {
+			return try context.fetch(descriptor)
+		} catch {
+			Self.logger.error("Could not read the history: \(error.localizedDescription, privacy: .public)")
+
+			return []
+		}
 	}
 
 	/// Saves the changes to the records and schedules, so they survive quitting.
