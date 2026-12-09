@@ -1,0 +1,1 @@
+globalping dns jsdelivr.com from Japan --trace --type AAAA --ipv6 --limit 1

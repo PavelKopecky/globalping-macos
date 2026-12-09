@@ -1,0 +1,610 @@
+{
+  "id": "2A2sGvjM6gfN2Dnk100021chj",
+  "type": "ping",
+  "status": "finished",
+  "createdAt": "2026-12-04T12:23:54.613Z",
+  "updatedAt": "2026-12-04T12:23:55.849Z",
+  "target": "fastly.jsdelivr.net",
+  "limit": 12,
+  "probesCount": 12,
+  "locations": [
+    {
+      "magic": "Europe"
+    },
+    {
+      "magic": "North America"
+    }
+  ],
+  "results": [
+    {
+      "probe": {
+        "continent": "EU",
+        "region": "Western Europe",
+        "country": "DE",
+        "state": null,
+        "city": "Falkenstein",
+        "asn": 24940,
+        "longitude": 12.37,
+        "latitude": 50.48,
+        "network": "Hetzner Online",
+        "tags": [
+          "datacenter-network"
+        ],
+        "resolvers": [
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "rawOutput": "PING fastly.jsdelivr.net (151.101.129.229) 56(84) bytes of data.\n64 bytes from fastly.jsdelivr.net (151.101.129.229): icmp_seq=1 ttl=59 time=5.53 ms\n64 bytes from fastly.jsdelivr.net (151.101.129.229): icmp_seq=2 ttl=59 time=5.46 ms\n64 bytes from fastly.jsdelivr.net (151.101.129.229): icmp_seq=3 ttl=59 time=5.48 ms\n\n--- fastly.jsdelivr.net ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 1002ms\nrtt min/avg/max/mdev = 5.458/5.491/5.533/0.031 ms",
+        "resolvedAddress": "151.101.129.229",
+        "resolvedHostname": "fastly.jsdelivr.net",
+        "timings": [
+          {
+            "ttl": 59,
+            "rtt": 5.53
+          },
+          {
+            "ttl": 59,
+            "rtt": 5.46
+          },
+          {
+            "ttl": 59,
+            "rtt": 5.48
+          }
+        ],
+        "stats": {
+          "min": 5.458,
+          "max": 5.533,
+          "avg": 5.491,
+          "total": 3,
+          "loss": 0,
+          "rcv": 3,
+          "drop": 0
+        }
+      }
+    },
+    {
+      "probe": {
+        "continent": "EU",
+        "region": "Northern Europe",
+        "country": "FI",
+        "state": null,
+        "city": "Helsinki",
+        "asn": 24940,
+        "longitude": 24.94,
+        "latitude": 60.17,
+        "network": "Hetzner Online",
+        "tags": [
+          "datacenter-network"
+        ],
+        "resolvers": [
+          "private",
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "rawOutput": "PING fastly.jsdelivr.net (151.101.1.229) 56(84) bytes of data.\n64 bytes from fastly.jsdelivr.net (151.101.1.229): icmp_seq=1 ttl=59 time=5.86 ms\n64 bytes from fastly.jsdelivr.net (151.101.1.229): icmp_seq=2 ttl=59 time=5.83 ms\n64 bytes from fastly.jsdelivr.net (151.101.1.229): icmp_seq=3 ttl=59 time=5.76 ms\n\n--- fastly.jsdelivr.net ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 1046ms\nrtt min/avg/max/mdev = 5.764/5.820/5.864/0.041 ms",
+        "resolvedAddress": "151.101.1.229",
+        "resolvedHostname": "fastly.jsdelivr.net",
+        "timings": [
+          {
+            "ttl": 59,
+            "rtt": 5.86
+          },
+          {
+            "ttl": 59,
+            "rtt": 5.83
+          },
+          {
+            "ttl": 59,
+            "rtt": 5.76
+          }
+        ],
+        "stats": {
+          "min": 5.764,
+          "max": 5.864,
+          "avg": 5.82,
+          "total": 3,
+          "loss": 0,
+          "rcv": 3,
+          "drop": 0
+        }
+      }
+    },
+    {
+      "probe": {
+        "continent": "EU",
+        "region": "Western Europe",
+        "country": "DE",
+        "state": null,
+        "city": "Nuremberg",
+        "asn": 197540,
+        "longitude": 11.08,
+        "latitude": 49.45,
+        "network": "netcup",
+        "tags": [
+          "datacenter-network"
+        ],
+        "resolvers": [
+          "1.1.1.1",
+          "8.8.8.8",
+          "9.9.9.10"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "rawOutput": "PING fastly.jsdelivr.net (151.101.65.229) 56(84) bytes of data.\n64 bytes from fastly.jsdelivr.net (151.101.65.229): icmp_seq=1 ttl=57 time=3.39 ms\n64 bytes from fastly.jsdelivr.net (151.101.65.229): icmp_seq=2 ttl=57 time=3.37 ms\n64 bytes from fastly.jsdelivr.net (151.101.65.229): icmp_seq=3 ttl=57 time=3.37 ms\n\n--- fastly.jsdelivr.net ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 1002ms\nrtt min/avg/max/mdev = 3.373/3.377/3.385/0.005 ms",
+        "resolvedAddress": "151.101.65.229",
+        "resolvedHostname": "fastly.jsdelivr.net",
+        "timings": [
+          {
+            "ttl": 57,
+            "rtt": 3.39
+          },
+          {
+            "ttl": 57,
+            "rtt": 3.37
+          },
+          {
+            "ttl": 57,
+            "rtt": 3.37
+          }
+        ],
+        "stats": {
+          "min": 3.373,
+          "max": 3.385,
+          "avg": 3.377,
+          "total": 3,
+          "loss": 0,
+          "rcv": 3,
+          "drop": 0
+        }
+      }
+    },
+    {
+      "probe": {
+        "continent": "EU",
+        "region": "Western Europe",
+        "country": "FR",
+        "state": null,
+        "city": "Roubaix",
+        "asn": 16276,
+        "longitude": 3.17,
+        "latitude": 50.69,
+        "network": "OVH",
+        "tags": [
+          "datacenter-network"
+        ],
+        "resolvers": [
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "rawOutput": "PING fastly.jsdelivr.net (151.101.193.229) 56(84) bytes of data.\n64 bytes from fastly.jsdelivr.net (151.101.193.229): icmp_seq=1 ttl=54 time=5.62 ms\n64 bytes from fastly.jsdelivr.net (151.101.193.229): icmp_seq=2 ttl=54 time=5.83 ms\n64 bytes from fastly.jsdelivr.net (151.101.193.229): icmp_seq=3 ttl=54 time=5.65 ms\n\n--- fastly.jsdelivr.net ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 1002ms\nrtt min/avg/max/mdev = 5.620/5.699/5.826/0.090 ms",
+        "resolvedAddress": "151.101.193.229",
+        "resolvedHostname": "fastly.jsdelivr.net",
+        "timings": [
+          {
+            "ttl": 54,
+            "rtt": 5.62
+          },
+          {
+            "ttl": 54,
+            "rtt": 5.83
+          },
+          {
+            "ttl": 54,
+            "rtt": 5.65
+          }
+        ],
+        "stats": {
+          "min": 5.62,
+          "max": 5.826,
+          "avg": 5.699,
+          "total": 3,
+          "loss": 0,
+          "rcv": 3,
+          "drop": 0
+        }
+      }
+    },
+    {
+      "probe": {
+        "continent": "EU",
+        "region": "Western Europe",
+        "country": "DE",
+        "state": null,
+        "city": "Nuremberg",
+        "asn": 24940,
+        "longitude": 11.08,
+        "latitude": 49.45,
+        "network": "Hetzner Online",
+        "tags": [
+          "datacenter-network"
+        ],
+        "resolvers": [
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "rawOutput": "PING fastly.jsdelivr.net (151.101.1.229) 56(84) bytes of data.\n64 bytes from fastly.jsdelivr.net (151.101.1.229): icmp_seq=1 ttl=57 time=4.09 ms\n64 bytes from fastly.jsdelivr.net (151.101.1.229): icmp_seq=2 ttl=57 time=3.60 ms\n64 bytes from fastly.jsdelivr.net (151.101.1.229): icmp_seq=3 ttl=57 time=3.65 ms\n\n--- fastly.jsdelivr.net ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 1002ms\nrtt min/avg/max/mdev = 3.600/3.778/4.087/0.219 ms",
+        "resolvedAddress": "151.101.1.229",
+        "resolvedHostname": "fastly.jsdelivr.net",
+        "timings": [
+          {
+            "ttl": 57,
+            "rtt": 4.09
+          },
+          {
+            "ttl": 57,
+            "rtt": 3.6
+          },
+          {
+            "ttl": 57,
+            "rtt": 3.65
+          }
+        ],
+        "stats": {
+          "min": 3.6,
+          "max": 4.087,
+          "avg": 3.778,
+          "total": 3,
+          "loss": 0,
+          "rcv": 3,
+          "drop": 0
+        }
+      }
+    },
+    {
+      "probe": {
+        "continent": "EU",
+        "region": "Western Europe",
+        "country": "DE",
+        "state": null,
+        "city": "Frankfurt",
+        "asn": 31898,
+        "longitude": 8.63,
+        "latitude": 50.1,
+        "network": "Oracle",
+        "tags": [
+          "oci-eu-frankfurt-1",
+          "oci",
+          "datacenter-network"
+        ],
+        "resolvers": [
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "rawOutput": "PING fastly.jsdelivr.net (151.101.65.229) 56(84) bytes of data.\n64 bytes from fastly.jsdelivr.net (151.101.65.229): icmp_seq=1 ttl=61 time=0.707 ms\n64 bytes from fastly.jsdelivr.net (151.101.65.229): icmp_seq=2 ttl=61 time=0.751 ms\n64 bytes from fastly.jsdelivr.net (151.101.65.229): icmp_seq=3 ttl=61 time=0.673 ms\n\n--- fastly.jsdelivr.net ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 1015ms\nrtt min/avg/max/mdev = 0.673/0.710/0.751/0.031 ms",
+        "resolvedAddress": "151.101.65.229",
+        "resolvedHostname": "fastly.jsdelivr.net",
+        "timings": [
+          {
+            "ttl": 61,
+            "rtt": 0.707
+          },
+          {
+            "ttl": 61,
+            "rtt": 0.751
+          },
+          {
+            "ttl": 61,
+            "rtt": 0.673
+          }
+        ],
+        "stats": {
+          "min": 0.673,
+          "max": 0.751,
+          "avg": 0.71,
+          "total": 3,
+          "loss": 0,
+          "rcv": 3,
+          "drop": 0
+        }
+      }
+    },
+    {
+      "probe": {
+        "continent": "NA",
+        "region": "Northern America",
+        "country": "US",
+        "state": "CA",
+        "city": "Los Angeles",
+        "asn": 36352,
+        "longitude": -118.24,
+        "latitude": 34.05,
+        "network": "HostPapa",
+        "tags": [
+          "datacenter-network",
+          "u-vuanhson"
+        ],
+        "resolvers": [
+          "private",
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "rawOutput": "PING fastly.jsdelivr.net (151.101.193.229) 56(84) bytes of data.\n64 bytes from fastly.jsdelivr.net (151.101.193.229): icmp_seq=1 ttl=57 time=0.554 ms\n64 bytes from fastly.jsdelivr.net (151.101.193.229): icmp_seq=2 ttl=57 time=0.567 ms\n64 bytes from fastly.jsdelivr.net (151.101.193.229): icmp_seq=3 ttl=57 time=0.659 ms\n\n--- fastly.jsdelivr.net ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 1002ms\nrtt min/avg/max/mdev = 0.554/0.593/0.659/0.046 ms",
+        "resolvedAddress": "151.101.193.229",
+        "resolvedHostname": "fastly.jsdelivr.net",
+        "timings": [
+          {
+            "ttl": 57,
+            "rtt": 0.554
+          },
+          {
+            "ttl": 57,
+            "rtt": 0.567
+          },
+          {
+            "ttl": 57,
+            "rtt": 0.659
+          }
+        ],
+        "stats": {
+          "min": 0.554,
+          "max": 0.659,
+          "avg": 0.593,
+          "total": 3,
+          "loss": 0,
+          "rcv": 3,
+          "drop": 0
+        }
+      }
+    },
+    {
+      "probe": {
+        "continent": "NA",
+        "region": "Northern America",
+        "country": "US",
+        "state": "NY",
+        "city": "Buffalo",
+        "asn": 36352,
+        "longitude": -78.88,
+        "latitude": 42.89,
+        "network": "HostPapa",
+        "tags": [
+          "datacenter-network",
+          "u-yanranxiaoxi"
+        ],
+        "resolvers": [
+          "private",
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "rawOutput": "PING fastly.jsdelivr.net (151.101.193.229) 56(84) bytes of data.\n64 bytes from fastly.jsdelivr.net (151.101.193.229): icmp_seq=1 ttl=54 time=11.1 ms\n64 bytes from fastly.jsdelivr.net (151.101.193.229): icmp_seq=2 ttl=54 time=12.5 ms\n64 bytes from fastly.jsdelivr.net (151.101.193.229): icmp_seq=3 ttl=54 time=11.0 ms\n\n--- fastly.jsdelivr.net ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 1002ms\nrtt min/avg/max/mdev = 11.026/11.541/12.492/0.673 ms",
+        "resolvedAddress": "151.101.193.229",
+        "resolvedHostname": "fastly.jsdelivr.net",
+        "timings": [
+          {
+            "ttl": 54,
+            "rtt": 11.1
+          },
+          {
+            "ttl": 54,
+            "rtt": 12.5
+          },
+          {
+            "ttl": 54,
+            "rtt": 11
+          }
+        ],
+        "stats": {
+          "min": 11.026,
+          "max": 12.492,
+          "avg": 11.541,
+          "total": 3,
+          "loss": 0,
+          "rcv": 3,
+          "drop": 0
+        }
+      }
+    },
+    {
+      "probe": {
+        "continent": "NA",
+        "region": "Northern America",
+        "country": "US",
+        "state": "AZ",
+        "city": "Phoenix",
+        "asn": 31898,
+        "longitude": -112,
+        "latitude": 33.47,
+        "network": "Oracle",
+        "tags": [
+          "oci-us-phoenix-1",
+          "oci",
+          "datacenter-network"
+        ],
+        "resolvers": [
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "rawOutput": "PING fastly.jsdelivr.net (151.101.1.229) 56(84) bytes of data.\n64 bytes from fastly.jsdelivr.net (151.101.1.229): icmp_seq=1 ttl=58 time=10.7 ms\n64 bytes from fastly.jsdelivr.net (151.101.1.229): icmp_seq=2 ttl=58 time=10.7 ms\n64 bytes from fastly.jsdelivr.net (151.101.1.229): icmp_seq=3 ttl=58 time=10.7 ms\n\n--- fastly.jsdelivr.net ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 1003ms\nrtt min/avg/max/mdev = 10.717/10.735/10.749/0.013 ms",
+        "resolvedAddress": "151.101.1.229",
+        "resolvedHostname": "fastly.jsdelivr.net",
+        "timings": [
+          {
+            "ttl": 58,
+            "rtt": 10.7
+          },
+          {
+            "ttl": 58,
+            "rtt": 10.7
+          },
+          {
+            "ttl": 58,
+            "rtt": 10.7
+          }
+        ],
+        "stats": {
+          "min": 10.717,
+          "max": 10.749,
+          "avg": 10.735,
+          "total": 3,
+          "loss": 0,
+          "rcv": 3,
+          "drop": 0
+        }
+      }
+    },
+    {
+      "probe": {
+        "continent": "NA",
+        "region": "Northern America",
+        "country": "US",
+        "state": "CA",
+        "city": "San Jose",
+        "asn": 31898,
+        "longitude": -121.79,
+        "latitude": 37.23,
+        "network": "Oracle",
+        "tags": [
+          "oci-us-sanjose-1",
+          "oci",
+          "datacenter-network"
+        ],
+        "resolvers": [
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "rawOutput": "PING fastly.jsdelivr.net (151.101.193.229) 56(84) bytes of data.\n64 bytes from fastly.jsdelivr.net (151.101.193.229): icmp_seq=1 ttl=58 time=0.627 ms\n64 bytes from fastly.jsdelivr.net (151.101.193.229): icmp_seq=2 ttl=58 time=0.590 ms\n64 bytes from fastly.jsdelivr.net (151.101.193.229): icmp_seq=3 ttl=58 time=0.437 ms\n\n--- fastly.jsdelivr.net ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 1037ms\nrtt min/avg/max/mdev = 0.437/0.551/0.627/0.082 ms",
+        "resolvedAddress": "151.101.193.229",
+        "resolvedHostname": "fastly.jsdelivr.net",
+        "timings": [
+          {
+            "ttl": 58,
+            "rtt": 0.627
+          },
+          {
+            "ttl": 58,
+            "rtt": 0.59
+          },
+          {
+            "ttl": 58,
+            "rtt": 0.437
+          }
+        ],
+        "stats": {
+          "min": 0.437,
+          "max": 0.627,
+          "avg": 0.551,
+          "total": 3,
+          "loss": 0,
+          "rcv": 3,
+          "drop": 0
+        }
+      }
+    },
+    {
+      "probe": {
+        "continent": "NA",
+        "region": "Northern America",
+        "country": "CA",
+        "state": null,
+        "city": "Saint-Laurent",
+        "asn": 16276,
+        "longitude": -73.87,
+        "latitude": 45.31,
+        "network": "OVH",
+        "tags": [
+          "datacenter-network",
+          "u-whitewolf101"
+        ],
+        "resolvers": [
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "rawOutput": "PING fastly.jsdelivr.net (151.101.129.229) 56(84) bytes of data.\n64 bytes from fastly.jsdelivr.net (151.101.129.229): icmp_seq=1 ttl=54 time=1.22 ms\n64 bytes from fastly.jsdelivr.net (151.101.129.229): icmp_seq=2 ttl=54 time=1.40 ms\n64 bytes from fastly.jsdelivr.net (151.101.129.229): icmp_seq=3 ttl=54 time=1.28 ms\n\n--- fastly.jsdelivr.net ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 1002ms\nrtt min/avg/max/mdev = 1.223/1.299/1.399/0.073 ms",
+        "resolvedAddress": "151.101.129.229",
+        "resolvedHostname": "fastly.jsdelivr.net",
+        "timings": [
+          {
+            "ttl": 54,
+            "rtt": 1.22
+          },
+          {
+            "ttl": 54,
+            "rtt": 1.4
+          },
+          {
+            "ttl": 54,
+            "rtt": 1.28
+          }
+        ],
+        "stats": {
+          "min": 1.223,
+          "max": 1.399,
+          "avg": 1.299,
+          "total": 3,
+          "loss": 0,
+          "rcv": 3,
+          "drop": 0
+        }
+      }
+    },
+    {
+      "probe": {
+        "continent": "NA",
+        "region": "Northern America",
+        "country": "CA",
+        "state": null,
+        "city": "Montreal",
+        "asn": 16276,
+        "longitude": -73.59,
+        "latitude": 45.51,
+        "network": "OVH",
+        "tags": [
+          "datacenter-network"
+        ],
+        "resolvers": [
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "rawOutput": "PING fastly.jsdelivr.net (151.101.129.229) 56(84) bytes of data.\n64 bytes from fastly.jsdelivr.net (151.101.129.229): icmp_seq=1 ttl=54 time=1.31 ms\n64 bytes from fastly.jsdelivr.net (151.101.129.229): icmp_seq=2 ttl=54 time=1.54 ms\n64 bytes from fastly.jsdelivr.net (151.101.129.229): icmp_seq=3 ttl=54 time=1.29 ms\n\n--- fastly.jsdelivr.net ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 1002ms\nrtt min/avg/max/mdev = 1.290/1.379/1.542/0.115 ms",
+        "resolvedAddress": "151.101.129.229",
+        "resolvedHostname": "fastly.jsdelivr.net",
+        "timings": [
+          {
+            "ttl": 54,
+            "rtt": 1.31
+          },
+          {
+            "ttl": 54,
+            "rtt": 1.54
+          },
+          {
+            "ttl": 54,
+            "rtt": 1.29
+          }
+        ],
+        "stats": {
+          "min": 1.29,
+          "max": 1.542,
+          "avg": 1.379,
+          "total": 3,
+          "loss": 0,
+          "rcv": 3,
+          "drop": 0
+        }
+      }
+    }
+  ]
+}

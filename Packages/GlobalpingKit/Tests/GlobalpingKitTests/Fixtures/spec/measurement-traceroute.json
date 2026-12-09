@@ -1,0 +1,62 @@
+{
+  "id": "MH97NFzqirjA9NZZ",
+  "type": "traceroute",
+  "status": "finished",
+  "createdAt": "2023-07-14T18:29:19.630Z",
+  "updatedAt": "2023-07-14T18:29:21.165Z",
+  "target": "cdn.jsdelivr.net",
+  "probesCount": 1,
+  "results": [
+    {
+      "probe": {
+        "continent": "OC",
+        "region": "Australia and New Zealand",
+        "country": "AU",
+        "state": null,
+        "city": "Sydney",
+        "asn": 16276,
+        "longitude": 151.21,
+        "latitude": -33.87,
+        "network": "OVH SAS",
+        "tags": [
+          "datacenter-network"
+        ],
+        "resolvers": [
+          "213.186.33.99"
+        ]
+      },
+      "result": {
+        "rawOutput": "traceroute to cdn.jsdelivr.net (104.16.85.20), 20 hops max, 60 byte packets\n 1  139.99.172.1 (139.99.172.1)  0.315 ms  0.301 ms\n 2  192.168.143.254 (192.168.143.254)  0.295 ms  0.292 ms\n 3  10.29.250.254 (10.29.250.254)  0.289 ms  0.286 ms\n 4  10.29.231.208 (10.29.231.208)  0.338 ms  0.349 ms\n 5  10.133.18.32 (10.133.18.32)  0.502 ms  0.596 ms\n 6  10.75.8.8 (10.75.8.8)  0.322 ms  0.344 ms\n 7  10.75.248.66 (10.75.248.66)  1.101 ms  1.106 ms\n 8  syd-sy2-bb1-a9.au.asia (103.5.14.220)  1.105 ms  1.160 ms\n 9  as13335.nsw.ix.asn.au (218.100.52.11)  1.097 ms  1.097 ms\n10  172.68.208.3 (172.68.208.3)  1.777 ms  1.778 ms\n11  104.16.85.20 (104.16.85.20)  0.826 ms  0.733 ms",
+        "status": "finished",
+        "resolvedAddress": "104.16.85.20",
+        "resolvedHostname": "104.16.85.20",
+        "hops": [
+          {
+            "resolvedHostname": "172.68.208.3",
+            "resolvedAddress": "172.68.208.3",
+            "timings": [
+              {
+                "rtt": 1.777
+              },
+              {
+                "rtt": 1.778
+              }
+            ]
+          },
+          {
+            "resolvedHostname": "104.16.85.20",
+            "resolvedAddress": "104.16.85.20",
+            "timings": [
+              {
+                "rtt": 0.826
+              },
+              {
+                "rtt": 0.733
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

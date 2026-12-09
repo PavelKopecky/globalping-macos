@@ -1,0 +1,190 @@
+{
+  "title": "Location breakdown",
+  "offlineCount": 0,
+  "columns": [
+    {
+      "location": "Europe",
+      "probeCount": 6
+    },
+    {
+      "location": "North America",
+      "probeCount": 6
+    }
+  ],
+  "targets": [
+    {
+      "name": "example.com",
+      "metricRows": [
+        {
+          "label": "HTTP status",
+          "showsOrder": false,
+          "cells": [
+            {
+              "items": [
+                {
+                  "label": "200",
+                  "count": 4,
+                  "isProblem": false
+                },
+                {
+                  "label": "301",
+                  "count": 2,
+                  "isProblem": false
+                }
+              ],
+              "range": null
+            },
+            {
+              "items": [
+                {
+                  "label": "200",
+                  "count": 5,
+                  "isProblem": false
+                },
+                {
+                  "label": "404",
+                  "count": 1,
+                  "isProblem": true
+                }
+              ],
+              "range": null
+            }
+          ]
+        },
+        {
+          "label": "Content length",
+          "showsOrder": false,
+          "cells": [
+            {
+              "items": [
+                {
+                  "label": "512 B",
+                  "count": 2,
+                  "isProblem": false
+                },
+                {
+                  "label": "1024 B",
+                  "count": 1,
+                  "isProblem": false
+                },
+                {
+                  "label": "2048 B",
+                  "count": 1,
+                  "isProblem": false
+                },
+                {
+                  "label": "+1 other size",
+                  "count": 1,
+                  "isProblem": false
+                }
+              ],
+              "range": null
+            },
+            {
+              "items": [
+                {
+                  "label": "512 B",
+                  "count": 1,
+                  "isProblem": false
+                },
+                {
+                  "label": "2048 B",
+                  "count": 1,
+                  "isProblem": false
+                },
+                {
+                  "label": "8192 B",
+                  "count": 1,
+                  "isProblem": false
+                }
+              ],
+              "range": null
+            }
+          ]
+        },
+        {
+          "label": "TLS errors",
+          "showsOrder": false,
+          "cells": [
+            {
+              "value": 1,
+              "isProblem": true,
+              "isMuted": false,
+              "range": null
+            },
+            {
+              "value": 1,
+              "isProblem": true,
+              "isMuted": false,
+              "range": null
+            }
+          ]
+        },
+        {
+          "label": "Response time",
+          "units": "ms",
+          "scaleLabel": "1000 ms",
+          "showsOrder": true,
+          "cells": [
+            {
+              "values": [
+                60,
+                92.5,
+                125
+              ],
+              "isMuted": false,
+              "statistics": [
+                {
+                  "text": "60",
+                  "className": "is-bound"
+                },
+                {
+                  "text": "93",
+                  "className": "is-avg"
+                },
+                {
+                  "text": "125",
+                  "className": "is-bound"
+                }
+              ],
+              "range": {
+                "min": 6,
+                "avg": 9.25,
+                "max": 12.5,
+                "red": 100
+              }
+            },
+            {
+              "values": [
+                180,
+                242.5,
+                305
+              ],
+              "isMuted": false,
+              "statistics": [
+                {
+                  "text": "180",
+                  "className": "is-bound"
+                },
+                {
+                  "text": "243",
+                  "className": "is-avg"
+                },
+                {
+                  "text": "305",
+                  "className": "is-bound"
+                }
+              ],
+              "range": {
+                "min": 18,
+                "avg": 24.25,
+                "max": 30.5,
+                "red": 100
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

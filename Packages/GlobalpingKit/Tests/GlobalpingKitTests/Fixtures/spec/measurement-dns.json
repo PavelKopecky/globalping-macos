@@ -1,0 +1,77 @@
+{
+  "id": "av5Z6kM6FXLAfKO0",
+  "type": "dns",
+  "status": "finished",
+  "createdAt": "2023-07-14T18:31:01.002Z",
+  "updatedAt": "2023-07-14T18:31:01.844Z",
+  "target": "cdn.jsdelivr.net",
+  "probesCount": 1,
+  "results": [
+    {
+      "probe": {
+        "continent": "OC",
+        "region": "Australia and New Zealand",
+        "country": "AU",
+        "state": null,
+        "city": "Sydney",
+        "asn": 202422,
+        "longitude": 151.21,
+        "latitude": -33.87,
+        "network": "G-Core Labs S.A.",
+        "tags": [
+          "datacenter-network"
+        ],
+        "resolvers": [
+          "8.8.8.8"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "statusCodeName": "NOERROR",
+        "statusCode": 0,
+        "rawOutput": "\n; <<>> DiG 9.16.37-Debian <<>> -t A cdn.jsdelivr.net -p 53 -4 +timeout=3 +tries=2 +nocookie +nsid\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 50465\n;; flags: qr rd ra; QUERY: 1, ANSWER: 5, AUTHORITY: 0, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 512\n; NSID: 67 70 64 6e 73 2d 73 79 64 (\"gpdns-syd\")\n;; QUESTION SECTION:\n;cdn.jsdelivr.net.\t\tIN\tA\n\n;; ANSWER SECTION:\ncdn.jsdelivr.net.\t180\tIN\tCNAME\tjsdelivr.map.fastly.net.\njsdelivr.map.fastly.net. 23\tIN\tA\t151.101.1.229\njsdelivr.map.fastly.net. 23\tIN\tA\t151.101.65.229\njsdelivr.map.fastly.net. 23\tIN\tA\t151.101.129.229\njsdelivr.map.fastly.net. 23\tIN\tA\t151.101.193.229\n\n;; Query time: 99 msec\n;; SERVER: 8.8.8.8#53(8.8.8.8)\n;; WHEN: Fri Jul 14 18:31:01 UTC 2023\n;; MSG SIZE  rcvd: 156\n",
+        "answers": [
+          {
+            "name": "cdn.jsdelivr.net.",
+            "type": "CNAME",
+            "ttl": 180,
+            "class": "IN",
+            "value": "jsdelivr.map.fastly.net."
+          },
+          {
+            "name": "jsdelivr.map.fastly.net.",
+            "type": "A",
+            "ttl": 23,
+            "class": "IN",
+            "value": "151.101.1.229"
+          },
+          {
+            "name": "jsdelivr.map.fastly.net.",
+            "type": "A",
+            "ttl": 23,
+            "class": "IN",
+            "value": "151.101.65.229"
+          },
+          {
+            "name": "jsdelivr.map.fastly.net.",
+            "type": "A",
+            "ttl": 23,
+            "class": "IN",
+            "value": "151.101.129.229"
+          },
+          {
+            "name": "jsdelivr.map.fastly.net.",
+            "type": "A",
+            "ttl": 23,
+            "class": "IN",
+            "value": "151.101.193.229"
+          }
+        ],
+        "timings": {
+          "total": 99
+        },
+        "resolver": "8.8.8.8"
+      }
+    }
+  ]
+}

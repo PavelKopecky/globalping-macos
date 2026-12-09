@@ -1,0 +1,344 @@
+{
+  "id": "2LeoFKpWcMSk2vrmD00021cfj",
+  "type": "mtr",
+  "status": "finished",
+  "createdAt": "2026-12-04T10:19:27.852Z",
+  "updatedAt": "2026-12-04T10:19:34.242Z",
+  "target": "cdn.jsdelivr.net",
+  "probesCount": 1,
+  "locations": [
+    {
+      "magic": "North America"
+    }
+  ],
+  "results": [
+    {
+      "probe": {
+        "continent": "NA",
+        "region": "Northern America",
+        "country": "US",
+        "state": "NY",
+        "city": "Buffalo",
+        "asn": 36352,
+        "longitude": -78.88,
+        "latitude": 42.89,
+        "network": "HostPapa",
+        "tags": [
+          "datacenter-network",
+          "u-zGato"
+        ],
+        "resolvers": [
+          "1.1.1.1",
+          "8.8.8.8"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "rawOutput": "Host                                                                        Loss% Drop Rcv  Avg  StDev  Javg\n 1. AS???   _gateway (10.8.12.177)                                           0.0%    0   3  1.1    0.4   0.8\n 2. AS???   10.8.5.45 (10.8.5.45)                                            0.0%    0   3  1.1    0.4   0.8\n 3. AS???   10.8.43.9 (10.8.43.9)                                            0.0%    0   3  0.5    0.0   0.3\n 4. AS???   10.8.40.217 (10.8.40.217)                                        0.0%    0   3  0.8    0.3   0.6\n 5. AS1299  buf-b3-link.ip.twelve99.net (62.115.43.198)                      0.0%    0   3  3.7    0.8   1.7\n 6. AS1299  chi-bb2-link.ip.twelve99.net (62.115.141.183)                   33.3%    1   2 12.7    0.1   0.1\n 7. AS1299  chi-b23-link.ip.twelve99.net (62.115.126.159)                    0.0%    0   3 13.5    1.1   7.6\n 8. AS1299  cloudflareusinc-ic-328261.ip.twelve99-cust.net (62.115.63.53)    0.0%    0   3 12.0    0.1   6.1\n 9. AS13335 141.101.73.165 (141.101.73.165)                                  0.0%    0   3 13.3    1.2   7.8\n10. AS13335 cdn.jsdelivr.net (104.16.179.112)                                0.0%    0   3 12.2    0.2   6.3",
+        "resolvedAddress": "104.16.179.112",
+        "resolvedHostname": "cdn.jsdelivr.net",
+        "hops": [
+          {
+            "asn": [],
+            "resolvedAddress": "10.8.12.177",
+            "resolvedHostname": "_gateway",
+            "stats": {
+              "min": 0.873,
+              "max": 1.641,
+              "avg": 1.1,
+              "total": 3,
+              "loss": 0,
+              "rcv": 3,
+              "drop": 0,
+              "stDev": 0.4,
+              "jMin": 0.8,
+              "jMax": 0.9,
+              "jAvg": 0.8
+            },
+            "timings": [
+              {
+                "rtt": 1.641
+              },
+              {
+                "rtt": 0.881
+              },
+              {
+                "rtt": 0.873
+              }
+            ]
+          },
+          {
+            "asn": [],
+            "resolvedAddress": "10.8.5.45",
+            "resolvedHostname": null,
+            "stats": {
+              "min": 0.806,
+              "max": 1.676,
+              "avg": 1.1,
+              "total": 3,
+              "loss": 0,
+              "rcv": 3,
+              "drop": 0,
+              "stDev": 0.4,
+              "jMin": 0.7,
+              "jMax": 0.8,
+              "jAvg": 0.8
+            },
+            "timings": [
+              {
+                "rtt": 0.965
+              },
+              {
+                "rtt": 1.676
+              },
+              {
+                "rtt": 0.806
+              }
+            ]
+          },
+          {
+            "asn": [],
+            "resolvedAddress": "10.8.43.9",
+            "resolvedHostname": null,
+            "stats": {
+              "min": 0.474,
+              "max": 0.515,
+              "avg": 0.5,
+              "total": 3,
+              "loss": 0,
+              "rcv": 3,
+              "drop": 0,
+              "stDev": 0,
+              "jMin": 0,
+              "jMax": 0.5,
+              "jAvg": 0.3
+            },
+            "timings": [
+              {
+                "rtt": 0.515
+              },
+              {
+                "rtt": 0.474
+              },
+              {
+                "rtt": 0.494
+              }
+            ]
+          },
+          {
+            "asn": [],
+            "resolvedAddress": "10.8.40.217",
+            "resolvedHostname": null,
+            "stats": {
+              "min": 0.542,
+              "max": 1.223,
+              "avg": 0.8,
+              "total": 3,
+              "loss": 0,
+              "rcv": 3,
+              "drop": 0,
+              "stDev": 0.3,
+              "jMin": 0.5,
+              "jMax": 0.7,
+              "jAvg": 0.6
+            },
+            "timings": [
+              {
+                "rtt": 1.223
+              },
+              {
+                "rtt": 0.569
+              },
+              {
+                "rtt": 0.542
+              }
+            ]
+          },
+          {
+            "asn": [
+              1299
+            ],
+            "resolvedAddress": "62.115.43.198",
+            "resolvedHostname": "buf-b3-link.ip.twelve99.net",
+            "stats": {
+              "min": 2.637,
+              "max": 4.551,
+              "avg": 3.7,
+              "total": 3,
+              "loss": 0,
+              "rcv": 3,
+              "drop": 0,
+              "stDev": 0.8,
+              "jMin": 0.8,
+              "jMax": 2.6,
+              "jAvg": 1.7
+            },
+            "timings": [
+              {
+                "rtt": 4.551
+              },
+              {
+                "rtt": 3.763
+              },
+              {
+                "rtt": 2.637
+              }
+            ]
+          },
+          {
+            "asn": [
+              1299
+            ],
+            "resolvedAddress": "62.115.141.183",
+            "resolvedHostname": "chi-bb2-link.ip.twelve99.net",
+            "stats": {
+              "min": 12.618,
+              "max": 12.74,
+              "avg": 12.7,
+              "total": 3,
+              "loss": 33.3,
+              "rcv": 2,
+              "drop": 1,
+              "stDev": 0.1,
+              "jMin": 0.1,
+              "jMax": 0.1,
+              "jAvg": 0.1
+            },
+            "timings": [
+              {
+                "rtt": 12.74
+              },
+              {
+                "rtt": 12.618
+              }
+            ]
+          },
+          {
+            "asn": [
+              1299
+            ],
+            "resolvedAddress": "62.115.126.159",
+            "resolvedHostname": "chi-b23-link.ip.twelve99.net",
+            "stats": {
+              "min": 12.728,
+              "max": 15.041,
+              "avg": 13.5,
+              "total": 3,
+              "loss": 0,
+              "rcv": 3,
+              "drop": 0,
+              "stDev": 1.1,
+              "jMin": 2.3,
+              "jMax": 12.9,
+              "jAvg": 7.6
+            },
+            "timings": [
+              {
+                "rtt": 12.728
+              },
+              {
+                "rtt": 15.041
+              },
+              {
+                "rtt": 12.879
+              }
+            ]
+          },
+          {
+            "asn": [
+              1299
+            ],
+            "resolvedAddress": "62.115.63.53",
+            "resolvedHostname": "cloudflareusinc-ic-328261.ip.twelve99-cust.net",
+            "stats": {
+              "min": 11.98,
+              "max": 12.105,
+              "avg": 12,
+              "total": 3,
+              "loss": 0,
+              "rcv": 3,
+              "drop": 0,
+              "stDev": 0.1,
+              "jMin": 0.1,
+              "jMax": 12,
+              "jAvg": 6.1
+            },
+            "timings": [
+              {
+                "rtt": 12.105
+              },
+              {
+                "rtt": 11.98
+              },
+              {
+                "rtt": 12.028
+              }
+            ]
+          },
+          {
+            "asn": [
+              13335
+            ],
+            "resolvedAddress": "141.101.73.165",
+            "resolvedHostname": null,
+            "stats": {
+              "min": 12.147,
+              "max": 14.923,
+              "avg": 13.3,
+              "total": 3,
+              "loss": 0,
+              "rcv": 3,
+              "drop": 0,
+              "stDev": 1.2,
+              "jMin": 0.6,
+              "jMax": 14.9,
+              "jAvg": 7.8
+            },
+            "timings": [
+              {
+                "rtt": 12.147
+              },
+              {
+                "rtt": 12.759
+              },
+              {
+                "rtt": 14.923
+              }
+            ]
+          },
+          {
+            "asn": [
+              13335
+            ],
+            "resolvedAddress": "104.16.179.112",
+            "resolvedHostname": "cdn.jsdelivr.net",
+            "stats": {
+              "min": 12.117,
+              "max": 12.473,
+              "avg": 12.2,
+              "total": 3,
+              "loss": 0,
+              "rcv": 3,
+              "drop": 0,
+              "stDev": 0.2,
+              "jMin": 0.4,
+              "jMax": 12.2,
+              "jAvg": 6.3
+            },
+            "timings": [
+              {
+                "rtt": 12.473
+              },
+              {
+                "rtt": 12.117
+              },
+              {
+                "rtt": 12.157
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

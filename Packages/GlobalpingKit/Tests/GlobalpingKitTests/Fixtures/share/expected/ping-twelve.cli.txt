@@ -1,0 +1,1 @@
+globalping ping cdn.jsdelivr.net from "Europe, North America" --limit 12

@@ -1,0 +1,1 @@
+globalping http "https://cdn.jsdelivr.net/npm/does-not-exist-gp-macos@1.0.0/x.json" from Poland --method GET --limit 1

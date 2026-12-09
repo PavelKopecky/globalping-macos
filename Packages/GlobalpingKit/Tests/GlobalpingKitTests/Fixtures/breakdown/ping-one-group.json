@@ -1,0 +1,622 @@
+{
+  "id": "breakdown-ping-example.com",
+  "type": "ping",
+  "status": "finished",
+  "createdAt": "2026-12-04T10:00:00.000Z",
+  "updatedAt": "2026-12-04T10:00:02.000Z",
+  "target": "example.com",
+  "locations": [
+    {
+      "magic": "Europe"
+    },
+    {
+      "magic": "Antarctica"
+    },
+    {
+      "magic": "world"
+    }
+  ],
+  "probesCount": 12,
+  "results": [
+    {
+      "probe": {
+        "continent": "EU",
+        "region": "Western Europe",
+        "country": "DE",
+        "state": null,
+        "city": "Berlin",
+        "asn": 3320,
+        "longitude": 10,
+        "latitude": 50,
+        "network": "Deutsche Telekom AG",
+        "tags": [],
+        "resolvers": [
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "rawOutput": "",
+        "resolvedAddress": "192.0.2.1",
+        "resolvedHostname": "example.com",
+        "timings": [
+          {
+            "rtt": 10,
+            "ttl": 55
+          },
+          {
+            "rtt": 12,
+            "ttl": 55
+          },
+          {
+            "rtt": 11,
+            "ttl": 55
+          },
+          {
+            "rtt": 13,
+            "ttl": 55
+          }
+        ],
+        "stats": {
+          "min": 10,
+          "avg": 11.5,
+          "max": 13,
+          "total": 4,
+          "rcv": 4,
+          "drop": 0,
+          "loss": 0
+        }
+      }
+    },
+    {
+      "probe": {
+        "continent": "EU",
+        "region": "Western Europe",
+        "country": "DE",
+        "state": null,
+        "city": "Frankfurt",
+        "asn": 24940,
+        "longitude": 10,
+        "latitude": 50,
+        "network": "Hetzner Online GmbH",
+        "tags": [],
+        "resolvers": [
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "rawOutput": "",
+        "resolvedAddress": "192.0.2.1",
+        "resolvedHostname": "example.com",
+        "timings": [
+          {
+            "rtt": 11,
+            "ttl": 55
+          },
+          {
+            "rtt": 13,
+            "ttl": 55
+          },
+          {
+            "rtt": 12,
+            "ttl": 55
+          },
+          {
+            "rtt": 14,
+            "ttl": 55
+          }
+        ],
+        "stats": {
+          "min": 11,
+          "avg": 12.5,
+          "max": 14,
+          "total": 4,
+          "rcv": 4,
+          "drop": 0,
+          "loss": 0
+        }
+      }
+    },
+    {
+      "probe": {
+        "continent": "EU",
+        "region": "Western Europe",
+        "country": "FR",
+        "state": null,
+        "city": "Paris",
+        "asn": 16276,
+        "longitude": 10,
+        "latitude": 50,
+        "network": "OVH SAS",
+        "tags": [],
+        "resolvers": [
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "rawOutput": "",
+        "resolvedAddress": "192.0.2.1",
+        "resolvedHostname": "example.com",
+        "timings": [
+          {
+            "rtt": 12,
+            "ttl": 55
+          },
+          {
+            "rtt": 14,
+            "ttl": 55
+          },
+          {
+            "rtt": 13,
+            "ttl": 55
+          },
+          {
+            "rtt": 15,
+            "ttl": 55
+          }
+        ],
+        "stats": {
+          "min": 12,
+          "avg": 13.5,
+          "max": 15,
+          "total": 4,
+          "rcv": 4,
+          "drop": 0,
+          "loss": 0
+        }
+      }
+    },
+    {
+      "probe": {
+        "continent": "EU",
+        "region": "Western Europe",
+        "country": "NL",
+        "state": null,
+        "city": "Amsterdam",
+        "asn": 14061,
+        "longitude": 10,
+        "latitude": 50,
+        "network": "DigitalOcean, LLC",
+        "tags": [],
+        "resolvers": [
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "rawOutput": "",
+        "resolvedAddress": "192.0.2.1",
+        "resolvedHostname": "example.com",
+        "timings": [
+          {
+            "rtt": 13,
+            "ttl": 55
+          },
+          {
+            "rtt": 15,
+            "ttl": 55
+          },
+          {
+            "rtt": 14,
+            "ttl": 55
+          },
+          {
+            "rtt": 16,
+            "ttl": 55
+          }
+        ],
+        "stats": {
+          "min": 13,
+          "avg": 14.5,
+          "max": 16,
+          "total": 4,
+          "rcv": 4,
+          "drop": 0,
+          "loss": 0
+        }
+      }
+    },
+    {
+      "probe": {
+        "continent": "EU",
+        "region": "Western Europe",
+        "country": "PL",
+        "state": null,
+        "city": "Warsaw",
+        "asn": 5617,
+        "longitude": 10,
+        "latitude": 50,
+        "network": "Orange Polska Spolka Akcyjna",
+        "tags": [],
+        "resolvers": [
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "rawOutput": "",
+        "resolvedAddress": "192.0.2.1",
+        "resolvedHostname": "example.com",
+        "timings": [
+          {
+            "rtt": 14,
+            "ttl": 55
+          },
+          {
+            "rtt": 16,
+            "ttl": 55
+          },
+          {
+            "rtt": 15,
+            "ttl": 55
+          },
+          {
+            "rtt": 17,
+            "ttl": 55
+          }
+        ],
+        "stats": {
+          "min": 14,
+          "avg": 15.5,
+          "max": 17,
+          "total": 4,
+          "rcv": 4,
+          "drop": 0,
+          "loss": 0
+        }
+      }
+    },
+    {
+      "probe": {
+        "continent": "EU",
+        "region": "Western Europe",
+        "country": "GB",
+        "state": null,
+        "city": "London",
+        "asn": 1273,
+        "longitude": 10,
+        "latitude": 50,
+        "network": "Vodafone Limited",
+        "tags": [],
+        "resolvers": [
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "rawOutput": "",
+        "resolvedAddress": "192.0.2.1",
+        "resolvedHostname": "example.com",
+        "timings": [
+          {
+            "rtt": 15,
+            "ttl": 55
+          },
+          {
+            "rtt": 17,
+            "ttl": 55
+          },
+          {
+            "rtt": 16,
+            "ttl": 55
+          },
+          {
+            "rtt": 18,
+            "ttl": 55
+          }
+        ],
+        "stats": {
+          "min": 15,
+          "avg": 16.5,
+          "max": 18,
+          "total": 4,
+          "rcv": 4,
+          "drop": 0,
+          "loss": 0
+        }
+      }
+    },
+    {
+      "probe": {
+        "continent": "EU",
+        "region": "Western Europe",
+        "country": "DE",
+        "state": null,
+        "city": "Berlin",
+        "asn": 3320,
+        "longitude": 10,
+        "latitude": 50,
+        "network": "Deutsche Telekom AG",
+        "tags": [],
+        "resolvers": [
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "rawOutput": "",
+        "resolvedAddress": "192.0.2.1",
+        "resolvedHostname": "example.com",
+        "timings": [
+          {
+            "rtt": 16,
+            "ttl": 55
+          },
+          {
+            "rtt": 18,
+            "ttl": 55
+          },
+          {
+            "rtt": 17,
+            "ttl": 55
+          },
+          {
+            "rtt": 19,
+            "ttl": 55
+          }
+        ],
+        "stats": {
+          "min": 16,
+          "avg": 17.5,
+          "max": 19,
+          "total": 4,
+          "rcv": 4,
+          "drop": 0,
+          "loss": 0
+        }
+      }
+    },
+    {
+      "probe": {
+        "continent": "EU",
+        "region": "Western Europe",
+        "country": "DE",
+        "state": null,
+        "city": "Frankfurt",
+        "asn": 24940,
+        "longitude": 10,
+        "latitude": 50,
+        "network": "Hetzner Online GmbH",
+        "tags": [],
+        "resolvers": [
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "rawOutput": "",
+        "resolvedAddress": "192.0.2.1",
+        "resolvedHostname": "example.com",
+        "timings": [
+          {
+            "rtt": 17,
+            "ttl": 55
+          },
+          {
+            "rtt": 19,
+            "ttl": 55
+          },
+          {
+            "rtt": 18,
+            "ttl": 55
+          },
+          {
+            "rtt": 20,
+            "ttl": 55
+          }
+        ],
+        "stats": {
+          "min": 17,
+          "avg": 18.5,
+          "max": 20,
+          "total": 4,
+          "rcv": 4,
+          "drop": 0,
+          "loss": 0
+        }
+      }
+    },
+    {
+      "probe": {
+        "continent": "EU",
+        "region": "Western Europe",
+        "country": "FR",
+        "state": null,
+        "city": "Paris",
+        "asn": 16276,
+        "longitude": 10,
+        "latitude": 50,
+        "network": "OVH SAS",
+        "tags": [],
+        "resolvers": [
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "rawOutput": "",
+        "resolvedAddress": "192.0.2.1",
+        "resolvedHostname": "example.com",
+        "timings": [
+          {
+            "rtt": 18,
+            "ttl": 55
+          },
+          {
+            "rtt": 20,
+            "ttl": 55
+          },
+          {
+            "rtt": 19,
+            "ttl": 55
+          },
+          {
+            "rtt": 21,
+            "ttl": 55
+          }
+        ],
+        "stats": {
+          "min": 18,
+          "avg": 19.5,
+          "max": 21,
+          "total": 4,
+          "rcv": 4,
+          "drop": 0,
+          "loss": 0
+        }
+      }
+    },
+    {
+      "probe": {
+        "continent": "EU",
+        "region": "Western Europe",
+        "country": "NL",
+        "state": null,
+        "city": "Amsterdam",
+        "asn": 14061,
+        "longitude": 10,
+        "latitude": 50,
+        "network": "DigitalOcean, LLC",
+        "tags": [],
+        "resolvers": [
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "rawOutput": "",
+        "resolvedAddress": "192.0.2.1",
+        "resolvedHostname": "example.com",
+        "timings": [
+          {
+            "rtt": 19,
+            "ttl": 55
+          },
+          {
+            "rtt": 21,
+            "ttl": 55
+          },
+          {
+            "rtt": 20,
+            "ttl": 55
+          },
+          {
+            "rtt": 22,
+            "ttl": 55
+          }
+        ],
+        "stats": {
+          "min": 19,
+          "avg": 20.5,
+          "max": 22,
+          "total": 4,
+          "rcv": 4,
+          "drop": 0,
+          "loss": 0
+        }
+      }
+    },
+    {
+      "probe": {
+        "continent": "EU",
+        "region": "Western Europe",
+        "country": "PL",
+        "state": null,
+        "city": "Warsaw",
+        "asn": 5617,
+        "longitude": 10,
+        "latitude": 50,
+        "network": "Orange Polska Spolka Akcyjna",
+        "tags": [],
+        "resolvers": [
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "rawOutput": "",
+        "resolvedAddress": "192.0.2.1",
+        "resolvedHostname": "example.com",
+        "timings": [
+          {
+            "rtt": 20,
+            "ttl": 55
+          },
+          {
+            "rtt": 22,
+            "ttl": 55
+          },
+          {
+            "rtt": 21,
+            "ttl": 55
+          },
+          {
+            "rtt": 23,
+            "ttl": 55
+          }
+        ],
+        "stats": {
+          "min": 20,
+          "avg": 21.5,
+          "max": 23,
+          "total": 4,
+          "rcv": 4,
+          "drop": 0,
+          "loss": 0
+        }
+      }
+    },
+    {
+      "probe": {
+        "continent": "EU",
+        "region": "Western Europe",
+        "country": "GB",
+        "state": null,
+        "city": "London",
+        "asn": 1273,
+        "longitude": 10,
+        "latitude": 50,
+        "network": "Vodafone Limited",
+        "tags": [],
+        "resolvers": [
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "rawOutput": "",
+        "resolvedAddress": "192.0.2.1",
+        "resolvedHostname": "example.com",
+        "timings": [
+          {
+            "rtt": 21,
+            "ttl": 55
+          },
+          {
+            "rtt": 23,
+            "ttl": 55
+          },
+          {
+            "rtt": 22,
+            "ttl": 55
+          },
+          {
+            "rtt": 24,
+            "ttl": 55
+          }
+        ],
+        "stats": {
+          "min": 21,
+          "avg": 22.5,
+          "max": 24,
+          "total": 4,
+          "rcv": 4,
+          "drop": 0,
+          "loss": 0
+        }
+      }
+    }
+  ]
+}

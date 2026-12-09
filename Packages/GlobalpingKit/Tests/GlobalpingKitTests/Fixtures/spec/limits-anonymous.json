@@ -1,0 +1,12 @@
+{
+  "rateLimit": {
+    "measurements": {
+      "create": {
+        "type": "ip",
+        "limit": 100,
+        "remaining": 95,
+        "reset": 3599
+      }
+    }
+  }
+}

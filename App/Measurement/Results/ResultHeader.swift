@@ -1,0 +1,231 @@
+import GlobalpingKit
+import SwiftUI
+
+/// The top of a run's results: the target, or the compared targets, with the run's status in a chip and its
+/// actions; a line with the type, where from, how many probes and when; and for a finished comparison, which target
+/// was faster.
+struct ResultHeader<Actions: View>: View {
+	let run: MeasurementRun
+	let isRunning: Bool
+	/// What can be done with the results, as styled buttons. `isCompact` asks for icons without titles, when the
+	/// titled buttons would not leave room for the targets.
+	@ViewBuilder var actions: (_ isCompact: Bool) -> Actions
+
+	var body: some View {
+		VStack(alignment: .leading, spacing: 6) {
+			ViewThatFits(in: .horizontal) {
+				titleRow(isCompact: false)
+				titleRow(isCompact: true)
+			}
+
+			Text(details)
+				.font(.gpBody)
+				.monospacedDigit()
+				.foregroundStyle(.gpTextSecondary)
+				.lineLimit(1)
+
+			if let verdict = ComparisonVerdict(run: run) {
+				Text(verdict.text)
+					.font(.gpBody)
+					.monospacedDigit()
+					.foregroundStyle(.gpTextPrimary)
+					.lineLimit(1)
+					.gpRevealTransition()
+			}
+		}
+	}
+
+	private func titleRow(isCompact: Bool) -> some View {
+		HStack(spacing: Spacing.medium) {
+			title
+				// The compact row is the last resort, where a long title truncates.
+				.fixedSize(horizontal: !isCompact, vertical: false)
+
+			let status = RunStatus(run: run, isRunning: isRunning)
+			StatusChip(status.title, kind: status.kind)
+
+			Spacer(minLength: Spacing.medium)
+
+			HStack(spacing: Spacing.small) {
+				actions(isCompact)
+			}
+			.fixedSize()
+		}
+		.frame(height: ControlMetrics.height(for: .regular))
+	}
+
+	private var title: some View {
+		HStack(alignment: .firstTextBaseline, spacing: Spacing.small) {
+			ForEach(Array(run.targets.enumerated()), id: \.offset) { index, target in
+				if index > 0 {
+					Text("vs")
+						.font(.system(size: 15))
+						.foregroundStyle(.gpTextTertiary)
+				}
+
+				Text(target.target)
+					.font(.gpResultTitle)
+					.foregroundStyle(.gpTextPrimary)
+					.textSelection(.enabled)
+			}
+		}
+		.lineLimit(1)
+		.truncationMode(.middle)
+		.accessibilityElement(children: .combine)
+		.accessibilityAddTraits(.isHeader)
+	}
+
+	/// `Ping · From Europe and North America · 12 probes · 13:23:51`.
+	private var details: String {
+		let locations = run.locations.map(LocationMatching.label(for:))
+		let from = locations.isEmpty ? "On the same probes as the previous run" : "From \(ListFormatter.localizedString(byJoining: locations))"
+		let time = run.startedAt.formatted(date: .omitted, time: .standard)
+
+		return [run.typeTitle, from, run.probesCountText, time].compactMap(\.self).joined(separator: " · ")
+	}
+}
+
+extension MeasurementRun {
+	/// The run's type as its results name it: `DNS trace` for a DNS lookup that traces the delegation path.
+	var typeTitle: String {
+		targets[0].request.options.isDnsTrace ? "DNS trace" : type.title
+	}
+
+	/// `12 probes`, once the API has said how many.
+	var probesCountText: String? {
+		probesCount.map { $0 == 1 ? "1 probe" : "\($0) probes" }
+	}
+}
+
+/// What went wrong with a run after it started, each as a banner's content: the comparison target could not be
+/// measured, or the results stopped updating. The full results and the menu bar's card show them, and VoiceOver
+/// reads them out, in the same words.
+struct RunProblems {
+	var comparison: FailureBanner.Content?
+	var polling: FailureBanner.Content?
+
+	init(comparisonFailure: RunFailure?, pollingFailure: RunFailure?) {
+		comparison = comparisonFailure.map { FailureBanner.Content(RunFailure.comparisonTitle, standalone: $0) }
+		polling = pollingFailure.map { FailureBanner.Content(RunFailure.pollingTitle, standalone: $0) }
+	}
+
+	/// Those there are, in the order they show.
+	var all: [FailureBanner.Content] {
+		[comparison, polling].compactMap(\.self)
+	}
+}
+
+extension View {
+	/// Tells VoiceOver how a run went once it stops running, and when part of it fails. A run whose polling failed
+	/// stops with it, and only the failure is read out.
+	func gpAnnouncesRun(_ run: MeasurementRun, isRunning: Bool, comparisonFailure: RunFailure?, pollingFailure: RunFailure?) -> some View {
+		let problems = RunProblems(comparisonFailure: comparisonFailure, pollingFailure: pollingFailure)
+
+		return self
+			.onChange(of: isRunning) { wasRunning, isRunning in
+				if wasRunning && !isRunning && pollingFailure == nil {
+					AccessibilityNotification.Announcement("Measurement: \(RunStatus(run: run, isRunning: false).title)").post()
+				}
+			}
+			.gpAnnouncesFailure(problems.comparison)
+			.gpAnnouncesFailure(problems.polling)
+	}
+}
+
+/// How a run went, from its results: in progress while they come in; finished, noting failed probes; every probe
+/// failed or offline; or stopped early, when it was stopped or polling failed before the end.
+enum RunStatus {
+	case inProgress(completed: Int, total: Int?)
+	case finished
+	case partlyFailed(succeeded: Int, total: Int)
+	case allFailed
+	case allOffline
+	case stoppedEarly
+
+	init(run: MeasurementRun, isRunning: Bool) {
+		let rows = run.probeRows
+
+		guard run.isFinished else {
+			// A probe counts once any target has its result, which is when its row starts to show figures.
+			let completed = rows.count { row in row.results.contains { $0.map { $0.status != .inProgress } ?? false } }
+			self = isRunning ? .inProgress(completed: completed, total: run.probesCount) : .stoppedEarly
+
+			return
+		}
+
+		let statuses = rows.flatMap { $0.results.compactMap { $0?.status } }
+		let succeeded = rows.count { row in row.results.allSatisfy { $0?.status == .finished } }
+
+		if statuses.isEmpty || succeeded == rows.count {
+			self = .finished
+		} else if statuses.contains(.finished) {
+			self = .partlyFailed(succeeded: succeeded, total: rows.count)
+		} else if statuses.allSatisfy({ $0 == .offline }) {
+			self = .allOffline
+		} else {
+			self = .allFailed
+		}
+	}
+
+	var title: String {
+		switch self {
+			case .inProgress(let completed, let total?): "\(completed) of \(total) \(total == 1 ? "probe" : "probes")"
+			case .inProgress(_, nil): "Starting"
+			case .finished: "Finished"
+			case .partlyFailed(let succeeded, let total): "\(succeeded) of \(total) succeeded"
+			case .allFailed: "All probes failed"
+			case .allOffline: "All probes offline"
+			case .stoppedEarly: "Stopped early"
+		}
+	}
+
+	var kind: StatusChip.Kind {
+		switch self {
+			case .inProgress: .live
+			case .finished: .done
+			case .partlyFailed, .allFailed, .allOffline, .stoppedEarly: .problem
+		}
+	}
+}
+
+/// Which of two compared targets was faster, once both have finished: on how many of the probes that measured
+/// both, and by how much at the median.
+private struct ComparisonVerdict {
+	let text: String
+
+	init?(run: MeasurementRun) {
+		guard run.isComparison, run.isFinished else {
+			return nil
+		}
+
+		let pairs = run.probeRows.compactMap { row -> (Double, Double)? in
+			let latencies = row.results.map { $0.flatMap { ResultSummary(result: $0).latency } }
+
+			guard latencies.count == 2, let first = latencies[0], let second = latencies[1] else {
+				return nil
+			}
+
+			return (first, second)
+		}
+
+		guard !pairs.isEmpty else {
+			return nil
+		}
+
+		let firstWins = pairs.count { $0.0 < $0.1 }
+		let secondWins = pairs.count { $0.1 < $0.0 }
+		let probes = pairs.count == 1 ? "1 probe" : "\(pairs.count) probes"
+
+		guard firstWins != secondWins else {
+			text = "Neither target is faster on most of the \(probes)"
+			return
+		}
+
+		let winner = firstWins > secondWins ? 0 : 1
+		// Both have a median: `pairs` is not empty.
+		let medians = [pairs.map(\.0), pairs.map(\.1)].map { ResultStatistics.median(ofSorted: $0.sorted())! }
+		let difference = medians[winner] - medians[1 - winner]
+
+		text = "\(run.targets[winner].target) is faster on \(max(firstWins, secondWins)) of \(probes) · median \(difference.formattedSignedLatency) ms"
+	}
+}

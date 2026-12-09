@@ -1,0 +1,29 @@
+HTTP/2 202 
+cache-control: private, no-store, no-cache, must-revalidate
+strict-transport-security: max-age=31536000; includeSubDomains; preload
+x-robots-tag: noindex
+access-control-allow-origin: *
+access-control-allow-headers: Authorization, Content-Type
+access-control-expose-headers: ETag, Link, Location, Retry-After, X-RateLimit-Limit, X-RateLimit-Consumed, X-RateLimit-Remaining, X-RateLimit-Reset, X-Credits-Consumed, X-Credits-Remaining, X-Request-Cost, X-Response-Time, Deprecation, Sunset
+access-control-max-age: 600
+cross-origin-resource-policy: cross-origin
+timing-allow-origin: *
+x-request-cost: 3
+x-ratelimit-reset: 3600
+x-ratelimit-limit: 250
+x-ratelimit-consumed: 3
+x-ratelimit-remaining: 247
+location: https://api.globalping.io/v1/measurements/2NhaQdY53wPTITFu100021cfj
+content-type: application/json; charset=utf-8
+link: <https://api.globalping.io/v1/spec.yaml>; rel="service-desc"; type="application/yaml", <https://globalping.io/docs/api.globalping.io>; rel="service-doc"; type="text/html"
+etag: W/"3b-90fbe52ae6d98cfc"
+x-response-time: 13ms
+accept-ranges: bytes
+date: Fri, 04 Dec 2026 10:19:26 GMT
+x-served-by: cache-bgy-lime1210034-BGY
+x-cache: MISS
+x-timer: S1796379567.918625,VS0,VE27
+vary: Accept-Encoding, Origin
+alt-svc: h3=":443";ma=86400,h3-29=":443";ma=86400,h3-27=":443";ma=86400
+content-length: 59
+

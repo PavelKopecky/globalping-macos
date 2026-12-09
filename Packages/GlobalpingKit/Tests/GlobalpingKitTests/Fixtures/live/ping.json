@@ -1,0 +1,182 @@
+{
+  "id": "2NhaQdY53wPTITFu100021cfj",
+  "type": "ping",
+  "status": "finished",
+  "createdAt": "2026-12-04T10:19:26.939Z",
+  "updatedAt": "2026-12-04T10:19:28.544Z",
+  "target": "cdn.jsdelivr.net",
+  "limit": 3,
+  "probesCount": 3,
+  "locations": [
+    {
+      "magic": "Europe"
+    }
+  ],
+  "measurementOptions": {
+    "packets": 4
+  },
+  "results": [
+    {
+      "probe": {
+        "continent": "EU",
+        "region": "Western Europe",
+        "country": "DE",
+        "state": null,
+        "city": "Falkenstein",
+        "asn": 24940,
+        "longitude": 12.37,
+        "latitude": 50.48,
+        "network": "Hetzner Online",
+        "tags": [
+          "datacenter-network",
+          "u-suleymn20",
+          "u-suleymn20:sndu-falkenstein"
+        ],
+        "resolvers": [
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "rawOutput": "PING cdn.jsdelivr.net (104.16.180.112) 56(84) bytes of data.\n64 bytes from cdn.jsdelivr.net (104.16.180.112): icmp_seq=1 ttl=54 time=6.15 ms\n64 bytes from cdn.jsdelivr.net (104.16.180.112): icmp_seq=2 ttl=54 time=5.88 ms\n64 bytes from cdn.jsdelivr.net (104.16.180.112): icmp_seq=3 ttl=54 time=5.88 ms\n64 bytes from cdn.jsdelivr.net (104.16.180.112): icmp_seq=4 ttl=54 time=5.75 ms\n\n--- cdn.jsdelivr.net ping statistics ---\n4 packets transmitted, 4 received, 0% packet loss, time 1504ms\nrtt min/avg/max/mdev = 5.754/5.915/6.150/0.144 ms",
+        "resolvedAddress": "104.16.180.112",
+        "resolvedHostname": "cdn.jsdelivr.net",
+        "timings": [
+          {
+            "ttl": 54,
+            "rtt": 6.15
+          },
+          {
+            "ttl": 54,
+            "rtt": 5.88
+          },
+          {
+            "ttl": 54,
+            "rtt": 5.88
+          },
+          {
+            "ttl": 54,
+            "rtt": 5.75
+          }
+        ],
+        "stats": {
+          "min": 5.754,
+          "max": 6.15,
+          "avg": 5.915,
+          "total": 4,
+          "loss": 0,
+          "rcv": 4,
+          "drop": 0
+        }
+      }
+    },
+    {
+      "probe": {
+        "continent": "EU",
+        "region": "Northern Europe",
+        "country": "FI",
+        "state": null,
+        "city": "Helsinki",
+        "asn": 24940,
+        "longitude": 24.94,
+        "latitude": 60.17,
+        "network": "Hetzner Online",
+        "tags": [
+          "datacenter-network"
+        ],
+        "resolvers": [
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "rawOutput": "PING cdn.jsdelivr.net (104.16.180.112) 56(84) bytes of data.\n64 bytes from cdn.jsdelivr.net (104.16.180.112): icmp_seq=1 ttl=56 time=1.52 ms\n64 bytes from cdn.jsdelivr.net (104.16.180.112): icmp_seq=2 ttl=56 time=1.33 ms\n64 bytes from cdn.jsdelivr.net (104.16.180.112): icmp_seq=3 ttl=56 time=1.25 ms\n64 bytes from cdn.jsdelivr.net (104.16.180.112): icmp_seq=4 ttl=56 time=1.28 ms\n\n--- cdn.jsdelivr.net ping statistics ---\n4 packets transmitted, 4 received, 0% packet loss, time 1503ms\nrtt min/avg/max/mdev = 1.247/1.343/1.524/0.108 ms",
+        "resolvedAddress": "104.16.180.112",
+        "resolvedHostname": "cdn.jsdelivr.net",
+        "timings": [
+          {
+            "ttl": 56,
+            "rtt": 1.52
+          },
+          {
+            "ttl": 56,
+            "rtt": 1.33
+          },
+          {
+            "ttl": 56,
+            "rtt": 1.25
+          },
+          {
+            "ttl": 56,
+            "rtt": 1.28
+          }
+        ],
+        "stats": {
+          "min": 1.247,
+          "max": 1.524,
+          "avg": 1.343,
+          "total": 4,
+          "loss": 0,
+          "rcv": 4,
+          "drop": 0
+        }
+      }
+    },
+    {
+      "probe": {
+        "continent": "EU",
+        "region": "Western Europe",
+        "country": "DE",
+        "state": null,
+        "city": "Nuremberg",
+        "asn": 197540,
+        "longitude": 11.08,
+        "latitude": 49.45,
+        "network": "netcup",
+        "tags": [
+          "datacenter-network",
+          "u-zGato"
+        ],
+        "resolvers": [
+          "1.1.1.1",
+          "8.8.8.8",
+          "2606:4700:4700::1111",
+          "2001:4860:4860::8888"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "rawOutput": "PING cdn.jsdelivr.net (104.16.180.112) 56(84) bytes of data.\n64 bytes from cdn.jsdelivr.net (104.16.180.112): icmp_seq=1 ttl=57 time=3.56 ms\n64 bytes from cdn.jsdelivr.net (104.16.180.112): icmp_seq=2 ttl=57 time=3.59 ms\n64 bytes from cdn.jsdelivr.net (104.16.180.112): icmp_seq=3 ttl=57 time=3.47 ms\n64 bytes from cdn.jsdelivr.net (104.16.180.112): icmp_seq=4 ttl=57 time=3.48 ms\n\n--- cdn.jsdelivr.net ping statistics ---\n4 packets transmitted, 4 received, 0% packet loss, time 1502ms\nrtt min/avg/max/mdev = 3.468/3.522/3.590/0.051 ms",
+        "resolvedAddress": "104.16.180.112",
+        "resolvedHostname": "cdn.jsdelivr.net",
+        "timings": [
+          {
+            "ttl": 57,
+            "rtt": 3.56
+          },
+          {
+            "ttl": 57,
+            "rtt": 3.59
+          },
+          {
+            "ttl": 57,
+            "rtt": 3.47
+          },
+          {
+            "ttl": 57,
+            "rtt": 3.48
+          }
+        ],
+        "stats": {
+          "min": 3.468,
+          "max": 3.59,
+          "avg": 3.522,
+          "total": 4,
+          "loss": 0,
+          "rcv": 4,
+          "drop": 0
+        }
+      }
+    }
+  ]
+}

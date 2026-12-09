@@ -1,0 +1,23 @@
+[
+  {
+    "version": "0.20.0",
+    "location": {
+      "continent": "NA",
+      "region": "Northern America",
+      "country": "US",
+      "state": "VA",
+      "city": "Ashburn",
+      "asn": 14618,
+      "network": "Amazon.com, Inc.",
+      "latitude": 39.04,
+      "longitude": -77.49
+    },
+    "tags": [
+      "aws-us-east-1",
+      "datacenter-network"
+    ],
+    "resolvers": [
+      "private"
+    ]
+  }
+]

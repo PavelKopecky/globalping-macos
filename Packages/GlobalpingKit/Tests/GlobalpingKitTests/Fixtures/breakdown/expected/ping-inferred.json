@@ -1,0 +1,170 @@
+{
+  "title": "Location breakdown",
+  "offlineCount": 1,
+  "columns": [
+    {
+      "location": "Europe",
+      "probeCount": 6
+    },
+    {
+      "location": "North America",
+      "probeCount": 6
+    }
+  ],
+  "targets": [
+    {
+      "name": "example.com",
+      "metricRows": [
+        {
+          "label": "Latency",
+          "units": "ms",
+          "scaleLabel": "200 ms",
+          "showsOrder": true,
+          "cells": [
+            {
+              "values": [
+                8,
+                11.969166666666666,
+                17.5
+              ],
+              "isMuted": false,
+              "statistics": [
+                {
+                  "text": "8.00",
+                  "className": "is-bound"
+                },
+                {
+                  "text": "12.0",
+                  "className": "is-avg"
+                },
+                {
+                  "text": "17.5",
+                  "className": "is-bound"
+                }
+              ],
+              "range": {
+                "min": 4,
+                "avg": 5.984583333333333,
+                "max": 8.75,
+                "red": 100
+              }
+            },
+            {
+              "values": [
+                98,
+                117.25,
+                144
+              ],
+              "isMuted": false,
+              "statistics": [
+                {
+                  "text": "98.0",
+                  "className": "is-bound"
+                },
+                {
+                  "text": "117",
+                  "className": "is-avg"
+                },
+                {
+                  "text": "144",
+                  "className": "is-bound"
+                }
+              ],
+              "range": {
+                "min": 49,
+                "avg": 58.62500000000001,
+                "max": 72,
+                "red": 100
+              }
+            }
+          ]
+        },
+        {
+          "label": "Packet loss",
+          "units": "%",
+          "scaleLabel": "100 %",
+          "showsOrder": true,
+          "cells": [
+            {
+              "values": [
+                0,
+                4.166666666666667,
+                25
+              ],
+              "isMuted": false,
+              "statistics": [
+                {
+                  "text": "0",
+                  "className": "is-bound"
+                },
+                {
+                  "text": "4.2",
+                  "className": "is-avg"
+                },
+                {
+                  "text": "25",
+                  "className": "is-bound"
+                }
+              ],
+              "range": {
+                "min": 0,
+                "avg": 4.166666666666667,
+                "max": 25,
+                "red": 100
+              }
+            },
+            {
+              "values": [
+                0,
+                16.666666666666668,
+                100
+              ],
+              "isMuted": false,
+              "statistics": [
+                {
+                  "text": "0",
+                  "className": "is-bound"
+                },
+                {
+                  "text": "16.7",
+                  "className": "is-avg"
+                },
+                {
+                  "text": "100",
+                  "className": "is-bound"
+                }
+              ],
+              "range": {
+                "min": 0,
+                "avg": 16.666666666666668,
+                "max": 100,
+                "red": 100
+              }
+            }
+          ]
+        },
+        {
+          "label": "Failures",
+          "showsOrder": false,
+          "cells": [
+            {
+              "value": "None",
+              "isMuted": true,
+              "range": null
+            },
+            {
+              "items": [
+                {
+                  "label": "Timeout",
+                  "count": 1,
+                  "isProblem": true
+                }
+              ],
+              "range": null
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

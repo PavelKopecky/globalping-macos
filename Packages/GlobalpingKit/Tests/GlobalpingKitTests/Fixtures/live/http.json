@@ -1,0 +1,189 @@
+{
+  "id": "2Qp22hT2y8aMd70Ut00021cfj",
+  "type": "http",
+  "status": "finished",
+  "createdAt": "2026-12-04T10:19:27.974Z",
+  "updatedAt": "2026-12-04T10:19:28.274Z",
+  "target": "cdn.jsdelivr.net",
+  "limit": 2,
+  "probesCount": 2,
+  "measurementOptions": {
+    "request": {
+      "method": "GET",
+      "path": "/npm/jquery@3.7.1/package.json"
+    }
+  },
+  "results": [
+    {
+      "probe": {
+        "continent": "NA",
+        "region": "Northern America",
+        "country": "US",
+        "state": "NY",
+        "city": "Buffalo",
+        "asn": 36352,
+        "longitude": -78.88,
+        "latitude": 42.89,
+        "network": "HostPapa",
+        "tags": [
+          "datacenter-network",
+          "u-gbzret4d"
+        ],
+        "resolvers": [
+          "8.8.8.8",
+          "8.8.4.4"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "resolvedAddress": "104.16.180.112",
+        "headers": {
+          "date": "Fri, 04 Dec 2026 10:19:28 GMT",
+          "content-type": "application/json; charset=utf-8",
+          "content-length": "1172",
+          "connection": "close",
+          "access-control-allow-origin": "*",
+          "access-control-expose-headers": "*",
+          "timing-allow-origin": "*",
+          "cache-control": "public, max-age=31536000, s-maxage=31536000, immutable",
+          "cross-origin-resource-policy": "cross-origin",
+          "x-content-type-options": "nosniff",
+          "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+          "x-jsd-version": "3.7.1",
+          "x-jsd-version-type": "version",
+          "content-encoding": "br",
+          "etag": "W/\"494-a57e5900ca190d38\"",
+          "accept-ranges": "bytes",
+          "x-served-by": "cache-fra-etou8220061-FRA, cache-iah1720115-IAH",
+          "x-cache": "HIT, MISS",
+          "vary": "Accept-Encoding",
+          "alt-svc": "h3=\":443\"; ma=86400",
+          "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.01,\"max_age\":604800}",
+          "age": "285178",
+          "cf-cache-status": "HIT",
+          "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=nUtRxY05lICKKk58eeF5mK64uBUf4L30E0iu%2FnifrjJT844oIAK5qXE8W%2F3p9%2F1aYt%2Bs2G1dp%2F1j3roz8%2BhhObcx%2Bct4%2FsiRC7UX8YuiwtHkwy0Lfwao6rKT9bihZasQ7%2F8%3D\"}]}",
+          "server": "cloudflare",
+          "cf-ray": "a64a12acb9e81148-ORD"
+        },
+        "rawHeaders": "Date: Fri, 04 Dec 2026 10:19:28 GMT\nContent-Type: application/json; charset=utf-8\nContent-Length: 1172\nConnection: close\naccess-control-allow-origin: *\naccess-control-expose-headers: *\ntiming-allow-origin: *\nCache-Control: public, max-age=31536000, s-maxage=31536000, immutable\ncross-origin-resource-policy: cross-origin\nx-content-type-options: nosniff\nstrict-transport-security: max-age=31536000; includeSubDomains; preload\nx-jsd-version: 3.7.1\nx-jsd-version-type: version\nContent-Encoding: br\netag: W/\"494-a57e5900ca190d38\"\nAccept-Ranges: bytes\nx-served-by: cache-fra-etou8220061-FRA, cache-iah1720115-IAH\nx-cache: HIT, MISS\nvary: Accept-Encoding\nalt-svc: h3=\":443\"; ma=86400\nNel: {\"report_to\":\"cf-nel\",\"success_fraction\":0.01,\"max_age\":604800}\nAge: 285178\ncf-cache-status: HIT\nReport-To: {\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=nUtRxY05lICKKk58eeF5mK64uBUf4L30E0iu%2FnifrjJT844oIAK5qXE8W%2F3p9%2F1aYt%2Bs2G1dp%2F1j3roz8%2BhhObcx%2Bct4%2FsiRC7UX8YuiwtHkwy0Lfwao6rKT9bihZasQ7%2F8%3D\"}]}\nServer: cloudflare\nCF-RAY: a64a12acb9e81148-ORD",
+        "rawBody": "{\n  \"name\": \"jquery\",\n  \"title\": \"jQuery\",\n  \"description\": \"JavaScript library for DOM operations\",\n  \"version\": \"3.7.1\",\n  \"main\": \"dist/jquery.js\",\n  \"homepage\": \"https://jquery.com\",\n  \"author\": {\n    \"name\": \"OpenJS Foundation and other contributors\",\n    \"url\": \"https://github.com/jquery/jquery/blob/3.7.1/AUTHORS.txt\"\n  },\n  \"repository\": {\n    \"type\": \"git\",\n    \"url\": \"https://github.com/jquery/jquery.git\"\n  },\n  \"keywords\": [\n    \"jquery\",\n    \"javascript\",\n    \"browser\",\n    \"library\"\n  ],\n  \"bugs\": {\n    \"url\": \"https://github.com/jquery/jquery/issues\"\n  },\n  \"license\": \"MIT\",\n  \"devDependencies\": {\n    \"@babel/core\": \"7.3.3\",\n    \"@babel/plugin-transform-for-of\": \"7.2.0\",\n    \"bootstrap\": \"5.3.0\",\n    \"colors\": \"1.4.0\",\n    \"commitplease\": \"3.2.0\",\n    \"core-js\": \"2.6.5\",\n    \"eslint-config-jquery\": \"3.0.0\",\n    \"grunt\": \"1.5.3\",\n    \"grunt-babel\": \"8.0.0\",\n    \"grunt-cli\": \"1.4.3\",\n    \"grunt-compare-size\": \"0.4.2\",\n    \"grunt-contrib-uglify\": \"3.4.0\",\n    \"grunt-contrib-watch\": \"1.1.0\",\n    \"grunt-eslint\": \"22.0.0\",\n    \"grunt-git-authors\": \"3.2.0\",\n    \"grunt-jsonlint\": \"2.1.2\",\n    \"grunt-karma\": \"4.0.2\",\n    \"grunt-newer\": \"1.3.0\",\n    \"grunt-npmcopy\": \"0.2.0\",\n    \"gzip-js\": \"0.3.2\",\n    \"husky\": \"4.2.5\",\n    \"jsdom\": \"19.0.0\",\n    \"karma\": \"6.4.1\",\n    \"karma-browserstack-launcher\": \"1.6.0\",\n    \"karma-chrome-launcher\": \"3.1.1\",\n    \"karma-firefox-launcher\": \"2.1.2\",\n    \"karma-ie-launcher\": \"1.0.0\",\n    \"karma-jsdom-launcher\": \"12.0.0\",\n    \"karma-qunit\": \"4.1.2\",\n    \"karma-webkit-launcher\": \"2.1.0\",\n    \"load-grunt-tasks\": \"5.1.0\",\n    \"native-promise-only\": \"0.8.1\",\n    \"playwright-webkit\": \"1.30.0\",\n    \"promises-aplus-tests\": \"2.1.2\",\n    \"q\": \"1.5.1\",\n    \"qunit\": \"2.9.2\",\n    \"raw-body\": \"2.3.3\",\n    \"requirejs\": \"2.3.6\",\n    \"sinon\": \"2.3.7\",\n    \"strip-json-comments\": \"2.0.1\",\n    \"testswarm\": \"1.1.2\",\n    \"uglify-js\": \"3.4.7\"\n  },\n  \"scripts\": {\n    \"build\": \"npm install && npm run build-all-variants\",\n    \"build-all-variants\": \"grunt custom:slim --filename=jquery.slim.js && grunt custom\",\n    \"start\": \"grunt watch\",\n    \"test:browserless\": \"grunt && npm run test:node_smoke_tests && grunt test:slow\",\n    \"test:browser\": \"grunt && grunt karma:main\",\n    \"test:amd\": \"grunt && grunt karma:amd\",\n    \"test:no-deprecated\": \"grunt test:prepare && grunt custom:-deprecated && grunt karma:main\",\n    \"test:selector-native\": \"grunt test:prepare && grunt custom:-selector && grunt karma:main\",\n    \"test:slim\": \"grunt test:prepare && grunt custom:slim && grunt karma:main\",\n    \"test:node_smoke_tests:full\": \"grunt node_smoke_tests:./dist/jquery.js\",\n    \"test:node_smoke_tests:slim\": \"grunt node_smoke_tests:./dist/jquery.slim.js\",\n    \"test:node_smoke_tests\": \"npm run test:node_smoke_tests:full && npm run test:node_smoke_tests:slim\",\n    \"test\": \"npm run test:browserless && npm run test:slim && npm run test:no-deprecated && npm run test:selector-native && grunt && grunt test:slow && grunt karma:main && grunt karma:amd\",\n    \"jenkins\": \"npm run test:browserless\"\n  },\n  \"commitplease\": {\n    \"nohook\": true,\n    \"components\": [\n      \"Docs\",\n      \"Tests\",\n      \"Build\",\n      \"Support\",\n      \"Release\",\n      \"Core\",\n      \"Ajax\",\n      \"Attributes\",\n      \"Callbacks\",\n      \"CSS\",\n      \"Data\",\n      \"Deferred\",\n      \"Deprecated\",\n      \"Dimensions\",\n      \"Effects\",\n      \"Event\",\n      \"Manipulation\",\n      \"Offset\",\n      \"Queue\",\n      \"Selector\",\n      \"Serialize\",\n      \"Traversing\",\n      \"Wrap\"\n    ],\n    \"markerPattern\": \"^((clos|fix|resolv)(e[sd]|ing))|^(refs?)\",\n    \"ticketPattern\": \"^((Closes|Fixes) ([a-zA-Z]{2,}-)[0-9]+)|^(Refs? [^#])\"\n  },\n  \"husky\": {\n    \"hooks\": {\n      \"commit-msg\": \"commitplease .git/COMMIT_EDITMSG\",\n      \"pre-commit\": \"grunt lint:newer qunit_fixture\"\n    }\n  }\n}\n",
+        "rawOutput": "HTTP/1.1 200\nDate: Fri, 04 Dec 2026 10:19:28 GMT\nContent-Type: application/json; charset=utf-8\nContent-Length: 1172\nConnection: close\naccess-control-allow-origin: *\naccess-control-expose-headers: *\ntiming-allow-origin: *\nCache-Control: public, max-age=31536000, s-maxage=31536000, immutable\ncross-origin-resource-policy: cross-origin\nx-content-type-options: nosniff\nstrict-transport-security: max-age=31536000; includeSubDomains; preload\nx-jsd-version: 3.7.1\nx-jsd-version-type: version\nContent-Encoding: br\netag: W/\"494-a57e5900ca190d38\"\nAccept-Ranges: bytes\nx-served-by: cache-fra-etou8220061-FRA, cache-iah1720115-IAH\nx-cache: HIT, MISS\nvary: Accept-Encoding\nalt-svc: h3=\":443\"; ma=86400\nNel: {\"report_to\":\"cf-nel\",\"success_fraction\":0.01,\"max_age\":604800}\nAge: 285178\ncf-cache-status: HIT\nReport-To: {\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=nUtRxY05lICKKk58eeF5mK64uBUf4L30E0iu%2FnifrjJT844oIAK5qXE8W%2F3p9%2F1aYt%2Bs2G1dp%2F1j3roz8%2BhhObcx%2Bct4%2FsiRC7UX8YuiwtHkwy0Lfwao6rKT9bihZasQ7%2F8%3D\"}]}\nServer: cloudflare\nCF-RAY: a64a12acb9e81148-ORD\n\n{\n  \"name\": \"jquery\",\n  \"title\": \"jQuery\",\n  \"description\": \"JavaScript library for DOM operations\",\n  \"version\": \"3.7.1\",\n  \"main\": \"dist/jquery.js\",\n  \"homepage\": \"https://jquery.com\",\n  \"author\": {\n    \"name\": \"OpenJS Foundation and other contributors\",\n    \"url\": \"https://github.com/jquery/jquery/blob/3.7.1/AUTHORS.txt\"\n  },\n  \"repository\": {\n    \"type\": \"git\",\n    \"url\": \"https://github.com/jquery/jquery.git\"\n  },\n  \"keywords\": [\n    \"jquery\",\n    \"javascript\",\n    \"browser\",\n    \"library\"\n  ],\n  \"bugs\": {\n    \"url\": \"https://github.com/jquery/jquery/issues\"\n  },\n  \"license\": \"MIT\",\n  \"devDependencies\": {\n    \"@babel/core\": \"7.3.3\",\n    \"@babel/plugin-transform-for-of\": \"7.2.0\",\n    \"bootstrap\": \"5.3.0\",\n    \"colors\": \"1.4.0\",\n    \"commitplease\": \"3.2.0\",\n    \"core-js\": \"2.6.5\",\n    \"eslint-config-jquery\": \"3.0.0\",\n    \"grunt\": \"1.5.3\",\n    \"grunt-babel\": \"8.0.0\",\n    \"grunt-cli\": \"1.4.3\",\n    \"grunt-compare-size\": \"0.4.2\",\n    \"grunt-contrib-uglify\": \"3.4.0\",\n    \"grunt-contrib-watch\": \"1.1.0\",\n    \"grunt-eslint\": \"22.0.0\",\n    \"grunt-git-authors\": \"3.2.0\",\n    \"grunt-jsonlint\": \"2.1.2\",\n    \"grunt-karma\": \"4.0.2\",\n    \"grunt-newer\": \"1.3.0\",\n    \"grunt-npmcopy\": \"0.2.0\",\n    \"gzip-js\": \"0.3.2\",\n    \"husky\": \"4.2.5\",\n    \"jsdom\": \"19.0.0\",\n    \"karma\": \"6.4.1\",\n    \"karma-browserstack-launcher\": \"1.6.0\",\n    \"karma-chrome-launcher\": \"3.1.1\",\n    \"karma-firefox-launcher\": \"2.1.2\",\n    \"karma-ie-launcher\": \"1.0.0\",\n    \"karma-jsdom-launcher\": \"12.0.0\",\n    \"karma-qunit\": \"4.1.2\",\n    \"karma-webkit-launcher\": \"2.1.0\",\n    \"load-grunt-tasks\": \"5.1.0\",\n    \"native-promise-only\": \"0.8.1\",\n    \"playwright-webkit\": \"1.30.0\",\n    \"promises-aplus-tests\": \"2.1.2\",\n    \"q\": \"1.5.1\",\n    \"qunit\": \"2.9.2\",\n    \"raw-body\": \"2.3.3\",\n    \"requirejs\": \"2.3.6\",\n    \"sinon\": \"2.3.7\",\n    \"strip-json-comments\": \"2.0.1\",\n    \"testswarm\": \"1.1.2\",\n    \"uglify-js\": \"3.4.7\"\n  },\n  \"scripts\": {\n    \"build\": \"npm install && npm run build-all-variants\",\n    \"build-all-variants\": \"grunt custom:slim --filename=jquery.slim.js && grunt custom\",\n    \"start\": \"grunt watch\",\n    \"test:browserless\": \"grunt && npm run test:node_smoke_tests && grunt test:slow\",\n    \"test:browser\": \"grunt && grunt karma:main\",\n    \"test:amd\": \"grunt && grunt karma:amd\",\n    \"test:no-deprecated\": \"grunt test:prepare && grunt custom:-deprecated && grunt karma:main\",\n    \"test:selector-native\": \"grunt test:prepare && grunt custom:-selector && grunt karma:main\",\n    \"test:slim\": \"grunt test:prepare && grunt custom:slim && grunt karma:main\",\n    \"test:node_smoke_tests:full\": \"grunt node_smoke_tests:./dist/jquery.js\",\n    \"test:node_smoke_tests:slim\": \"grunt node_smoke_tests:./dist/jquery.slim.js\",\n    \"test:node_smoke_tests\": \"npm run test:node_smoke_tests:full && npm run test:node_smoke_tests:slim\",\n    \"test\": \"npm run test:browserless && npm run test:slim && npm run test:no-deprecated && npm run test:selector-native && grunt && grunt test:slow && grunt karma:main && grunt karma:amd\",\n    \"jenkins\": \"npm run test:browserless\"\n  },\n  \"commitplease\": {\n    \"nohook\": true,\n    \"components\": [\n      \"Docs\",\n      \"Tests\",\n      \"Build\",\n      \"Support\",\n      \"Release\",\n      \"Core\",\n      \"Ajax\",\n      \"Attributes\",\n      \"Callbacks\",\n      \"CSS\",\n      \"Data\",\n      \"Deferred\",\n      \"Deprecated\",\n      \"Dimensions\",\n      \"Effects\",\n      \"Event\",\n      \"Manipulation\",\n      \"Offset\",\n      \"Queue\",\n      \"Selector\",\n      \"Serialize\",\n      \"Traversing\",\n      \"Wrap\"\n    ],\n    \"markerPattern\": \"^((clos|fix|resolv)(e[sd]|ing))|^(refs?)\",\n    \"ticketPattern\": \"^((Closes|Fixes) ([a-zA-Z]{2,}-)[0-9]+)|^(Refs? [^#])\"\n  },\n  \"husky\": {\n    \"hooks\": {\n      \"commit-msg\": \"commitplease .git/COMMIT_EDITMSG\",\n      \"pre-commit\": \"grunt lint:newer qunit_fixture\"\n    }\n  }\n}\n",
+        "truncated": false,
+        "statusCode": 200,
+        "statusCodeName": "OK",
+        "timings": {
+          "total": 87,
+          "dns": 18,
+          "tcp": 13,
+          "tls": 28,
+          "firstByte": 25,
+          "download": 3
+        },
+        "tls": {
+          "authorized": true,
+          "protocol": "TLSv1.3",
+          "cipherName": "TLS_AES_256_GCM_SHA384",
+          "createdAt": "2026-10-16T00:00:00.000Z",
+          "expiresAt": "2027-05-02T23:59:59.000Z",
+          "issuer": {
+            "C": "GB",
+            "O": "Sectigo Limited",
+            "CN": "Sectigo Public Server Authentication CA DV R36"
+          },
+          "subject": {
+            "CN": "*.jsdelivr.net",
+            "alt": "DNS:*.jsdelivr.net, DNS:jsdelivr.net"
+          },
+          "keyType": "RSA",
+          "keyBits": 2048,
+          "serialNumber": "2B:24:7E:64:51:A6:39:5F:28:1C:0E:8B:B9:0E:51:23",
+          "fingerprint256": "41:91:F8:64:2A:CE:9F:D8:A0:05:E3:AD:16:44:ED:5B:40:C3:43:7E:25:FE:A1:A9:C9:A6:D9:A5:EF:59:6B:A4",
+          "publicKey": "30:82:01:22:30:0D:06:09:2A:86:48:86:F7:0D:01:01:01:05:00:03:82:01:0F:00:30:82:01:0A:02:82:01:01:00:C4:F0:23:B5:96:9C:6F:35:2E:F5:F9:EB:88:4F:CC:12:5E:BA:BE:52:EA:F4:D3:A4:11:9A:7F:39:EB:47:04:D9:C0:73:B7:5C:B8:79:B2:C9:29:A4:1B:8A:63:1D:6D:0C:D6:F4:9C:C4:2E:A0:16:80:B4:EA:02:9C:8A:07:A8:04:36:3F:48:58:89:EA:3C:3A:BB:66:5F:8C:F5:E2:EF:80:4F:14:73:1E:0F:6D:4E:C4:36:19:44:EA:04:FF:F9:35:2F:E0:6D:32:30:82:98:96:0E:BA:BD:9B:DF:BB:C4:71:46:33:88:D3:85:2F:B7:69:BF:F1:DF:B8:D3:01:79:CA:C1:4A:A3:C0:36:21:CC:80:63:45:3B:3D:8D:E9:73:EA:F5:C6:DE:FE:1D:03:5D:EE:B8:A3:8D:C7:CE:2A:7C:01:D1:4B:F8:B4:74:79:33:FC:3A:15:AB:71:43:A9:42:E8:CE:89:28:6F:38:A5:85:D2:5E:7A:15:19:CB:AC:79:11:DC:E0:4E:62:51:23:86:F9:CA:68:4B:EB:89:59:44:D9:25:67:27:B3:08:83:64:35:3E:D0:E8:30:26:C2:FB:64:3C:C7:0C:DA:2B:26:35:33:50:53:D4:D8:67:6D:E1:DE:40:CA:47:6F:E7:D7:2C:CA:E8:7B:1F:DA:46:03:8E:ED:02:03:01:00:01"
+        }
+      }
+    },
+    {
+      "probe": {
+        "continent": "AS",
+        "region": "Eastern Asia",
+        "country": "JP",
+        "state": null,
+        "city": "Tokyo",
+        "asn": 3258,
+        "longitude": 139.69,
+        "latitude": 35.69,
+        "network": "xTom",
+        "tags": [
+          "datacenter-network",
+          "u-imlonghao"
+        ],
+        "resolvers": [
+          "private",
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "resolvedAddress": "151.101.129.229",
+        "headers": {
+          "connection": "close",
+          "content-length": "1172",
+          "access-control-allow-origin": "*",
+          "access-control-expose-headers": "*",
+          "timing-allow-origin": "*",
+          "cache-control": "public, max-age=31536000, s-maxage=31536000, immutable",
+          "cross-origin-resource-policy": "cross-origin",
+          "x-content-type-options": "nosniff",
+          "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+          "content-type": "application/json; charset=utf-8",
+          "x-jsd-version": "3.7.1",
+          "x-jsd-version-type": "version",
+          "content-encoding": "br",
+          "etag": "W/\"494-a57e5900ca190d38\"",
+          "accept-ranges": "bytes",
+          "age": "285192",
+          "date": "Fri, 04 Dec 2026 10:19:28 GMT",
+          "x-served-by": "cache-fra-etou8220061-FRA, cache-nrt-rjtt7900027-NRT",
+          "x-cache": "HIT, HIT",
+          "vary": "Accept-Encoding",
+          "alt-svc": "h3=\":443\";ma=86400,h3-29=\":443\";ma=86400,h3-27=\":443\";ma=86400"
+        },
+        "rawHeaders": "Connection: close\nContent-Length: 1172\nAccess-Control-Allow-Origin: *\nAccess-Control-Expose-Headers: *\nTiming-Allow-Origin: *\nCache-Control: public, max-age=31536000, s-maxage=31536000, immutable\nCross-Origin-Resource-Policy: cross-origin\nX-Content-Type-Options: nosniff\nStrict-Transport-Security: max-age=31536000; includeSubDomains; preload\nContent-Type: application/json; charset=utf-8\nX-JSD-Version: 3.7.1\nX-JSD-Version-Type: version\nContent-Encoding: br\nETag: W/\"494-a57e5900ca190d38\"\nAccept-Ranges: bytes\nAge: 285192\nDate: Fri, 04 Dec 2026 10:19:28 GMT\nX-Served-By: cache-fra-etou8220061-FRA, cache-nrt-rjtt7900027-NRT\nX-Cache: HIT, HIT\nVary: Accept-Encoding\nalt-svc: h3=\":443\";ma=86400,h3-29=\":443\";ma=86400,h3-27=\":443\";ma=86400",
+        "rawBody": "{\n  \"name\": \"jquery\",\n  \"title\": \"jQuery\",\n  \"description\": \"JavaScript library for DOM operations\",\n  \"version\": \"3.7.1\",\n  \"main\": \"dist/jquery.js\",\n  \"homepage\": \"https://jquery.com\",\n  \"author\": {\n    \"name\": \"OpenJS Foundation and other contributors\",\n    \"url\": \"https://github.com/jquery/jquery/blob/3.7.1/AUTHORS.txt\"\n  },\n  \"repository\": {\n    \"type\": \"git\",\n    \"url\": \"https://github.com/jquery/jquery.git\"\n  },\n  \"keywords\": [\n    \"jquery\",\n    \"javascript\",\n    \"browser\",\n    \"library\"\n  ],\n  \"bugs\": {\n    \"url\": \"https://github.com/jquery/jquery/issues\"\n  },\n  \"license\": \"MIT\",\n  \"devDependencies\": {\n    \"@babel/core\": \"7.3.3\",\n    \"@babel/plugin-transform-for-of\": \"7.2.0\",\n    \"bootstrap\": \"5.3.0\",\n    \"colors\": \"1.4.0\",\n    \"commitplease\": \"3.2.0\",\n    \"core-js\": \"2.6.5\",\n    \"eslint-config-jquery\": \"3.0.0\",\n    \"grunt\": \"1.5.3\",\n    \"grunt-babel\": \"8.0.0\",\n    \"grunt-cli\": \"1.4.3\",\n    \"grunt-compare-size\": \"0.4.2\",\n    \"grunt-contrib-uglify\": \"3.4.0\",\n    \"grunt-contrib-watch\": \"1.1.0\",\n    \"grunt-eslint\": \"22.0.0\",\n    \"grunt-git-authors\": \"3.2.0\",\n    \"grunt-jsonlint\": \"2.1.2\",\n    \"grunt-karma\": \"4.0.2\",\n    \"grunt-newer\": \"1.3.0\",\n    \"grunt-npmcopy\": \"0.2.0\",\n    \"gzip-js\": \"0.3.2\",\n    \"husky\": \"4.2.5\",\n    \"jsdom\": \"19.0.0\",\n    \"karma\": \"6.4.1\",\n    \"karma-browserstack-launcher\": \"1.6.0\",\n    \"karma-chrome-launcher\": \"3.1.1\",\n    \"karma-firefox-launcher\": \"2.1.2\",\n    \"karma-ie-launcher\": \"1.0.0\",\n    \"karma-jsdom-launcher\": \"12.0.0\",\n    \"karma-qunit\": \"4.1.2\",\n    \"karma-webkit-launcher\": \"2.1.0\",\n    \"load-grunt-tasks\": \"5.1.0\",\n    \"native-promise-only\": \"0.8.1\",\n    \"playwright-webkit\": \"1.30.0\",\n    \"promises-aplus-tests\": \"2.1.2\",\n    \"q\": \"1.5.1\",\n    \"qunit\": \"2.9.2\",\n    \"raw-body\": \"2.3.3\",\n    \"requirejs\": \"2.3.6\",\n    \"sinon\": \"2.3.7\",\n    \"strip-json-comments\": \"2.0.1\",\n    \"testswarm\": \"1.1.2\",\n    \"uglify-js\": \"3.4.7\"\n  },\n  \"scripts\": {\n    \"build\": \"npm install && npm run build-all-variants\",\n    \"build-all-variants\": \"grunt custom:slim --filename=jquery.slim.js && grunt custom\",\n    \"start\": \"grunt watch\",\n    \"test:browserless\": \"grunt && npm run test:node_smoke_tests && grunt test:slow\",\n    \"test:browser\": \"grunt && grunt karma:main\",\n    \"test:amd\": \"grunt && grunt karma:amd\",\n    \"test:no-deprecated\": \"grunt test:prepare && grunt custom:-deprecated && grunt karma:main\",\n    \"test:selector-native\": \"grunt test:prepare && grunt custom:-selector && grunt karma:main\",\n    \"test:slim\": \"grunt test:prepare && grunt custom:slim && grunt karma:main\",\n    \"test:node_smoke_tests:full\": \"grunt node_smoke_tests:./dist/jquery.js\",\n    \"test:node_smoke_tests:slim\": \"grunt node_smoke_tests:./dist/jquery.slim.js\",\n    \"test:node_smoke_tests\": \"npm run test:node_smoke_tests:full && npm run test:node_smoke_tests:slim\",\n    \"test\": \"npm run test:browserless && npm run test:slim && npm run test:no-deprecated && npm run test:selector-native && grunt && grunt test:slow && grunt karma:main && grunt karma:amd\",\n    \"jenkins\": \"npm run test:browserless\"\n  },\n  \"commitplease\": {\n    \"nohook\": true,\n    \"components\": [\n      \"Docs\",\n      \"Tests\",\n      \"Build\",\n      \"Support\",\n      \"Release\",\n      \"Core\",\n      \"Ajax\",\n      \"Attributes\",\n      \"Callbacks\",\n      \"CSS\",\n      \"Data\",\n      \"Deferred\",\n      \"Deprecated\",\n      \"Dimensions\",\n      \"Effects\",\n      \"Event\",\n      \"Manipulation\",\n      \"Offset\",\n      \"Queue\",\n      \"Selector\",\n      \"Serialize\",\n      \"Traversing\",\n      \"Wrap\"\n    ],\n    \"markerPattern\": \"^((clos|fix|resolv)(e[sd]|ing))|^(refs?)\",\n    \"ticketPattern\": \"^((Closes|Fixes) ([a-zA-Z]{2,}-)[0-9]+)|^(Refs? [^#])\"\n  },\n  \"husky\": {\n    \"hooks\": {\n      \"commit-msg\": \"commitplease .git/COMMIT_EDITMSG\",\n      \"pre-commit\": \"grunt lint:newer qunit_fixture\"\n    }\n  }\n}\n",
+        "rawOutput": "HTTP/1.1 200\nConnection: close\nContent-Length: 1172\nAccess-Control-Allow-Origin: *\nAccess-Control-Expose-Headers: *\nTiming-Allow-Origin: *\nCache-Control: public, max-age=31536000, s-maxage=31536000, immutable\nCross-Origin-Resource-Policy: cross-origin\nX-Content-Type-Options: nosniff\nStrict-Transport-Security: max-age=31536000; includeSubDomains; preload\nContent-Type: application/json; charset=utf-8\nX-JSD-Version: 3.7.1\nX-JSD-Version-Type: version\nContent-Encoding: br\nETag: W/\"494-a57e5900ca190d38\"\nAccept-Ranges: bytes\nAge: 285192\nDate: Fri, 04 Dec 2026 10:19:28 GMT\nX-Served-By: cache-fra-etou8220061-FRA, cache-nrt-rjtt7900027-NRT\nX-Cache: HIT, HIT\nVary: Accept-Encoding\nalt-svc: h3=\":443\";ma=86400,h3-29=\":443\";ma=86400,h3-27=\":443\";ma=86400\n\n{\n  \"name\": \"jquery\",\n  \"title\": \"jQuery\",\n  \"description\": \"JavaScript library for DOM operations\",\n  \"version\": \"3.7.1\",\n  \"main\": \"dist/jquery.js\",\n  \"homepage\": \"https://jquery.com\",\n  \"author\": {\n    \"name\": \"OpenJS Foundation and other contributors\",\n    \"url\": \"https://github.com/jquery/jquery/blob/3.7.1/AUTHORS.txt\"\n  },\n  \"repository\": {\n    \"type\": \"git\",\n    \"url\": \"https://github.com/jquery/jquery.git\"\n  },\n  \"keywords\": [\n    \"jquery\",\n    \"javascript\",\n    \"browser\",\n    \"library\"\n  ],\n  \"bugs\": {\n    \"url\": \"https://github.com/jquery/jquery/issues\"\n  },\n  \"license\": \"MIT\",\n  \"devDependencies\": {\n    \"@babel/core\": \"7.3.3\",\n    \"@babel/plugin-transform-for-of\": \"7.2.0\",\n    \"bootstrap\": \"5.3.0\",\n    \"colors\": \"1.4.0\",\n    \"commitplease\": \"3.2.0\",\n    \"core-js\": \"2.6.5\",\n    \"eslint-config-jquery\": \"3.0.0\",\n    \"grunt\": \"1.5.3\",\n    \"grunt-babel\": \"8.0.0\",\n    \"grunt-cli\": \"1.4.3\",\n    \"grunt-compare-size\": \"0.4.2\",\n    \"grunt-contrib-uglify\": \"3.4.0\",\n    \"grunt-contrib-watch\": \"1.1.0\",\n    \"grunt-eslint\": \"22.0.0\",\n    \"grunt-git-authors\": \"3.2.0\",\n    \"grunt-jsonlint\": \"2.1.2\",\n    \"grunt-karma\": \"4.0.2\",\n    \"grunt-newer\": \"1.3.0\",\n    \"grunt-npmcopy\": \"0.2.0\",\n    \"gzip-js\": \"0.3.2\",\n    \"husky\": \"4.2.5\",\n    \"jsdom\": \"19.0.0\",\n    \"karma\": \"6.4.1\",\n    \"karma-browserstack-launcher\": \"1.6.0\",\n    \"karma-chrome-launcher\": \"3.1.1\",\n    \"karma-firefox-launcher\": \"2.1.2\",\n    \"karma-ie-launcher\": \"1.0.0\",\n    \"karma-jsdom-launcher\": \"12.0.0\",\n    \"karma-qunit\": \"4.1.2\",\n    \"karma-webkit-launcher\": \"2.1.0\",\n    \"load-grunt-tasks\": \"5.1.0\",\n    \"native-promise-only\": \"0.8.1\",\n    \"playwright-webkit\": \"1.30.0\",\n    \"promises-aplus-tests\": \"2.1.2\",\n    \"q\": \"1.5.1\",\n    \"qunit\": \"2.9.2\",\n    \"raw-body\": \"2.3.3\",\n    \"requirejs\": \"2.3.6\",\n    \"sinon\": \"2.3.7\",\n    \"strip-json-comments\": \"2.0.1\",\n    \"testswarm\": \"1.1.2\",\n    \"uglify-js\": \"3.4.7\"\n  },\n  \"scripts\": {\n    \"build\": \"npm install && npm run build-all-variants\",\n    \"build-all-variants\": \"grunt custom:slim --filename=jquery.slim.js && grunt custom\",\n    \"start\": \"grunt watch\",\n    \"test:browserless\": \"grunt && npm run test:node_smoke_tests && grunt test:slow\",\n    \"test:browser\": \"grunt && grunt karma:main\",\n    \"test:amd\": \"grunt && grunt karma:amd\",\n    \"test:no-deprecated\": \"grunt test:prepare && grunt custom:-deprecated && grunt karma:main\",\n    \"test:selector-native\": \"grunt test:prepare && grunt custom:-selector && grunt karma:main\",\n    \"test:slim\": \"grunt test:prepare && grunt custom:slim && grunt karma:main\",\n    \"test:node_smoke_tests:full\": \"grunt node_smoke_tests:./dist/jquery.js\",\n    \"test:node_smoke_tests:slim\": \"grunt node_smoke_tests:./dist/jquery.slim.js\",\n    \"test:node_smoke_tests\": \"npm run test:node_smoke_tests:full && npm run test:node_smoke_tests:slim\",\n    \"test\": \"npm run test:browserless && npm run test:slim && npm run test:no-deprecated && npm run test:selector-native && grunt && grunt test:slow && grunt karma:main && grunt karma:amd\",\n    \"jenkins\": \"npm run test:browserless\"\n  },\n  \"commitplease\": {\n    \"nohook\": true,\n    \"components\": [\n      \"Docs\",\n      \"Tests\",\n      \"Build\",\n      \"Support\",\n      \"Release\",\n      \"Core\",\n      \"Ajax\",\n      \"Attributes\",\n      \"Callbacks\",\n      \"CSS\",\n      \"Data\",\n      \"Deferred\",\n      \"Deprecated\",\n      \"Dimensions\",\n      \"Effects\",\n      \"Event\",\n      \"Manipulation\",\n      \"Offset\",\n      \"Queue\",\n      \"Selector\",\n      \"Serialize\",\n      \"Traversing\",\n      \"Wrap\"\n    ],\n    \"markerPattern\": \"^((clos|fix|resolv)(e[sd]|ing))|^(refs?)\",\n    \"ticketPattern\": \"^((Closes|Fixes) ([a-zA-Z]{2,}-)[0-9]+)|^(Refs? [^#])\"\n  },\n  \"husky\": {\n    \"hooks\": {\n      \"commit-msg\": \"commitplease .git/COMMIT_EDITMSG\",\n      \"pre-commit\": \"grunt lint:newer qunit_fixture\"\n    }\n  }\n}\n",
+        "truncated": false,
+        "statusCode": 200,
+        "statusCodeName": "OK",
+        "timings": {
+          "total": 26,
+          "dns": 11,
+          "tcp": 2,
+          "tls": 8,
+          "firstByte": 3,
+          "download": 2
+        },
+        "tls": {
+          "authorized": true,
+          "protocol": "TLSv1.3",
+          "cipherName": "TLS_AES_128_GCM_SHA256",
+          "createdAt": "2026-10-21T14:50:25.000Z",
+          "expiresAt": "2027-05-08T13:50:25.000Z",
+          "issuer": {
+            "C": "BE",
+            "O": "GlobalSign nv-sa",
+            "CN": "GlobalSign Atlas R46 DV TLS CA 2026 Q4"
+          },
+          "subject": {
+            "CN": "jsdelivr.net",
+            "alt": "DNS:jsdelivr.net, DNS:*.jsdelivr.net"
+          },
+          "keyType": "RSA",
+          "keyBits": 2048,
+          "serialNumber": "01:97:F4:A6:76:74:46:99:63:80:14:AB:BD:B1:8B:4D",
+          "fingerprint256": "18:3C:7E:7C:B4:D2:CA:04:F7:FD:BC:01:50:40:32:59:7D:04:25:FC:85:87:52:87:D9:CA:03:5B:DD:AC:D5:B0",
+          "publicKey": "30:82:01:22:30:0D:06:09:2A:86:48:86:F7:0D:01:01:01:05:00:03:82:01:0F:00:30:82:01:0A:02:82:01:01:00:98:13:26:14:CD:C1:41:BB:1D:1A:11:A9:AC:29:27:9D:3C:64:F8:31:0D:3D:F0:05:4A:1B:A9:D1:37:40:98:BC:B6:9D:61:A1:98:C0:60:CF:9B:BF:DE:1C:5B:6D:D8:A5:F7:D0:67:6E:E4:FE:60:2A:52:C4:EB:67:C6:1F:A0:72:94:FD:32:51:FB:17:A7:DB:AE:E5:20:DC:53:E4:5C:A8:2F:E4:A0:92:A7:ED:4E:B2:3D:54:29:C6:9D:6F:34:26:A6:1B:28:94:3B:C3:F9:1F:7A:00:DE:2F:61:BD:96:E5:C6:33:E3:C8:82:F6:7E:17:0E:62:E7:98:7C:A2:33:42:44:DB:41:38:CF:70:A5:CD:ED:6F:0F:1F:40:D9:5E:51:D3:4C:A3:1D:67:AA:22:F4:E2:11:DB:CC:9E:5D:07:FD:2D:BB:21:FB:82:D8:76:9E:7B:09:A3:25:F2:1C:BE:87:ED:5A:3D:50:C1:54:EC:A8:CF:7D:DA:09:12:12:60:98:25:BE:A4:F8:9F:14:DA:70:83:5B:2A:01:0A:54:FB:93:9F:0B:37:78:E8:CB:56:1D:5B:AD:41:4B:47:BB:10:3B:F3:18:CB:10:0E:3A:76:4F:B7:FC:15:AD:9F:35:64:9E:F3:12:2A:8A:42:60:C3:85:CF:9D:B1:A8:CA:C4:C7:71:02:03:01:00:01"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "rateLimit": {
+    "measurements": {
+      "create": {
+        "type": "user",
+        "limit": 250,
+        "remaining": 240,
+        "reset": 3599
+      }
+    }
+  },
+  "credits": {
+    "remaining": 1000
+  }
+}

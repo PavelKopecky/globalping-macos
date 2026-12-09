@@ -1,0 +1,1029 @@
+[
+ {
+  "query": "",
+  "groups": [
+   {
+    "category": "tags",
+    "items": [
+     {
+      "value": "World",
+      "count": 399
+     },
+     {
+      "value": "datacenter-network",
+      "count": 271
+     }
+    ]
+   },
+   {
+    "category": "continents",
+    "items": [
+     {
+      "value": "Europe",
+      "count": 165
+     },
+     {
+      "value": "North America",
+      "count": 107
+     }
+    ]
+   },
+   {
+    "category": "regions",
+    "items": [
+     {
+      "value": "Northern America",
+      "count": 102
+     },
+     {
+      "value": "Western Europe",
+      "count": 75
+     }
+    ]
+   },
+   {
+    "category": "countries",
+    "items": [
+     {
+      "value": "United States",
+      "count": 88
+     },
+     {
+      "value": "Germany",
+      "count": 36
+     }
+    ]
+   },
+   {
+    "category": "states",
+    "items": [
+     {
+      "value": "US-CA",
+      "count": 20
+     },
+     {
+      "value": "US-TX",
+      "count": 12
+     }
+    ]
+   },
+   {
+    "category": "networks",
+    "items": [
+     {
+      "value": "Hetzner Online",
+      "count": 16
+     },
+     {
+      "value": "Oracle",
+      "count": 13
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "query": "ger",
+  "groups": [
+   {
+    "category": "countries",
+    "items": [
+     {
+      "value": "Germany",
+      "count": 36
+     }
+    ]
+   },
+   {
+    "category": "cities",
+    "items": [
+     {
+      "value": "Frankfurt+DE",
+      "count": 12
+     },
+     {
+      "value": "Falkenstein+DE",
+      "count": 10
+     },
+     {
+      "value": "Nuremberg+DE",
+      "count": 3
+     },
+     {
+      "value": "Limburg an der Lahn+DE",
+      "count": 2
+     },
+     {
+      "value": "Berlin+DE",
+      "count": 2
+     },
+     {
+      "value": "Aalen+DE",
+      "count": 1
+     },
+     {
+      "value": "Lubeck+DE",
+      "count": 1
+     },
+     {
+      "value": "Stuttgart+DE",
+      "count": 1
+     },
+     {
+      "value": "Emden+DE",
+      "count": 1
+     },
+     {
+      "value": "Augustdorf+DE",
+      "count": 1
+     }
+    ]
+   },
+   {
+    "category": "networks",
+    "items": [
+     {
+      "value": "Hostinger Operations",
+      "count": 2
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "query": "Germany+",
+  "groups": [
+   {
+    "category": "tags",
+    "items": [
+     {
+      "value": "Germany+datacenter-network",
+      "count": 32
+     },
+     {
+      "value": "Germany+eyeball-network",
+      "count": 4
+     },
+     {
+      "value": "Germany+oci-eu-frankfurt-1",
+      "count": 2
+     },
+     {
+      "value": "Germany+oci",
+      "count": 2
+     }
+    ]
+   },
+   {
+    "category": "cities",
+    "items": [
+     {
+      "value": "Germany+Frankfurt+DE",
+      "count": 12
+     },
+     {
+      "value": "Germany+Falkenstein+DE",
+      "count": 10
+     },
+     {
+      "value": "Germany+Nuremberg+DE",
+      "count": 3
+     },
+     {
+      "value": "Germany+Limburg an der Lahn+DE",
+      "count": 2
+     }
+    ]
+   },
+   {
+    "category": "networks",
+    "items": [
+     {
+      "value": "Germany+Hetzner Online",
+      "count": 12
+     },
+     {
+      "value": "Germany+OVH",
+      "count": 3
+     },
+     {
+      "value": "Germany+Oracle",
+      "count": 2
+     },
+     {
+      "value": "Germany+NetCom BW",
+      "count": 1
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "query": "Germany+ber",
+  "groups": [
+   {
+    "category": "cities",
+    "items": [
+     {
+      "value": "Germany+Berlin+DE",
+      "count": 2
+     },
+     {
+      "value": "Germany+Nuremberg+DE",
+      "count": 3
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "query": "us",
+  "groups": [
+   {
+    "category": "countries",
+    "items": [
+     {
+      "value": "US",
+      "count": 88
+     },
+     {
+      "value": "Russia",
+      "count": 12
+     },
+     {
+      "value": "Australia",
+      "count": 6
+     }
+    ]
+   },
+   {
+    "category": "cities",
+    "items": [
+     {
+      "value": "Los Angeles+US-CA",
+      "count": 13
+     },
+     {
+      "value": "Buffalo+US-NY",
+      "count": 5
+     },
+     {
+      "value": "Dallas+US-TX",
+      "count": 5
+     }
+    ]
+   },
+   {
+    "category": "states",
+    "items": [
+     {
+      "value": "US-CA",
+      "count": 20
+     },
+     {
+      "value": "US-TX",
+      "count": 12
+     },
+     {
+      "value": "US-VA",
+      "count": 8
+     }
+    ]
+   },
+   {
+    "category": "tags",
+    "items": [
+     {
+      "value": "oci-us-phoenix-1",
+      "count": 1
+     },
+     {
+      "value": "oci-us-sanjose-1",
+      "count": 1
+     },
+     {
+      "value": "gcp-us-south1",
+      "count": 1
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "query": "Europe, jap",
+  "groups": [
+   {
+    "category": "countries",
+    "items": [
+     {
+      "value": "Europe, Japan",
+      "count": 12
+     }
+    ]
+   },
+   {
+    "category": "cities",
+    "items": [
+     {
+      "value": "Europe, Tokyo+JP",
+      "count": 10
+     },
+     {
+      "value": "Europe, Osaka+JP",
+      "count": 1
+     },
+     {
+      "value": "Europe, Yokohama+JP",
+      "count": 1
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "query": "as",
+  "groups": [
+   {
+    "category": "continents",
+    "items": [
+     {
+      "value": "Asia",
+      "count": 98
+     }
+    ]
+   },
+   {
+    "category": "cities",
+    "items": [
+     {
+      "value": "Ashburn+US-VA",
+      "count": 5
+     },
+     {
+      "value": "Dallas+US-TX",
+      "count": 5
+     }
+    ]
+   },
+   {
+    "category": "regions",
+    "items": [
+     {
+      "value": "South-eastern Asia",
+      "count": 40
+     },
+     {
+      "value": "Eastern Asia",
+      "count": 31
+     }
+    ]
+   },
+   {
+    "category": "states",
+    "items": [
+     {
+      "value": "US-TX",
+      "count": 12
+     },
+     {
+      "value": "US-WA",
+      "count": 5
+     }
+    ]
+   },
+   {
+    "category": "countries",
+    "items": [
+     {
+      "value": "Indonesia",
+      "count": 11
+     },
+     {
+      "value": "Bangladesh",
+      "count": 3
+     }
+    ]
+   },
+   {
+    "category": "networks",
+    "items": [
+     {
+      "value": "LeaseWeb",
+      "count": 8
+     },
+     {
+      "value": "Comcast Cable Communications",
+      "count": 4
+     }
+    ]
+   },
+   {
+    "category": "tags",
+    "items": [
+     {
+      "value": "aws-ap-northeast-1",
+      "count": 2
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "query": "new y",
+  "groups": [
+   {
+    "category": "states",
+    "items": [
+     {
+      "value": "US-NY",
+      "count": 7
+     }
+    ]
+   },
+   {
+    "category": "cities",
+    "items": [
+     {
+      "value": "Buffalo+US-NY",
+      "count": 5
+     },
+     {
+      "value": "New York+US-NY",
+      "count": 2
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "query": "aws",
+  "groups": [
+   {
+    "category": "tags",
+    "items": [
+     {
+      "value": "aws",
+      "count": 6
+     },
+     {
+      "value": "aws-ap-northeast-1",
+      "count": 2
+     },
+     {
+      "value": "aws-ap-southeast-2",
+      "count": 1
+     },
+     {
+      "value": "aws-eu-south-2",
+      "count": 1
+     },
+     {
+      "value": "aws-af-south-1",
+      "count": 1
+     },
+     {
+      "value": "aws-us-east-2",
+      "count": 1
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "query": "US-C",
+  "groups": [
+   {
+    "category": "states",
+    "items": [
+     {
+      "value": "US-CA",
+      "count": 20
+     }
+    ]
+   },
+   {
+    "category": "cities",
+    "items": [
+     {
+      "value": "Los Angeles+US-CA",
+      "count": 13
+     },
+     {
+      "value": "San Jose+US-CA",
+      "count": 2
+     },
+     {
+      "value": "San Francisco+US-CA",
+      "count": 1
+     },
+     {
+      "value": "Santa Clarita+US-CA",
+      "count": 1
+     },
+     {
+      "value": "San Diego+US-CA",
+      "count": 1
+     },
+     {
+      "value": "Fremont+US-CA",
+      "count": 1
+     },
+     {
+      "value": "Santa Clara+US-CA",
+      "count": 1
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "query": "World+fr",
+  "groups": [
+   {
+    "category": "countries",
+    "items": [
+     {
+      "value": "World+FR",
+      "count": 13
+     },
+     {
+      "value": "World+South Africa",
+      "count": 1
+     }
+    ]
+   },
+   {
+    "category": "cities",
+    "items": [
+     {
+      "value": "World+Paris+FR",
+      "count": 4
+     },
+     {
+      "value": "World+Marseille+FR",
+      "count": 2
+     },
+     {
+      "value": "World+Lauterbourg+FR",
+      "count": 2
+     }
+    ]
+   },
+   {
+    "category": "networks",
+    "items": [
+     {
+      "value": "World+Free Range Cloud Hosting",
+      "count": 1
+     },
+     {
+      "value": "World+FranTech Solutions",
+      "count": 1
+     },
+     {
+      "value": "World+Societe Francaise Du Radiotelephone - SFR",
+      "count": 1
+     }
+    ]
+   },
+   {
+    "category": "tags",
+    "items": [
+     {
+      "value": "World+oci-eu-frankfurt-1",
+      "count": 2
+     }
+    ]
+   },
+   {
+    "category": "continents",
+    "items": [
+     {
+      "value": "World+Africa",
+      "count": 2
+     }
+    ]
+   },
+   {
+    "category": "regions",
+    "items": [
+     {
+      "value": "World+Northern Africa",
+      "count": 1
+     },
+     {
+      "value": "World+Southern Africa",
+      "count": 1
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "query": "de",
+  "groups": [
+   {
+    "category": "countries",
+    "items": [
+     {
+      "value": "DE",
+      "count": 36
+     },
+     {
+      "value": "Denmark",
+      "count": 1
+     },
+     {
+      "value": "Russia",
+      "count": 12
+     },
+     {
+      "value": "Sweden",
+      "count": 6
+     }
+    ]
+   },
+   {
+    "category": "cities",
+    "items": [
+     {
+      "value": "Frankfurt+DE",
+      "count": 12
+     },
+     {
+      "value": "Falkenstein+DE",
+      "count": 10
+     },
+     {
+      "value": "Nuremberg+DE",
+      "count": 3
+     },
+     {
+      "value": "Limburg an der Lahn+DE",
+      "count": 2
+     }
+    ]
+   },
+   {
+    "category": "networks",
+    "items": [
+     {
+      "value": "Delta Telecom",
+      "count": 2
+     },
+     {
+      "value": "DELUXHOST",
+      "count": 2
+     },
+     {
+      "value": "DELSKA Latvia",
+      "count": 1
+     },
+     {
+      "value": "Denis Aleksandrovich Iakovlev",
+      "count": 1
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "query": "Europe,  fra",
+  "groups": [
+   {
+    "category": "countries",
+    "items": [
+     {
+      "value": "Europe,  France",
+      "count": 13
+     }
+    ]
+   },
+   {
+    "category": "cities",
+    "items": [
+     {
+      "value": "Europe,  Frankfurt+DE",
+      "count": 12
+     },
+     {
+      "value": "Europe,  Paris+FR",
+      "count": 4
+     },
+     {
+      "value": "Europe,  Marseille+FR",
+      "count": 2
+     },
+     {
+      "value": "Europe,  Lauterbourg+FR",
+      "count": 2
+     },
+     {
+      "value": "Europe,  Roubaix+FR",
+      "count": 2
+     },
+     {
+      "value": "Europe,  Orleans+FR",
+      "count": 1
+     },
+     {
+      "value": "Europe,  Reims+FR",
+      "count": 1
+     },
+     {
+      "value": "Europe,  Dunkirk+FR",
+      "count": 1
+     }
+    ]
+   },
+   {
+    "category": "networks",
+    "items": [
+     {
+      "value": "Europe,  FranTech Solutions",
+      "count": 1
+     },
+     {
+      "value": "Europe,  Societe Francaise Du Radiotelephone - SFR",
+      "count": 1
+     }
+    ]
+   },
+   {
+    "category": "tags",
+    "items": [
+     {
+      "value": "Europe,  oci-eu-frankfurt-1",
+      "count": 2
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "query": "Europe+de+",
+  "groups": [
+   {
+    "category": "tags",
+    "items": [
+     {
+      "value": "Europe+de+datacenter-network",
+      "count": 32
+     },
+     {
+      "value": "Europe+de+eyeball-network",
+      "count": 4
+     },
+     {
+      "value": "Europe+de+oci-eu-frankfurt-1",
+      "count": 2
+     },
+     {
+      "value": "Europe+de+oci",
+      "count": 2
+     }
+    ]
+   },
+   {
+    "category": "cities",
+    "items": [
+     {
+      "value": "Europe+de+Frankfurt",
+      "count": 12
+     },
+     {
+      "value": "Europe+de+Falkenstein",
+      "count": 10
+     },
+     {
+      "value": "Europe+de+Nuremberg",
+      "count": 3
+     },
+     {
+      "value": "Europe+de+Limburg an der Lahn",
+      "count": 2
+     }
+    ]
+   },
+   {
+    "category": "networks",
+    "items": [
+     {
+      "value": "Europe+de+Hetzner Online",
+      "count": 12
+     },
+     {
+      "value": "Europe+de+OVH",
+      "count": 3
+     },
+     {
+      "value": "Europe+de+Oracle",
+      "count": 2
+     },
+     {
+      "value": "Europe+de+NetCom BW",
+      "count": 1
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "query": "zzz",
+  "groups": []
+ },
+ {
+  "query": "hetzner+",
+  "groups": [
+   {
+    "category": "continents",
+    "items": [
+     {
+      "value": "hetzner+Europe",
+      "count": 15
+     },
+     {
+      "value": "hetzner+North America",
+      "count": 1
+     }
+    ]
+   },
+   {
+    "category": "countries",
+    "items": [
+     {
+      "value": "hetzner+Germany",
+      "count": 12
+     },
+     {
+      "value": "hetzner+Finland",
+      "count": 3
+     },
+     {
+      "value": "hetzner+United States",
+      "count": 1
+     }
+    ]
+   },
+   {
+    "category": "regions",
+    "items": [
+     {
+      "value": "hetzner+Western Europe",
+      "count": 12
+     },
+     {
+      "value": "hetzner+Northern Europe",
+      "count": 3
+     },
+     {
+      "value": "hetzner+Northern America",
+      "count": 1
+     }
+    ]
+   },
+   {
+    "category": "cities",
+    "items": [
+     {
+      "value": "hetzner+Falkenstein+DE",
+      "count": 10
+     },
+     {
+      "value": "hetzner+Helsinki+FI",
+      "count": 3
+     },
+     {
+      "value": "hetzner+Nuremberg+DE",
+      "count": 2
+     }
+    ]
+   },
+   {
+    "category": "states",
+    "items": [
+     {
+      "value": "hetzner+US-VA",
+      "count": 1
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "query": "ams",
+  "groups": [
+   {
+    "category": "cities",
+    "items": [
+     {
+      "value": "Amsterdam+NL",
+      "count": 15
+     },
+     {
+      "value": "Raamsdonksveer+NL",
+      "count": 1
+     }
+    ]
+   },
+   {
+    "category": "tags",
+    "items": [
+     {
+      "value": "oci-eu-amsterdam-1",
+      "count": 1
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "query": "datacenter",
+  "groups": [
+   {
+    "category": "tags",
+    "items": [
+     {
+      "value": "datacenter-network",
+      "count": 271
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "query": "north",
+  "groups": [
+   {
+    "category": "continents",
+    "items": [
+     {
+      "value": "North America",
+      "count": 107
+     }
+    ]
+   },
+   {
+    "category": "regions",
+    "items": [
+     {
+      "value": "Northern America",
+      "count": 102
+     },
+     {
+      "value": "Northern Europe",
+      "count": 37
+     },
+     {
+      "value": "Northern Africa",
+      "count": 1
+     }
+    ]
+   },
+   {
+    "category": "countries",
+    "items": [
+     {
+      "value": "United Kingdom",
+      "count": 12
+     }
+    ]
+   },
+   {
+    "category": "states",
+    "items": [
+     {
+      "value": "US-NC",
+      "count": 4
+     }
+    ]
+   },
+   {
+    "category": "cities",
+    "items": [
+     {
+      "value": "Durham+US-NC",
+      "count": 2
+     },
+     {
+      "value": "Albemarle+US-NC",
+      "count": 1
+     },
+     {
+      "value": "Charlotte+US-NC",
+      "count": 1
+     }
+    ]
+   },
+   {
+    "category": "tags",
+    "items": [
+     {
+      "value": "aws-ap-northeast-1",
+      "count": 2
+     }
+    ]
+   }
+  ]
+ }
+]

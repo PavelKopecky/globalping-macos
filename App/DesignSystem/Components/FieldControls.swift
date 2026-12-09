@@ -1,0 +1,202 @@
+import SwiftUI
+
+/// A whole number in a field well, typed or stepped with the chevrons at its trailing edge. Holding a chevron
+/// keeps stepping.
+struct NumberField: View {
+	let title: String
+	@Binding var value: Int
+	let range: ClosedRange<Int>
+	var isInvalid = false
+	var width: CGFloat = 88
+
+	/// What is typed. A whole number goes to `value` as it is typed, so an action clicked straight after typing, such
+	/// as Run, sees it; a formatted field would only take it when editing ends.
+	@State private var text = ""
+	@FocusState private var isEditing: Bool
+
+	var body: some View {
+		HStack(spacing: Spacing.xSmall) {
+			TextField(title, text: $text)
+				.labelsHidden()
+				.monospacedDigit()
+				.onChange(of: value, initial: true) {
+					if Int(text) != value {
+						text = String(value)
+					}
+				}
+				.onChange(of: text) {
+					if let number = Int(text) {
+						value = number
+					}
+				}
+				.focused($isEditing)
+				// Return or leaving the field shows the number in use again, for text that isn't one.
+				.onSubmit {
+					text = String(value)
+				}
+				.onChange(of: isEditing) {
+					if !isEditing {
+						text = String(value)
+					}
+				}
+				.accessibilityLabel(title)
+				.accessibilityAdjustableAction { direction in
+					switch direction {
+						case .increment: value = min(value + 1, range.upperBound)
+						case .decrement: value = max(value - 1, range.lowerBound)
+						@unknown default: break
+					}
+				}
+
+			VStack(spacing: 0) {
+				step("Increase \(title)", systemImage: "chevron.up", by: 1)
+				step("Decrease \(title)", systemImage: "chevron.down", by: -1)
+			}
+			.buttonRepeatBehavior(.enabled)
+			// The chevrons sit closer to the edge than text does.
+			.padding(.trailing, -Spacing.xSmall)
+		}
+		// A label for the field, such as a form field's, names the group, not each chevron.
+		.accessibilityElement(children: .contain)
+		.gpFieldWell(isInvalid: isInvalid)
+		.frame(width: width)
+	}
+
+	/// A chevron that steps the value. Its glyph sits towards the other chevron, so the pair reads as one stepper as
+	/// in AppKit's, while each keeps its whole half of the field as its target.
+	private func step(_ label: String, systemImage: String, by delta: Int) -> some View {
+		let stepped = value + delta
+
+		return Button {
+			value = min(max(stepped, range.lowerBound), range.upperBound)
+		} label: {
+			Label(label, systemImage: systemImage)
+				.padding(delta > 0 ? .top : .bottom, 7)
+		}
+		.font(.system(size: 10, weight: .semibold))
+		.gpIconButtonStyle(width: 18, height: 16)
+		// The chevron fades at the end of the range.
+		.disabled(!range.contains(stepped))
+	}
+}
+
+/// A choice from a short list in a field well, so it lines up with the text fields around it.
+struct MenuField<Value: Hashable>: View {
+	struct Option: Identifiable {
+		let value: Value
+		let title: String
+
+		var id: Value { value }
+	}
+
+	let title: String
+	@Binding var selection: Value
+	let options: [Option]
+	var isInvalid = false
+
+	var body: some View {
+		Menu {
+			Picker(title, selection: $selection) {
+				ForEach(options) { option in
+					Text(option.title)
+						.tag(option.value)
+				}
+			}
+			.pickerStyle(.inline)
+			.labelsHidden()
+		} label: {
+			HStack(spacing: Spacing.small) {
+				Text(options.first { $0.value == selection }?.title ?? "")
+					.foregroundStyle(.gpTextPrimary)
+
+				Image(systemName: "chevron.up.chevron.down")
+					.font(.system(size: 10, weight: .semibold))
+					.foregroundStyle(.gpTextSecondary)
+			}
+			.gpFieldWell(isInvalid: isInvalid)
+			.contentShape(.rect)
+		}
+		.menuStyle(.button)
+		.buttonStyle(.plain)
+		.menuIndicator(.hidden)
+		.fixedSize()
+		.accessibilityLabel(title)
+		.accessibilityValue(options.first { $0.value == selection }?.title ?? "")
+	}
+}
+
+extension MenuField where Value: RawRepresentable & CaseIterable, Value.RawValue == String, Value.AllCases: RandomAccessCollection {
+	/// Options titled by their raw values.
+	init(_ title: String, selection: Binding<Value>, isInvalid: Bool = false, label: (Value) -> String = \.rawValue) {
+		self.init(title: title, selection: selection, options: Value.allCases.map { Option(value: $0, title: label($0)) }, isInvalid: isInvalid)
+	}
+}
+
+extension ToggleStyle where Self == CheckboxFieldStyle {
+	/// A 16 pt checkbox with a visible outline and its label, as tall as the fields beside it.
+	static var gpCheckbox: CheckboxFieldStyle { CheckboxFieldStyle() }
+}
+
+/// A checkbox in the look of the fields: an outlined box that takes a brand teal outline and check when on.
+struct CheckboxFieldStyle: ToggleStyle {
+	func makeBody(configuration: Configuration) -> some View {
+		Checkbox(configuration: configuration)
+	}
+}
+
+/// A checkbox's box and label. The whole row answers the pointer: the box's outline strengthens as a field's does.
+private struct Checkbox: View {
+	let configuration: ToggleStyleConfiguration
+
+	@State private var isHovered = false
+	@Environment(\.controlSize) private var controlSize
+	@Environment(\.isEnabled) private var isEnabled
+
+	var body: some View {
+		let shape = RoundedRectangle(cornerRadius: 4)
+
+		Button {
+			configuration.isOn.toggle()
+		} label: {
+			HStack(spacing: Spacing.small) {
+				shape
+					.fill(.gpFieldFill)
+					.overlay { shape.strokeBorder(outline, lineWidth: configuration.isOn ? 1.5 : 1) }
+					.overlay {
+						if configuration.isOn {
+							Image(systemName: "checkmark")
+								.font(.system(size: 9, weight: .bold))
+								.foregroundStyle(.gpBrand)
+								.transition(.scale(scale: 0.5).combined(with: .opacity))
+						}
+					}
+					.frame(width: 16, height: 16)
+					.gpAnimation(Motion.selection, value: configuration.isOn)
+
+				configuration.label
+					.font(ControlMetrics.valueFont(for: controlSize))
+					.foregroundStyle(.gpTextPrimary)
+			}
+			.opacity(isEnabled ? 1 : ControlMetrics.disabledOpacity)
+			.frame(minHeight: ControlMetrics.height(for: controlSize))
+			.contentShape(.rect)
+		}
+		.gpRowButtonStyle()
+		.gpHover($isHovered, isEnabled: isEnabled)
+		.accessibilityRepresentation {
+			Toggle(isOn: configuration.$isOn) {
+				configuration.label
+			}
+		}
+	}
+
+	private var outline: Color {
+		if configuration.isOn {
+			.gpBrand
+		} else if isHovered {
+			.gpControlBorderHover
+		} else {
+			.gpControlBorder
+		}
+	}
+}

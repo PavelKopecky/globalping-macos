@@ -1,0 +1,733 @@
+{
+  "id": "breakdown-http-example.com",
+  "type": "http",
+  "status": "finished",
+  "createdAt": "2026-12-04T10:00:00.000Z",
+  "updatedAt": "2026-12-04T10:00:02.000Z",
+  "target": "example.com",
+  "locations": [
+    {
+      "magic": "Europe"
+    },
+    {
+      "magic": "North America"
+    }
+  ],
+  "probesCount": 12,
+  "results": [
+    {
+      "probe": {
+        "continent": "EU",
+        "region": "Western Europe",
+        "country": "DE",
+        "state": null,
+        "city": "Berlin",
+        "asn": 3320,
+        "longitude": 10,
+        "latitude": 50,
+        "network": "Deutsche Telekom AG",
+        "tags": [],
+        "resolvers": [
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "resolvedAddress": "192.0.2.80",
+        "headers": {
+          "content-length": "512"
+        },
+        "rawHeaders": "HTTP/1.1 200\ncontent-length: 512",
+        "rawBody": null,
+        "rawOutput": "HTTP/1.1 200\ncontent-length: 512",
+        "truncated": false,
+        "statusCode": 200,
+        "statusCodeName": "OK",
+        "timings": {
+          "total": 60,
+          "dns": 5,
+          "tcp": 10,
+          "tls": 15,
+          "firstByte": 20,
+          "download": 2
+        },
+        "tls": {
+          "authorized": false,
+          "protocol": "TLSv1.3",
+          "cipherName": "TLS_AES_256_GCM_SHA384",
+          "createdAt": "2026-10-16T00:00:00.000Z",
+          "expiresAt": "2027-05-02T23:59:59.000Z",
+          "issuer": {
+            "C": "US",
+            "O": "Example CA",
+            "CN": "Example CA R1"
+          },
+          "subject": {
+            "CN": "example.com",
+            "alt": "DNS:example.com"
+          },
+          "keyType": "EC",
+          "keyBits": 256,
+          "serialNumber": "01:02",
+          "fingerprint256": "AA:BB",
+          "publicKey": "04:AA",
+          "error": "CERT_HAS_EXPIRED"
+        }
+      }
+    },
+    {
+      "probe": {
+        "continent": "EU",
+        "region": "Western Europe",
+        "country": "DE",
+        "state": null,
+        "city": "Frankfurt",
+        "asn": 24940,
+        "longitude": 10,
+        "latitude": 50,
+        "network": "Hetzner Online GmbH",
+        "tags": [],
+        "resolvers": [
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "resolvedAddress": "192.0.2.80",
+        "headers": {
+          "content-length": "512"
+        },
+        "rawHeaders": "HTTP/1.1 200\ncontent-length: 512",
+        "rawBody": null,
+        "rawOutput": "HTTP/1.1 200\ncontent-length: 512",
+        "truncated": false,
+        "statusCode": 200,
+        "statusCodeName": "OK",
+        "timings": {
+          "total": 73,
+          "dns": 5,
+          "tcp": 10,
+          "tls": 15,
+          "firstByte": 33,
+          "download": 2
+        },
+        "tls": {
+          "authorized": true,
+          "protocol": "TLSv1.3",
+          "cipherName": "TLS_AES_256_GCM_SHA384",
+          "createdAt": "2026-10-16T00:00:00.000Z",
+          "expiresAt": "2027-05-02T23:59:59.000Z",
+          "issuer": {
+            "C": "US",
+            "O": "Example CA",
+            "CN": "Example CA R1"
+          },
+          "subject": {
+            "CN": "example.com",
+            "alt": "DNS:example.com"
+          },
+          "keyType": "EC",
+          "keyBits": 256,
+          "serialNumber": "01:02",
+          "fingerprint256": "AA:BB",
+          "publicKey": "04:AA"
+        }
+      }
+    },
+    {
+      "probe": {
+        "continent": "EU",
+        "region": "Western Europe",
+        "country": "FR",
+        "state": null,
+        "city": "Paris",
+        "asn": 16276,
+        "longitude": 10,
+        "latitude": 50,
+        "network": "OVH SAS",
+        "tags": [],
+        "resolvers": [
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "resolvedAddress": "192.0.2.80",
+        "headers": {
+          "content-length": "1024"
+        },
+        "rawHeaders": "HTTP/1.1 200\ncontent-length: 1024",
+        "rawBody": null,
+        "rawOutput": "HTTP/1.1 200\ncontent-length: 1024",
+        "truncated": false,
+        "statusCode": 200,
+        "statusCodeName": "OK",
+        "timings": {
+          "total": 86,
+          "dns": 5,
+          "tcp": 10,
+          "tls": 15,
+          "firstByte": 46,
+          "download": 2
+        },
+        "tls": {
+          "authorized": true,
+          "protocol": "TLSv1.3",
+          "cipherName": "TLS_AES_256_GCM_SHA384",
+          "createdAt": "2026-10-16T00:00:00.000Z",
+          "expiresAt": "2027-05-02T23:59:59.000Z",
+          "issuer": {
+            "C": "US",
+            "O": "Example CA",
+            "CN": "Example CA R1"
+          },
+          "subject": {
+            "CN": "example.com",
+            "alt": "DNS:example.com"
+          },
+          "keyType": "EC",
+          "keyBits": 256,
+          "serialNumber": "01:02",
+          "fingerprint256": "AA:BB",
+          "publicKey": "04:AA"
+        }
+      }
+    },
+    {
+      "probe": {
+        "continent": "EU",
+        "region": "Western Europe",
+        "country": "NL",
+        "state": null,
+        "city": "Amsterdam",
+        "asn": 14061,
+        "longitude": 10,
+        "latitude": 50,
+        "network": "DigitalOcean, LLC",
+        "tags": [],
+        "resolvers": [
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "resolvedAddress": "192.0.2.80",
+        "headers": {
+          "content-length": "2048"
+        },
+        "rawHeaders": "HTTP/1.1 200\ncontent-length: 2048",
+        "rawBody": null,
+        "rawOutput": "HTTP/1.1 200\ncontent-length: 2048",
+        "truncated": false,
+        "statusCode": 200,
+        "statusCodeName": "OK",
+        "timings": {
+          "total": 99,
+          "dns": 5,
+          "tcp": 10,
+          "tls": 15,
+          "firstByte": 59,
+          "download": 2
+        },
+        "tls": {
+          "authorized": true,
+          "protocol": "TLSv1.3",
+          "cipherName": "TLS_AES_256_GCM_SHA384",
+          "createdAt": "2026-10-16T00:00:00.000Z",
+          "expiresAt": "2027-05-02T23:59:59.000Z",
+          "issuer": {
+            "C": "US",
+            "O": "Example CA",
+            "CN": "Example CA R1"
+          },
+          "subject": {
+            "CN": "example.com",
+            "alt": "DNS:example.com"
+          },
+          "keyType": "EC",
+          "keyBits": 256,
+          "serialNumber": "01:02",
+          "fingerprint256": "AA:BB",
+          "publicKey": "04:AA"
+        }
+      }
+    },
+    {
+      "probe": {
+        "continent": "EU",
+        "region": "Western Europe",
+        "country": "PL",
+        "state": null,
+        "city": "Warsaw",
+        "asn": 5617,
+        "longitude": 10,
+        "latitude": 50,
+        "network": "Orange Polska Spolka Akcyjna",
+        "tags": [],
+        "resolvers": [
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "resolvedAddress": "192.0.2.80",
+        "headers": {
+          "content-length": [
+            "4096",
+            "4096"
+          ]
+        },
+        "rawHeaders": "HTTP/1.1 301\ncontent-length: 4096\ncontent-length: 4096",
+        "rawBody": null,
+        "rawOutput": "HTTP/1.1 301\ncontent-length: 4096\ncontent-length: 4096",
+        "truncated": false,
+        "statusCode": 301,
+        "statusCodeName": "Moved Permanently",
+        "timings": {
+          "total": 112,
+          "dns": 5,
+          "tcp": 10,
+          "tls": 15,
+          "firstByte": 72,
+          "download": 2
+        },
+        "tls": {
+          "authorized": true,
+          "protocol": "TLSv1.3",
+          "cipherName": "TLS_AES_256_GCM_SHA384",
+          "createdAt": "2026-10-16T00:00:00.000Z",
+          "expiresAt": "2027-05-02T23:59:59.000Z",
+          "issuer": {
+            "C": "US",
+            "O": "Example CA",
+            "CN": "Example CA R1"
+          },
+          "subject": {
+            "CN": "example.com",
+            "alt": "DNS:example.com"
+          },
+          "keyType": "EC",
+          "keyBits": 256,
+          "serialNumber": "01:02",
+          "fingerprint256": "AA:BB",
+          "publicKey": "04:AA"
+        }
+      }
+    },
+    {
+      "probe": {
+        "continent": "EU",
+        "region": "Western Europe",
+        "country": "GB",
+        "state": null,
+        "city": "London",
+        "asn": 1273,
+        "longitude": 10,
+        "latitude": 50,
+        "network": "Vodafone Limited",
+        "tags": [],
+        "resolvers": [
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "resolvedAddress": "192.0.2.80",
+        "headers": {
+          "content-length": [
+            "100",
+            "200"
+          ]
+        },
+        "rawHeaders": "HTTP/1.1 301\ncontent-length: 100\ncontent-length: 200",
+        "rawBody": null,
+        "rawOutput": "HTTP/1.1 301\ncontent-length: 100\ncontent-length: 200",
+        "truncated": false,
+        "statusCode": 301,
+        "statusCodeName": "Moved Permanently",
+        "timings": {
+          "total": 125,
+          "dns": 5,
+          "tcp": 10,
+          "tls": 15,
+          "firstByte": 85,
+          "download": 2
+        },
+        "tls": {
+          "authorized": true,
+          "protocol": "TLSv1.3",
+          "cipherName": "TLS_AES_256_GCM_SHA384",
+          "createdAt": "2026-10-16T00:00:00.000Z",
+          "expiresAt": "2027-05-02T23:59:59.000Z",
+          "issuer": {
+            "C": "US",
+            "O": "Example CA",
+            "CN": "Example CA R1"
+          },
+          "subject": {
+            "CN": "example.com",
+            "alt": "DNS:example.com"
+          },
+          "keyType": "EC",
+          "keyBits": 256,
+          "serialNumber": "01:02",
+          "fingerprint256": "AA:BB",
+          "publicKey": "04:AA"
+        }
+      }
+    },
+    {
+      "probe": {
+        "continent": "NA",
+        "region": "Northern America",
+        "country": "US",
+        "state": "NY",
+        "city": "New York",
+        "asn": 7922,
+        "longitude": 10,
+        "latitude": 50,
+        "network": "Comcast Cable Communications, LLC",
+        "tags": [],
+        "resolvers": [
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "resolvedAddress": "192.0.2.80",
+        "headers": {
+          "content-length": "2048"
+        },
+        "rawHeaders": "HTTP/1.1 404\ncontent-length: 2048",
+        "rawBody": null,
+        "rawOutput": "HTTP/1.1 404\ncontent-length: 2048",
+        "truncated": false,
+        "statusCode": 404,
+        "statusCodeName": "Not Found",
+        "timings": {
+          "total": 180,
+          "dns": 5,
+          "tcp": 10,
+          "tls": 15,
+          "firstByte": 140,
+          "download": 2
+        },
+        "tls": {
+          "authorized": true,
+          "protocol": "TLSv1.3",
+          "cipherName": "TLS_AES_256_GCM_SHA384",
+          "createdAt": "2026-10-16T00:00:00.000Z",
+          "expiresAt": "2027-05-02T23:59:59.000Z",
+          "issuer": {
+            "C": "US",
+            "O": "Example CA",
+            "CN": "Example CA R1"
+          },
+          "subject": {
+            "CN": "example.com",
+            "alt": "DNS:example.com"
+          },
+          "keyType": "EC",
+          "keyBits": 256,
+          "serialNumber": "01:02",
+          "fingerprint256": "AA:BB",
+          "publicKey": "04:AA"
+        }
+      }
+    },
+    {
+      "probe": {
+        "continent": "NA",
+        "region": "Northern America",
+        "country": "US",
+        "state": "CA",
+        "city": "Los Angeles",
+        "asn": 13335,
+        "longitude": 10,
+        "latitude": 50,
+        "network": "Cloudflare, Inc.",
+        "tags": [],
+        "resolvers": [
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "resolvedAddress": "192.0.2.80",
+        "headers": {},
+        "rawHeaders": "HTTP/1.1 200",
+        "rawBody": null,
+        "rawOutput": "HTTP/1.1 200",
+        "truncated": false,
+        "statusCode": 200,
+        "statusCodeName": "OK",
+        "timings": {
+          "total": 205,
+          "dns": 5,
+          "tcp": 10,
+          "tls": 15,
+          "firstByte": 165,
+          "download": 2
+        },
+        "tls": {
+          "authorized": true,
+          "protocol": "TLSv1.3",
+          "cipherName": "TLS_AES_256_GCM_SHA384",
+          "createdAt": "2026-10-16T00:00:00.000Z",
+          "expiresAt": "2027-05-02T23:59:59.000Z",
+          "issuer": {
+            "C": "US",
+            "O": "Example CA",
+            "CN": "Example CA R1"
+          },
+          "subject": {
+            "CN": "example.com",
+            "alt": "DNS:example.com"
+          },
+          "keyType": "EC",
+          "keyBits": 256,
+          "serialNumber": "01:02",
+          "fingerprint256": "AA:BB",
+          "publicKey": "04:AA"
+        }
+      }
+    },
+    {
+      "probe": {
+        "continent": "NA",
+        "region": "Northern America",
+        "country": "CA",
+        "state": null,
+        "city": "Toronto",
+        "asn": 16276,
+        "longitude": 10,
+        "latitude": 50,
+        "network": "OVH SAS",
+        "tags": [],
+        "resolvers": [
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "resolvedAddress": "192.0.2.80",
+        "headers": {
+          "content-length": "100,200"
+        },
+        "rawHeaders": "HTTP/1.1 200\ncontent-length: 100,200",
+        "rawBody": null,
+        "rawOutput": "HTTP/1.1 200\ncontent-length: 100,200",
+        "truncated": false,
+        "statusCode": 200,
+        "statusCodeName": "OK",
+        "timings": {
+          "total": 230,
+          "dns": 5,
+          "tcp": 10,
+          "tls": 15,
+          "firstByte": 190,
+          "download": 2
+        },
+        "tls": {
+          "authorized": false,
+          "protocol": "TLSv1.3",
+          "cipherName": "TLS_AES_256_GCM_SHA384",
+          "createdAt": "2026-10-16T00:00:00.000Z",
+          "expiresAt": "2027-05-02T23:59:59.000Z",
+          "issuer": {
+            "C": "US",
+            "O": "Example CA",
+            "CN": "Example CA R1"
+          },
+          "subject": {
+            "CN": "example.com",
+            "alt": "DNS:example.com"
+          },
+          "keyType": "EC",
+          "keyBits": 256,
+          "serialNumber": "01:02",
+          "fingerprint256": "AA:BB",
+          "publicKey": "04:AA",
+          "error": "CERT_HAS_EXPIRED"
+        }
+      }
+    },
+    {
+      "probe": {
+        "continent": "NA",
+        "region": "Northern America",
+        "country": "US",
+        "state": "TX",
+        "city": "Dallas",
+        "asn": 63949,
+        "longitude": 10,
+        "latitude": 50,
+        "network": "Akamai Connected Cloud",
+        "tags": [],
+        "resolvers": [
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "resolvedAddress": "192.0.2.80",
+        "headers": {
+          "content-length": " 8192 "
+        },
+        "rawHeaders": "HTTP/1.1 200\ncontent-length:  8192 ",
+        "rawBody": null,
+        "rawOutput": "HTTP/1.1 200\ncontent-length:  8192 ",
+        "truncated": false,
+        "statusCode": 200,
+        "statusCodeName": "OK",
+        "timings": {
+          "total": 255,
+          "dns": 5,
+          "tcp": 10,
+          "tls": 15,
+          "firstByte": 215,
+          "download": 2
+        },
+        "tls": {
+          "authorized": true,
+          "protocol": "TLSv1.3",
+          "cipherName": "TLS_AES_256_GCM_SHA384",
+          "createdAt": "2026-10-16T00:00:00.000Z",
+          "expiresAt": "2027-05-02T23:59:59.000Z",
+          "issuer": {
+            "C": "US",
+            "O": "Example CA",
+            "CN": "Example CA R1"
+          },
+          "subject": {
+            "CN": "example.com",
+            "alt": "DNS:example.com"
+          },
+          "keyType": "EC",
+          "keyBits": 256,
+          "serialNumber": "01:02",
+          "fingerprint256": "AA:BB",
+          "publicKey": "04:AA"
+        }
+      }
+    },
+    {
+      "probe": {
+        "continent": "NA",
+        "region": "Northern America",
+        "country": "US",
+        "state": "WA",
+        "city": "Seattle",
+        "asn": 16509,
+        "longitude": 10,
+        "latitude": 50,
+        "network": "Amazon.com, Inc.",
+        "tags": [],
+        "resolvers": [
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "resolvedAddress": "192.0.2.80",
+        "headers": {
+          "content-length": "0x10"
+        },
+        "rawHeaders": "HTTP/1.1 200\ncontent-length: 0x10",
+        "rawBody": null,
+        "rawOutput": "HTTP/1.1 200\ncontent-length: 0x10",
+        "truncated": false,
+        "statusCode": 200,
+        "statusCodeName": "OK",
+        "timings": {
+          "total": 280,
+          "dns": 5,
+          "tcp": 10,
+          "tls": 15,
+          "firstByte": 240,
+          "download": 2
+        },
+        "tls": {
+          "authorized": true,
+          "protocol": "TLSv1.3",
+          "cipherName": "TLS_AES_256_GCM_SHA384",
+          "createdAt": "2026-10-16T00:00:00.000Z",
+          "expiresAt": "2027-05-02T23:59:59.000Z",
+          "issuer": {
+            "C": "US",
+            "O": "Example CA",
+            "CN": "Example CA R1"
+          },
+          "subject": {
+            "CN": "example.com",
+            "alt": "DNS:example.com"
+          },
+          "keyType": "EC",
+          "keyBits": 256,
+          "serialNumber": "01:02",
+          "fingerprint256": "AA:BB",
+          "publicKey": "04:AA"
+        }
+      }
+    },
+    {
+      "probe": {
+        "continent": "NA",
+        "region": "Northern America",
+        "country": "MX",
+        "state": null,
+        "city": "Mexico City",
+        "asn": 8151,
+        "longitude": 10,
+        "latitude": 50,
+        "network": "Telmex",
+        "tags": [],
+        "resolvers": [
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "resolvedAddress": "192.0.2.80",
+        "headers": {
+          "content-length": "512"
+        },
+        "rawHeaders": "HTTP/1.1 200\ncontent-length: 512",
+        "rawBody": null,
+        "rawOutput": "HTTP/1.1 200\ncontent-length: 512",
+        "truncated": false,
+        "statusCode": 200,
+        "statusCodeName": "OK",
+        "timings": {
+          "total": 305,
+          "dns": 5,
+          "tcp": 10,
+          "tls": 15,
+          "firstByte": 265,
+          "download": 2
+        },
+        "tls": {
+          "authorized": true,
+          "protocol": "TLSv1.3",
+          "cipherName": "TLS_AES_256_GCM_SHA384",
+          "createdAt": "2026-10-16T00:00:00.000Z",
+          "expiresAt": "2027-05-02T23:59:59.000Z",
+          "issuer": {
+            "C": "US",
+            "O": "Example CA",
+            "CN": "Example CA R1"
+          },
+          "subject": {
+            "CN": "example.com",
+            "alt": "DNS:example.com"
+          },
+          "keyType": "EC",
+          "keyBits": 256,
+          "serialNumber": "01:02",
+          "fingerprint256": "AA:BB",
+          "publicKey": "04:AA"
+        }
+      }
+    }
+  ]
+}

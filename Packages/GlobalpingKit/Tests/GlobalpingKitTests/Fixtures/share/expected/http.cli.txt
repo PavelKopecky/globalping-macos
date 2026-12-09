@@ -1,0 +1,1 @@
+globalping http "https://cdn.jsdelivr.net/npm/jquery@3.7.1/package.json" --method GET --limit 2

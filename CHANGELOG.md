@@ -1,0 +1,23 @@
+# Changelog
+
+## 1.0.0 (unreleased)
+
+The first release of Globalping for Mac.
+
+- **New Measurement.** Run ping, traceroute, DNS, MTR and HTTP measurements from probes worldwide, with the
+  website's location field, and follow the results live: a map whose probes show their result on hover, a per-location
+  breakdown and a probe table laid out as on the website, each probe's details and raw output. Stop a run from the Run
+  button, or run the form again on the latest run's probes. Share a result as a link, a CLI command or Markdown, or
+  save its JSON.
+- **History.** Every run is kept on this Mac, with search, a source filter, pinning, undoable deletion, export and
+  sharing; choose how long runs are kept in Settings.
+- **Account.** Sign in with a dashboard API token for a higher hourly allowance, more probes per measurement and
+  credits.
+- **Menu bar.** A quick measure in the menu bar, opened from any app with a global shortcut, and an option to open
+  Globalping at login.
+- **Schedules.** Run a measurement every 5 minutes to 24 hours, with alerts for packet loss, latency, HTTP status,
+  changed DNS answers and failed runs, and a trend of each schedule's results.
+- **Appearance.** Follow the system's light or dark appearance, or keep one, in Settings.
+- **Updates.** Globalping checks for updates and installs them with Sparkle.
+- **Accessibility.** VoiceOver labels, actions and audio graphs, full keyboard navigation, and support for Reduce
+  Motion and Increase Contrast.

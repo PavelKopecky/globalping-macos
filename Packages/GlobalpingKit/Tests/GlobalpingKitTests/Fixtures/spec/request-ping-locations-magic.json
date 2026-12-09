@@ -1,0 +1,33 @@
+{
+  "type": "ping",
+  "target": "cdn.jsdelivr.net",
+  "locations": [
+    {
+      "magic": "FR"
+    },
+    {
+      "magic": "Poland"
+    },
+    {
+      "magic": "Berlin+Germany"
+    },
+    {
+      "magic": "California"
+    },
+    {
+      "magic": "Europe"
+    },
+    {
+      "magic": "Western Europe"
+    },
+    {
+      "magic": "AS13335"
+    },
+    {
+      "magic": "aws-us-east-1"
+    },
+    {
+      "magic": "Google"
+    }
+  ]
+}

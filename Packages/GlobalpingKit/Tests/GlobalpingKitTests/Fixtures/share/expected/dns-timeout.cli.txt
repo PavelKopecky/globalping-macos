@@ -1,0 +1,1 @@
+globalping dns jsdelivr.com from "North America" --resolver 93.184.215.14 --limit 1

@@ -1,0 +1,606 @@
+{
+  "id": "244rwk5gLLYg7EKg300021chj",
+  "type": "ping",
+  "status": "finished",
+  "createdAt": "2026-12-04T12:23:51.968Z",
+  "updatedAt": "2026-12-04T12:23:53.536Z",
+  "target": "cdn.jsdelivr.net",
+  "limit": 12,
+  "probesCount": 12,
+  "locations": [
+    {
+      "magic": "Europe"
+    },
+    {
+      "magic": "North America"
+    }
+  ],
+  "results": [
+    {
+      "probe": {
+        "continent": "EU",
+        "region": "Western Europe",
+        "country": "DE",
+        "state": null,
+        "city": "Falkenstein",
+        "asn": 24940,
+        "longitude": 12.37,
+        "latitude": 50.48,
+        "network": "Hetzner Online",
+        "tags": [
+          "datacenter-network"
+        ],
+        "resolvers": [
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "rawOutput": "PING cdn.jsdelivr.net (104.16.180.112) 56(84) bytes of data.\n64 bytes from cdn.jsdelivr.net (104.16.180.112): icmp_seq=1 ttl=56 time=6.07 ms\n64 bytes from cdn.jsdelivr.net (104.16.180.112): icmp_seq=2 ttl=56 time=6.20 ms\n64 bytes from cdn.jsdelivr.net (104.16.180.112): icmp_seq=3 ttl=56 time=6.00 ms\n\n--- cdn.jsdelivr.net ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 1002ms\nrtt min/avg/max/mdev = 6.003/6.089/6.198/0.081 ms",
+        "resolvedAddress": "104.16.180.112",
+        "resolvedHostname": "cdn.jsdelivr.net",
+        "timings": [
+          {
+            "ttl": 56,
+            "rtt": 6.07
+          },
+          {
+            "ttl": 56,
+            "rtt": 6.2
+          },
+          {
+            "ttl": 56,
+            "rtt": 6
+          }
+        ],
+        "stats": {
+          "min": 6.003,
+          "max": 6.198,
+          "avg": 6.089,
+          "total": 3,
+          "loss": 0,
+          "rcv": 3,
+          "drop": 0
+        }
+      }
+    },
+    {
+      "probe": {
+        "continent": "EU",
+        "region": "Northern Europe",
+        "country": "FI",
+        "state": null,
+        "city": "Helsinki",
+        "asn": 24940,
+        "longitude": 24.94,
+        "latitude": 60.17,
+        "network": "Hetzner Online",
+        "tags": [
+          "datacenter-network"
+        ],
+        "resolvers": [
+          "private",
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "rawOutput": "PING cdn.jsdelivr.net (104.16.179.112) 56(84) bytes of data.\n64 bytes from cdn.jsdelivr.net (104.16.179.112): icmp_seq=1 ttl=58 time=23.4 ms\n64 bytes from cdn.jsdelivr.net (104.16.179.112): icmp_seq=2 ttl=58 time=55.8 ms\n\n--- cdn.jsdelivr.net ping statistics ---\n3 packets transmitted, 2 received, 33.3333% packet loss, time 1010ms\nrtt min/avg/max/mdev = 23.369/39.588/55.807/16.219 ms",
+        "resolvedAddress": "104.16.179.112",
+        "resolvedHostname": "cdn.jsdelivr.net",
+        "timings": [
+          {
+            "ttl": 58,
+            "rtt": 23.4
+          },
+          {
+            "ttl": 58,
+            "rtt": 55.8
+          }
+        ],
+        "stats": {
+          "min": 23.369,
+          "max": 55.807,
+          "avg": 39.588,
+          "total": 3,
+          "loss": 33.3333,
+          "rcv": 2,
+          "drop": 1
+        }
+      }
+    },
+    {
+      "probe": {
+        "continent": "EU",
+        "region": "Western Europe",
+        "country": "DE",
+        "state": null,
+        "city": "Nuremberg",
+        "asn": 197540,
+        "longitude": 11.08,
+        "latitude": 49.45,
+        "network": "netcup",
+        "tags": [
+          "datacenter-network"
+        ],
+        "resolvers": [
+          "1.1.1.1",
+          "8.8.8.8",
+          "9.9.9.10"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "rawOutput": "PING cdn.jsdelivr.net (104.16.180.112) 56(84) bytes of data.\n64 bytes from cdn.jsdelivr.net (104.16.180.112): icmp_seq=1 ttl=56 time=13.1 ms\n64 bytes from cdn.jsdelivr.net (104.16.180.112): icmp_seq=2 ttl=56 time=13.1 ms\n64 bytes from cdn.jsdelivr.net (104.16.180.112): icmp_seq=3 ttl=56 time=13.1 ms\n\n--- cdn.jsdelivr.net ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 1001ms\nrtt min/avg/max/mdev = 13.063/13.102/13.137/0.030 ms",
+        "resolvedAddress": "104.16.180.112",
+        "resolvedHostname": "cdn.jsdelivr.net",
+        "timings": [
+          {
+            "ttl": 56,
+            "rtt": 13.1
+          },
+          {
+            "ttl": 56,
+            "rtt": 13.1
+          },
+          {
+            "ttl": 56,
+            "rtt": 13.1
+          }
+        ],
+        "stats": {
+          "min": 13.063,
+          "max": 13.137,
+          "avg": 13.102,
+          "total": 3,
+          "loss": 0,
+          "rcv": 3,
+          "drop": 0
+        }
+      }
+    },
+    {
+      "probe": {
+        "continent": "EU",
+        "region": "Western Europe",
+        "country": "FR",
+        "state": null,
+        "city": "Roubaix",
+        "asn": 16276,
+        "longitude": 3.17,
+        "latitude": 50.69,
+        "network": "OVH",
+        "tags": [
+          "datacenter-network"
+        ],
+        "resolvers": [
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "rawOutput": "PING cdn.jsdelivr.net (104.16.179.112) 56(84) bytes of data.\n64 bytes from cdn.jsdelivr.net (104.16.179.112): icmp_seq=1 ttl=51 time=4.76 ms\n64 bytes from cdn.jsdelivr.net (104.16.179.112): icmp_seq=2 ttl=51 time=4.67 ms\n64 bytes from cdn.jsdelivr.net (104.16.179.112): icmp_seq=3 ttl=51 time=4.73 ms\n\n--- cdn.jsdelivr.net ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 1003ms\nrtt min/avg/max/mdev = 4.670/4.721/4.762/0.038 ms",
+        "resolvedAddress": "104.16.179.112",
+        "resolvedHostname": "cdn.jsdelivr.net",
+        "timings": [
+          {
+            "ttl": 51,
+            "rtt": 4.76
+          },
+          {
+            "ttl": 51,
+            "rtt": 4.67
+          },
+          {
+            "ttl": 51,
+            "rtt": 4.73
+          }
+        ],
+        "stats": {
+          "min": 4.67,
+          "max": 4.762,
+          "avg": 4.721,
+          "total": 3,
+          "loss": 0,
+          "rcv": 3,
+          "drop": 0
+        }
+      }
+    },
+    {
+      "probe": {
+        "continent": "EU",
+        "region": "Western Europe",
+        "country": "DE",
+        "state": null,
+        "city": "Nuremberg",
+        "asn": 24940,
+        "longitude": 11.08,
+        "latitude": 49.45,
+        "network": "Hetzner Online",
+        "tags": [
+          "datacenter-network"
+        ],
+        "resolvers": [
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "rawOutput": "PING cdn.jsdelivr.net (104.16.179.112) 56(84) bytes of data.\n64 bytes from cdn.jsdelivr.net (104.16.179.112): icmp_seq=1 ttl=55 time=13.8 ms\n64 bytes from cdn.jsdelivr.net (104.16.179.112): icmp_seq=2 ttl=55 time=13.5 ms\n64 bytes from cdn.jsdelivr.net (104.16.179.112): icmp_seq=3 ttl=55 time=13.3 ms\n\n--- cdn.jsdelivr.net ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 1003ms\nrtt min/avg/max/mdev = 13.319/13.548/13.823/0.208 ms",
+        "resolvedAddress": "104.16.179.112",
+        "resolvedHostname": "cdn.jsdelivr.net",
+        "timings": [
+          {
+            "ttl": 55,
+            "rtt": 13.8
+          },
+          {
+            "ttl": 55,
+            "rtt": 13.5
+          },
+          {
+            "ttl": 55,
+            "rtt": 13.3
+          }
+        ],
+        "stats": {
+          "min": 13.319,
+          "max": 13.823,
+          "avg": 13.548,
+          "total": 3,
+          "loss": 0,
+          "rcv": 3,
+          "drop": 0
+        }
+      }
+    },
+    {
+      "probe": {
+        "continent": "EU",
+        "region": "Western Europe",
+        "country": "DE",
+        "state": null,
+        "city": "Frankfurt",
+        "asn": 31898,
+        "longitude": 8.63,
+        "latitude": 50.1,
+        "network": "Oracle",
+        "tags": [
+          "oci-eu-frankfurt-1",
+          "oci",
+          "datacenter-network"
+        ],
+        "resolvers": [
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "rawOutput": "PING cdn.jsdelivr.net (104.16.179.112) 56(84) bytes of data.\n64 bytes from cdn.jsdelivr.net (104.16.179.112): icmp_seq=1 ttl=59 time=1.04 ms\n64 bytes from cdn.jsdelivr.net (104.16.179.112): icmp_seq=2 ttl=59 time=0.887 ms\n64 bytes from cdn.jsdelivr.net (104.16.179.112): icmp_seq=3 ttl=59 time=1.04 ms\n\n--- cdn.jsdelivr.net ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 1001ms\nrtt min/avg/max/mdev = 0.887/0.988/1.044/0.071 ms",
+        "resolvedAddress": "104.16.179.112",
+        "resolvedHostname": "cdn.jsdelivr.net",
+        "timings": [
+          {
+            "ttl": 59,
+            "rtt": 1.04
+          },
+          {
+            "ttl": 59,
+            "rtt": 0.887
+          },
+          {
+            "ttl": 59,
+            "rtt": 1.04
+          }
+        ],
+        "stats": {
+          "min": 0.887,
+          "max": 1.044,
+          "avg": 0.988,
+          "total": 3,
+          "loss": 0,
+          "rcv": 3,
+          "drop": 0
+        }
+      }
+    },
+    {
+      "probe": {
+        "continent": "NA",
+        "region": "Northern America",
+        "country": "US",
+        "state": "CA",
+        "city": "Los Angeles",
+        "asn": 36352,
+        "longitude": -118.24,
+        "latitude": 34.05,
+        "network": "HostPapa",
+        "tags": [
+          "datacenter-network",
+          "u-vuanhson"
+        ],
+        "resolvers": [
+          "private",
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "rawOutput": "PING cdn.jsdelivr.net (151.101.193.229) 56(84) bytes of data.\n64 bytes from cdn.jsdelivr.net (151.101.193.229): icmp_seq=1 ttl=57 time=1.37 ms\n64 bytes from cdn.jsdelivr.net (151.101.193.229): icmp_seq=2 ttl=57 time=0.525 ms\n64 bytes from cdn.jsdelivr.net (151.101.193.229): icmp_seq=3 ttl=57 time=0.651 ms\n\n--- cdn.jsdelivr.net ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 1020ms\nrtt min/avg/max/mdev = 0.525/0.847/1.365/0.369 ms",
+        "resolvedAddress": "151.101.193.229",
+        "resolvedHostname": "cdn.jsdelivr.net",
+        "timings": [
+          {
+            "ttl": 57,
+            "rtt": 1.37
+          },
+          {
+            "ttl": 57,
+            "rtt": 0.525
+          },
+          {
+            "ttl": 57,
+            "rtt": 0.651
+          }
+        ],
+        "stats": {
+          "min": 0.525,
+          "max": 1.365,
+          "avg": 0.847,
+          "total": 3,
+          "loss": 0,
+          "rcv": 3,
+          "drop": 0
+        }
+      }
+    },
+    {
+      "probe": {
+        "continent": "NA",
+        "region": "Northern America",
+        "country": "US",
+        "state": "NY",
+        "city": "Buffalo",
+        "asn": 36352,
+        "longitude": -78.88,
+        "latitude": 42.89,
+        "network": "HostPapa",
+        "tags": [
+          "datacenter-network",
+          "u-yanranxiaoxi"
+        ],
+        "resolvers": [
+          "private",
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "rawOutput": "PING cdn.jsdelivr.net (104.16.180.112) 56(84) bytes of data.\n64 bytes from cdn.jsdelivr.net (104.16.180.112): icmp_seq=1 ttl=54 time=13.2 ms\n64 bytes from cdn.jsdelivr.net (104.16.180.112): icmp_seq=2 ttl=54 time=13.1 ms\n64 bytes from cdn.jsdelivr.net (104.16.180.112): icmp_seq=3 ttl=54 time=13.0 ms\n\n--- cdn.jsdelivr.net ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 1002ms\nrtt min/avg/max/mdev = 12.955/13.076/13.158/0.087 ms",
+        "resolvedAddress": "104.16.180.112",
+        "resolvedHostname": "cdn.jsdelivr.net",
+        "timings": [
+          {
+            "ttl": 54,
+            "rtt": 13.2
+          },
+          {
+            "ttl": 54,
+            "rtt": 13.1
+          },
+          {
+            "ttl": 54,
+            "rtt": 13
+          }
+        ],
+        "stats": {
+          "min": 12.955,
+          "max": 13.158,
+          "avg": 13.076,
+          "total": 3,
+          "loss": 0,
+          "rcv": 3,
+          "drop": 0
+        }
+      }
+    },
+    {
+      "probe": {
+        "continent": "NA",
+        "region": "Northern America",
+        "country": "US",
+        "state": "AZ",
+        "city": "Phoenix",
+        "asn": 31898,
+        "longitude": -112,
+        "latitude": 33.47,
+        "network": "Oracle",
+        "tags": [
+          "oci-us-phoenix-1",
+          "oci",
+          "datacenter-network"
+        ],
+        "resolvers": [
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "rawOutput": "PING cdn.jsdelivr.net (104.16.180.112) 56(84) bytes of data.\n64 bytes from cdn.jsdelivr.net (104.16.180.112): icmp_seq=1 ttl=60 time=12.1 ms\n64 bytes from cdn.jsdelivr.net (104.16.180.112): icmp_seq=2 ttl=60 time=12.1 ms\n64 bytes from cdn.jsdelivr.net (104.16.180.112): icmp_seq=3 ttl=60 time=12.0 ms\n\n--- cdn.jsdelivr.net ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 1001ms\nrtt min/avg/max/mdev = 11.981/12.039/12.087/0.043 ms",
+        "resolvedAddress": "104.16.180.112",
+        "resolvedHostname": "cdn.jsdelivr.net",
+        "timings": [
+          {
+            "ttl": 60,
+            "rtt": 12.1
+          },
+          {
+            "ttl": 60,
+            "rtt": 12.1
+          },
+          {
+            "ttl": 60,
+            "rtt": 12
+          }
+        ],
+        "stats": {
+          "min": 11.981,
+          "max": 12.087,
+          "avg": 12.039,
+          "total": 3,
+          "loss": 0,
+          "rcv": 3,
+          "drop": 0
+        }
+      }
+    },
+    {
+      "probe": {
+        "continent": "NA",
+        "region": "Northern America",
+        "country": "US",
+        "state": "CA",
+        "city": "San Jose",
+        "asn": 31898,
+        "longitude": -121.79,
+        "latitude": 37.23,
+        "network": "Oracle",
+        "tags": [
+          "oci-us-sanjose-1",
+          "oci",
+          "datacenter-network"
+        ],
+        "resolvers": [
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "rawOutput": "PING cdn.jsdelivr.net (151.101.129.229) 56(84) bytes of data.\n64 bytes from cdn.jsdelivr.net (151.101.129.229): icmp_seq=1 ttl=58 time=0.714 ms\n64 bytes from cdn.jsdelivr.net (151.101.129.229): icmp_seq=2 ttl=58 time=0.651 ms\n64 bytes from cdn.jsdelivr.net (151.101.129.229): icmp_seq=3 ttl=58 time=0.510 ms\n\n--- cdn.jsdelivr.net ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 1026ms\nrtt min/avg/max/mdev = 0.510/0.625/0.714/0.085 ms",
+        "resolvedAddress": "151.101.129.229",
+        "resolvedHostname": "cdn.jsdelivr.net",
+        "timings": [
+          {
+            "ttl": 58,
+            "rtt": 0.714
+          },
+          {
+            "ttl": 58,
+            "rtt": 0.651
+          },
+          {
+            "ttl": 58,
+            "rtt": 0.51
+          }
+        ],
+        "stats": {
+          "min": 0.51,
+          "max": 0.714,
+          "avg": 0.625,
+          "total": 3,
+          "loss": 0,
+          "rcv": 3,
+          "drop": 0
+        }
+      }
+    },
+    {
+      "probe": {
+        "continent": "NA",
+        "region": "Northern America",
+        "country": "CA",
+        "state": null,
+        "city": "Saint-Laurent",
+        "asn": 16276,
+        "longitude": -73.87,
+        "latitude": 45.31,
+        "network": "OVH",
+        "tags": [
+          "datacenter-network",
+          "u-whitewolf101"
+        ],
+        "resolvers": [
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "rawOutput": "PING cdn.jsdelivr.net (151.101.1.229) 56(84) bytes of data.\n64 bytes from cdn.jsdelivr.net (151.101.1.229): icmp_seq=1 ttl=54 time=1.28 ms\n64 bytes from cdn.jsdelivr.net (151.101.1.229): icmp_seq=2 ttl=54 time=1.12 ms\n64 bytes from cdn.jsdelivr.net (151.101.1.229): icmp_seq=3 ttl=54 time=1.26 ms\n\n--- cdn.jsdelivr.net ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 1002ms\nrtt min/avg/max/mdev = 1.118/1.216/1.275/0.070 ms",
+        "resolvedAddress": "151.101.1.229",
+        "resolvedHostname": "cdn.jsdelivr.net",
+        "timings": [
+          {
+            "ttl": 54,
+            "rtt": 1.28
+          },
+          {
+            "ttl": 54,
+            "rtt": 1.12
+          },
+          {
+            "ttl": 54,
+            "rtt": 1.26
+          }
+        ],
+        "stats": {
+          "min": 1.118,
+          "max": 1.275,
+          "avg": 1.216,
+          "total": 3,
+          "loss": 0,
+          "rcv": 3,
+          "drop": 0
+        }
+      }
+    },
+    {
+      "probe": {
+        "continent": "NA",
+        "region": "Northern America",
+        "country": "CA",
+        "state": null,
+        "city": "Montreal",
+        "asn": 16276,
+        "longitude": -73.59,
+        "latitude": 45.51,
+        "network": "OVH",
+        "tags": [
+          "datacenter-network"
+        ],
+        "resolvers": [
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "rawOutput": "PING cdn.jsdelivr.net (151.101.65.229) 56(84) bytes of data.\n64 bytes from cdn.jsdelivr.net (151.101.65.229): icmp_seq=1 ttl=54 time=1.31 ms\n64 bytes from cdn.jsdelivr.net (151.101.65.229): icmp_seq=2 ttl=54 time=1.25 ms\n64 bytes from cdn.jsdelivr.net (151.101.65.229): icmp_seq=3 ttl=54 time=1.26 ms\n\n--- cdn.jsdelivr.net ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 1001ms\nrtt min/avg/max/mdev = 1.247/1.272/1.307/0.025 ms",
+        "resolvedAddress": "151.101.65.229",
+        "resolvedHostname": "cdn.jsdelivr.net",
+        "timings": [
+          {
+            "ttl": 54,
+            "rtt": 1.31
+          },
+          {
+            "ttl": 54,
+            "rtt": 1.25
+          },
+          {
+            "ttl": 54,
+            "rtt": 1.26
+          }
+        ],
+        "stats": {
+          "min": 1.247,
+          "max": 1.307,
+          "avg": 1.272,
+          "total": 3,
+          "loss": 0,
+          "rcv": 3,
+          "drop": 0
+        }
+      }
+    }
+  ]
+}

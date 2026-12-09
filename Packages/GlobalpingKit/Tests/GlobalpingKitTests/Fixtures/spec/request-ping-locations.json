@@ -1,0 +1,12 @@
+{
+  "type": "ping",
+  "target": "cdn.jsdelivr.net",
+  "locations": [
+    {
+      "country": "DE"
+    },
+    {
+      "country": "PL"
+    }
+  ]
+}

@@ -1,0 +1,392 @@
+# Contributing
+
+Bug fixes and changes discussed in an issue are welcome. For a new feature, please open an issue first so we can
+agree on it before you start.
+
+## Setup
+
+You need macOS 15 or later, Xcode 26 or later (Swift 6, strict concurrency) and
+[XcodeGen](https://github.com/yonaskolb/XcodeGen): `GlobalpingMac.xcodeproj` is generated from `project.yml` and isn't
+committed.
+
+```bash
+brew install xcodegen
+```
+
+```bash
+xcodegen generate
+```
+
+```bash
+xcodebuild -project GlobalpingMac.xcodeproj -scheme Globalping -configuration Debug build
+```
+
+Local builds are signed ad hoc. A Release build needs `ENABLE_HARDENED_RUNTIME=NO` to launch that way: the hardened
+runtime refuses the ad-hoc signed Sparkle framework.
+
+GlobalpingKit tests (fixture-based, no network):
+
+```bash
+swift test --package-path Packages/GlobalpingKit
+```
+
+Live check against `api.globalping.io` (anonymous; 6 tests from the hourly allowance):
+
+```bash
+swift run --package-path Packages/GlobalpingKit globalping-smoke
+```
+
+Set `GLOBALPING_TOKEN` to run it signed in.
+
+## Conventions
+
+- Edit `project.yml`, never the generated project, and run `xcodegen generate` after adding or moving files.
+- Indent with tabs (`.editorconfig`).
+- `GlobalpingKit` stays UI-free. Avoid type names that clash with Foundation, AppKit or SwiftUI (`Measurement`,
+  `RGBColor`, …): the app imports them all.
+- Decode API responses with `JSONDecoder.globalping()`. Model results after the
+  [API spec](https://api.globalping.io/v1/spec.yaml) and the probes' actual output, and add a fixture for any new shape.
+- Logic ported from the [globalping.io website](https://github.com/jsdelivr/globalping.io) is tested with expected
+  values produced by running the website's function in Node on the same fixture.
+- Colours come from `App/Resources/Assets.xcassets` through `App/DesignSystem/Palette.swift` only. Content sits on
+  solid cards over a flat page; floating panels such as the location suggestions use Liquid Glass on macOS 26 and
+  later and a material before (`Surfaces.swift`, the only place with macOS 26 availability checks).
+- Every third-party work that ships in the app gets an `Acknowledgement` (the About window) and its licence text in
+  `App/Resources/Licenses/`.
+- Commit messages follow [Conventional Commits](https://www.conventionalcommits.org) (`feat:`, `fix:`, `chore:`, …).
+  Add user-visible changes to `CHANGELOG.md`.
+
+## Layout
+
+| Path | Contents |
+|---|---|
+| `project.yml` | XcodeGen spec for `GlobalpingMac.xcodeproj` (generated, not committed). |
+| `CHANGELOG.md` | What each release changed; `Scripts/release.sh` turns a version's section into its Sparkle release notes. |
+| `App/` | The `Globalping` app target: SwiftUI entry point, main window, menu bar panel and design system. |
+| `App/Lifecycle/` | `AppDelegate`, the composition root (account, service, history, session, the status item, the global shortcut), and `DockIconPolicy`. |
+| `App/Lifecycle/Updater.swift` | Sparkle's updater behind Check for Updates (CONTRIBUTING › Release › Sparkle). |
+| `App/DesignSystem/` | Colours (`Palette.swift`, backed by `Resources/Assets.xcassets`), typography, surfaces (`Surfaces.swift`: cards and insets, and the floating glass, the only place with macOS 26 availability checks), motion (`Motion.swift`), hover feedback and list-row parts (`Hover.swift`), expanding and collapsing (`Reveal.swift`), components. |
+| `App/Resources/AppIcon.icon` | The app icon; edit it in Icon Composer. It is light in every appearance: the dark appearance repeats the light fill, so macOS 26 doesn't generate a dark icon. Xcode builds the icon for macOS 15–25 from it too. |
+| `App/Navigation/` | The main window: the sidebar with its screens, the sidebar's selection style, and `MainWindowRouter`, which other windows use to open a screen in it. |
+| `App/MenuBar/` | The menu bar: the status item and its panel window (`MenuBarStatusItem.swift`), the panel with the quick measure, its results and the recent runs, and the quick measure's remembered type, location and probe count (`QuickMeasureDefaults.swift`). |
+| `App/Measurement/` | The New Measurement screen: `MeasurementSession` (the run and its polling), the composer, the results views with their Share menu (`Results/ResultShareMenu.swift`), and the recent runs below the composer. |
+| `App/History/` | The history kept on this Mac: the SwiftData store (`HistorySchema.swift`, a `VersionedSchema` with its migration plan), `MeasurementHistory` (recording runs, resuming unfinished ones at launch, retention, undoable deletion), and the History screen. |
+| `App/Schedules/` | Scheduled measurements: `ScheduleRunner` (the timer that runs them), `ScheduleNotifier` (alerts through `UserNotifications`), the Schedules screen, a schedule's page with its trend, and the editor sheet. |
+| `App/Account/` | The Account screen and `Account`: signing in with a dashboard token or through the browser, who is signed in. |
+| `App/Settings/` | The Settings window: opening at login, the quick measure shortcut, and how long the history is kept. |
+| `App/About/` | The About window, with the acknowledgements (`Acknowledgement`) and their licences: `Resources/Licenses/*.txt` and Lexend's `Resources/Fonts/OFL.txt`. |
+| `Packages/GlobalpingKit/` | UI-free Swift package: API models, client, poller, sign-in (`Auth/`), the composer's draft, location matching, result summaries, the breakdown and sharing. |
+| `Packages/GlobalpingKit/Sources/globalping-smoke/` | CLI that runs one live measurement of each type. |
+| `Scripts/extract-spec-fixtures.cjs` | Regenerates the spec fixtures from the API repository. |
+| `Scripts/generate-world-map.cjs` | Regenerates the result map's land outlines (`App/Resources/WorldMap.bin`). |
+| `Scripts/generate-share-expectations.cjs` | Runs the website's share code on the share fixtures and writes the expected outputs. |
+| `Scripts/release.sh` | Builds, signs, notarizes and packages a release and updates the appcast (CONTRIBUTING › Release). |
+| `Scripts/dmg-layout.swift`, `Scripts/dmg/` | The disk image's window: its background (rendered by the script, committed) and Finder layout. |
+
+## Menu bar
+
+The app lives in the menu bar; its Dock icon shows only while the main window (or Settings) is open
+(`DockIconPolicy`), and closing the last window keeps it running. Opened at login it starts without its window;
+opening it again from the Finder brings the window back. Quit is in the panel and the app menu.
+
+- **Status item and panel.** `MenuBarStatusItem` is an `NSStatusItem` with a borderless, non-activating `NSPanel`
+  that floats on every Space and over full-screen apps and closes when it loses key. SwiftUI's `MenuBarExtra` was
+  dropped: its window can't be opened from code, which the global shortcut needs. The window follows the height the
+  SwiftUI content reports, keeping its top edge under the menu bar, rather than the hosting controller's sizing, which
+  would resize it to the end of each animation at its start.
+- **Quick measure.** The panel runs measurements through the same `MeasurementSession` as the composer, with its own
+  draft and failures (`RunOrigin`): runs are polled, recorded in the history and shown in New Measurement the same
+  way. Type, location and probe count (3 by default) are remembered between launches (`QuickMeasureDefaults`).
+  The menu bar icon shows a dot while a quick measurement runs.
+- **Open at login** uses `SMAppService.mainApp`; when macOS wants approval, Settings links to Login Items.
+- **Global shortcut.** Unset by default; recorded in Settings with
+  [KeyboardShortcuts](https://github.com/sindresorhus/KeyboardShortcuts) 3.1.0 (pinned in `project.yml`). It registers
+  through Carbon's `RegisterEventHotKey`, which works in the sandbox and needs no Accessibility permission; the
+  package was chosen over a hand-written wrapper for its recorder (keyboard layouts, conflicts with system and menu
+  shortcuts, storage).
+
+## History
+
+Every run from the composer and the menu bar is saved in a SwiftData store (`History.store` in the app container's Application
+Support): the requests, measurement IDs, the list's figures and the full JSON of each measurement. Runs the app
+stopped following, such as when it quit, are polled again at launch; once the API no longer has them they are marked
+incomplete. Change the schema by adding a `VersionedSchema` and a stage to `HistoryMigrationPlan`; never edit a shipped
+version. Version 2 added schedules (lightweight stage); version 3 added `isScheduled` and indexes, with a custom stage
+that marks existing schedule runs, so runs kept after their schedule is deleted stay out of the Recent lists. Settings
+keep the history forever or 30, 90 or 365 days; pinned runs are always kept. History shows runs by hand and schedule
+runs, with a Source filter; the Recent lists below the composer and in the menu bar show only runs by hand.
+
+The History screen filters and searches in the store (`HistoryFilter.descriptor(limit:now:)`) and loads 100 rows at a
+time as the list scrolls; a schedule's trend merges its runs into at most 360 points. With 100,000 records a page
+takes a few milliseconds. The list takes ↑/↓ (Shift extends the selection), Return to open, Escape to clear and Delete.
+
+Deleting runs is undoable through the window's undo manager (`MeasurementHistory.delete(_:undoManager:)` inserts
+copies again). The main context has no undo manager: SwiftData's own undo does not restore a deletion once it was
+saved, and stops the app when the record has results.
+
+## Schedules
+
+Schedules run a measurement every 5 minutes to 24 hours while the app runs and the Mac is awake; there is no helper
+or launch agent, so Open at Login keeps them going. Each run is an ordinary history record linked to its schedule.
+
+- **Timing** (`ScheduleTiming`, unit-tested with explicit times). Due times stay on the schedule's grid, so runs do not
+  drift. After sleep, a late launch or a long run, each overdue schedule runs once and the missed times are skipped,
+  never made up. A clock set back is clamped to one interval. Run Now starts the interval over. New and resumed
+  schedules run right away when due. `ScheduleRunner` waits for the earliest due time with one timer, runs due
+  schedules one after another, and recomputes after every edit, on `NSWorkspace.didWakeNotification` (then waits 10 s
+  for the network) and on clock changes. Nothing runs while offline (`GlobalpingService.isOnline`, from
+  `NWPathMonitor`) or while the account needs signing in again (one notification); the schedules show Offline meanwhile.
+  Runs are created through `GlobalpingService.createRun`, as in `MeasurementSession`.
+- **App Nap.** While any schedule is enabled the app holds a `ProcessInfo` activity
+  (`.userInitiatedAllowingIdleSystemSleep`), so timers and polling are not throttled but the Mac still sleeps.
+  `NSBackgroundActivityScheduler` was not used: it is meant for deferrable work and may run far later than asked.
+- **Probes.** "Run on the same probes each time" sends later runs with the anchor measurement's ID as `locations`. When
+  the API no longer has it, or found none of its probes, the run falls back to fresh probes, which become the new
+  anchor; a run in which probes were offline drops the anchor. The run's page says which happened.
+- **Refusals.** The hourly limit, running out of credits, or settings that stopped being valid (such as a probe count
+  over the anonymous limit after signing out) pause the schedule with the reason and a notification; editing a
+  schedule the app paused resumes it. When the API can't be reached the run is tried again a minute later, and the
+  other schedules wait with it; a server error retries only that schedule a minute later. Neither alerts, nor does
+  either on a compared second target. Other failures are recorded on the schedule and count as a failed run; a run that measured nothing keeps
+  the other alerts as they were, so it never reads as back to normal. A schedule edited while it runs ignores that
+  run's verdict.
+- **Alerts.** Packet loss above X % (ping, MTR), latency above Y ms at the median or on any probe, HTTP status outside
+  200–299, DNS answers changed and failed runs or offline probes. DNS answers (all probes' answers together, without
+  TTLs) are compared only between runs on the same probes in which every probe answered, so the rule needs "Run on the
+  same probes each time"; new probes start a new baseline. A notification goes out only when a schedule starts or stops alerting; clicking it opens that run.
+  Permission is asked when a schedule is first saved, not at launch.
+- **Cost.** The editor shows the tests a schedule uses per hour and per day next to the other enabled schedules and the
+  hourly allowance, and warns when they would spend credits or hit the limit.
+- **Retention.** Schedule runs follow the history's retention setting, which the runner also applies daily. After 7
+  days a schedule run keeps only its figures (`isSummaryOnly`; the measurements' JSON is dropped), so long-running
+  schedules keep their trend without growing the store; pinned runs keep everything. Deleting a schedule asks whether
+  to keep its runs.
+- **Debug.** Debug builds have Debug › Simulate Wake, which runs the wake path.
+
+## Account
+
+Signing in raises the hourly allowance from 250 to 500 tests, the probes per measurement from 50 to 500, and lets
+measurements spend credits (one per test) once the hour's tests are used up. Two ways in, on the Account screen:
+
+- **API token.** Created on the dashboard's [Tokens page](https://dash.globalping.io/tokens). The app checks it with
+  `GET /v1/limits` (it must count as a `user`) before storing it. The API answers 401 alike for unknown, expired and
+  origin-restricted tokens; globalping-auth's introspection, which ignores expiry and origins, tells unknown tokens apart,
+  so the app can say when a token exists but expired or lists allowed origins (apps send no `Origin`). Signing out only
+  forgets the token; it stays on the dashboard.
+- **Browser (OAuth).** Authorization code with PKCE S256 against `https://auth.globalping.io`, as a public client with
+  scope `measurements`, through `ASWebAuthenticationSession` with the shared browser session. Access tokens last 24 hours
+  and are refreshed a minute before they expire; refresh tokens last 14 days, and each refresh replaces both. Signing out
+  revokes the refresh token, which revokes its access token too. Shown only when the build has a client ID.
+
+The credential is a generic password in the login keychain (service `io.globalping.mac`, account `credential`), as JSON.
+Ad-hoc signed builds change their code signature on every build, so macOS may ask once per build to let Globalping read
+it. `TokenStore` gives the client its token. A credential that stops working (a 401 from the API, or a refresh token
+that expired) is never dropped for anonymous requests: every request fails, the window asks to sign in again, and the
+Account screen offers signing in again or signing out.
+
+### OAuth client registration
+
+The app has no registered client yet, so browser sign-in is hidden. A Globalping admin adds a row to `gp_apps`
+(globalping-auth reads `id`, `name`, `secrets`, `redirect_urls`, `grants`, `owner_name`, `owner_url`):
+
+| Column | Value |
+|---|---|
+| `name` | `Globalping for Mac` (shown on the dashboard's approval page and token list) |
+| `secrets` | `[]` — a public client: no secret, PKCE instead |
+| `redirect_urls` | `["io.globalping.mac:/oauth/callback"]` — matched exactly |
+| `grants` | `["authorization_code", "refresh_token"]` |
+| `owner_name`, `owner_url` | `jsDelivr`, `https://www.jsdelivr.com` (or as the team prefers) |
+| `access_token_lifetime`, `refresh_token_lifetime` | empty, for the defaults (24 hours, 14 days) |
+
+Scopes are not per client: `measurements` is the only one globalping-auth offers. A public client sees the approval
+page on every sign-in, as globalping-auth remembers approvals only for clients with a secret.
+
+Then set the ID in `project.yml` (`GLOBALPING_OAUTH_CLIENT_ID`), or for one build:
+
+```bash
+xcodebuild -project GlobalpingMac.xcodeproj -scheme Globalping -configuration Debug build GLOBALPING_OAUTH_CLIENT_ID=<client id>
+```
+
+`GLOBALPING_OAUTH_REDIRECT_URI` must match `redirect_urls`; it reaches the app through `Info.plist`
+(`GlobalpingOAuthClientID`, `GlobalpingOAuthRedirectURI`). The scheme isn't registered in `Info.plist`: the web
+authentication session catches the redirect itself.
+
+## Accessibility
+
+- Rows that open something use `gpOpensOnActivation` (click, Return or Space, and VoiceOver's default action); their
+  other actions are named accessibility actions matching the context menu.
+- Animations go through `gpAnimation` or `Motion.reduced`, which drop them with Reduce Motion, and pointer feedback
+  through `gpHover` (`Motion.hover`); symbol effects check `accessibilityReduceMotion` themselves.
+- Colour sets have Increase Contrast variants, and status never relies on colour alone: chips and notes say it in words,
+  and figures marked with a red dot say "problem" to VoiceOver.
+- Charts provide `AXChartDescriptor`s for audio graphs. Failures that answer an action (`gpAnnouncesFailure(_:)`),
+  finished runs (`gpAnnouncesRun`) and the highlighted location suggestion are announced.
+
+## GlobalpingKit
+
+- `GlobalpingClient`: `createMeasurement`, `measurement(id:ifNoneMatch:)`, `probes()`, `limits()`. Sends
+  `User-Agent: Globalping-macOS/<version>` and an optional Bearer token from an `AccessTokenProvider`, which hears about
+  each 401 (`accessTokenRejected`). Errors are `GlobalpingAPIError`; rate limit headers are parsed into `RateLimitInfo`.
+  Every Globalping client defaults to `URLSession.globalping`, which has no URL cache: the API marks finished
+  measurements and the probe list cacheable, and a cached response would keep its request, token included, on disk.
+- `Auth/`: `PKCE`, `OAuthConfiguration` and `AuthorizationRequest` (the authorize URL and the redirect's code),
+  `AuthorizationClient` (token exchange, refresh, revocation and introspection at globalping-auth), `TokenStore` (the
+  signed-in credential, refresh and rejection), `KeychainCredentialStorage`, and `AccountVerifier` (checking a token
+  before signing in with it). Tested with a stubbed `URLProtocol` and the response shapes in `Fixtures/auth/`.
+- `MeasurementPoller`: an `AsyncThrowingStream` of `MeasurementSnapshot`s (decoded measurement, raw JSON and
+  ETag). It waits 500 ms after each response, honours `Retry-After` on 429, retries transient failures (no
+  connection, 5xx; `GlobalpingClient.isTransient`) three times after 1, 2 and 4 s, and stops once the measurement is
+  no longer in progress.
+- `MeasurementDraft`: the composer's fields, turned into `MeasurementRequest`s (a second comma-separated target
+  is measured on the first one's probes) and mapped back from `validation_error` parameters.
+- `MeasurementRun`: the targets of one run, their snapshots, figures and the requests to run it again.
+- `LocationQuery`, `LocationSuggestions` and `LocationMatching` port the website's magic location field: parsing,
+  suggestions from the probe list, and the labels and probe matching of the results.
+- `Schedules/`: `ScheduleTiming` (when schedules are due, with the time passed in), `ScheduleCost` (tests per hour and
+  day against the hourly allowance) and `ScheduleAlerts` (the alert rules, the conditions a run meets and the
+  transitions that notify). `MeasurementDraft(repeating:)` turns a result back into the draft a schedule runs.
+- `MeasurementBreakdown` ports the website's location breakdown: per-location or inferred groups with min / avg /
+  max figures, range bars and counted categories.
+- `ResultSummary`, `LatencyScale`, `ResultSorting` and `PingRawOutput` port the result logic of the
+  globalping.io website (`src/assets/js/_.js`). These and the ports above are tested with values produced by
+  running the website's functions on the same fixtures.
+- `MeasurementShare` ports the website's share menu (`src/views/components/results-share.html`): the share link, the
+  CLI command and Markdown, from the measurements' JSON as the API sent it (`JSONValue` keeps its key order). It fixes
+  three website bugs, listed in `Scripts/generate-share-expectations.cjs`.
+
+## Fixtures
+
+`Packages/GlobalpingKit/Tests/GlobalpingKitTests/Fixtures/`:
+
+- `spec/`: the examples from the API spec (`public/v1/components/examples.yaml` and `responses.yaml` in the
+  globalping repository). Regenerate with
+  `node Scripts/extract-spec-fixtures.cjs <path to globalping repo> Packages/GlobalpingKit/Tests/GlobalpingKitTests/Fixtures/spec`.
+- `live/`: real responses fetched once from `api.globalping.io`.
+- `auth/`: globalping-auth's token, error and introspection responses, written from its source
+  (`src/oauth/server.ts`, `model.ts`) with made-up tokens; no live sign-in has been recorded.
+- `share/`: more live responses for the share tests (options, failures, IPv6 and IP targets), and in `share/expected/`
+  the website's CLI command and Markdown for each case. Regenerate the expectations with
+  `node Scripts/generate-share-expectations.cjs <path to globalping.io repo> Packages/GlobalpingKit/Tests/GlobalpingKitTests/Fixtures Packages/GlobalpingKit/Tests/GlobalpingKitTests/Fixtures/share/expected`.
+
+## World map
+
+The result map draws land from `App/Resources/WorldMap.bin`: Natural Earth 1:50m country outlines (public domain),
+packed from the globalping.io website's `app/assets/images/rankings/world.json`. Regenerate with
+`node Scripts/generate-world-map.cjs <path to globalping.io repo>`; the format is described in the script.
+
+## Release
+
+Globalping for Mac is a direct download: a disk image signed with Developer ID and notarized, updated with
+[Sparkle](https://sparkle-project.org) 2. The app stays sandboxed, so a Mac App Store build remains possible.
+
+### Version scheme
+
+- `MARKETING_VERSION` in `project.yml` is the version people see (`CFBundleShortVersionString`, Sparkle's
+  `sparkle:shortVersionString`): semver, raised by hand for each release, with a section for it in `CHANGELOG.md`.
+- `CURRENT_PROJECT_VERSION` is the build number (`CFBundleVersion`, Sparkle's `sparkle:version`), the one Sparkle
+  compares: a positive integer that grows with every release. `Scripts/release.sh` sets it: `--build N`, or by default
+  the number of commits on `HEAD` (which grows as long as releases are cut from `main`), or 1 in a repository without
+  commits. It refuses a number not above the highest one in the appcast. Local builds keep 1.
+
+### Building a release
+
+```bash
+Scripts/release.sh --team <team ID>
+```
+
+The script generates the project, checks the credentials below (listing everything missing, then stopping), archives
+the Release configuration signed with Developer ID (manual signing, `--timestamp`, hardened runtime), exports it with
+the `developer-id` method, verifies the signature, version and entitlements, notarizes and staples the app, builds the
+disk image, signs, notarizes and staples that, signs it for Sparkle and adds it to the appcast. Output goes to
+`build/release/<version>-<build>/`; `--help` lists the options. `Scripts/release.sh --ad-hoc` needs no credentials: it
+signs ad hoc and stops after the disk image, for checking the build and the image locally. Its image is not for
+distribution.
+
+The disk image holds the app, an Applications link and a background in the app's colours, laid out by a `.DS_Store`
+that `Scripts/dmg-layout.swift` writes itself: no Finder scripting, so it needs no Automation permission and works
+over SSH and on CI. The background is rendered by the same script, from the same layout, and committed
+(`xcrun swift Scripts/dmg-layout.swift background` after changing it); Finder draws icon names black or white with the
+system appearance, so they sit on plates that read in both. The image is HFS+ (Finder shows background pictures on
+it), compressed with LZFSE.
+
+### Entitlements
+
+| Entitlement | Why |
+|---|---|
+| `com.apple.security.app-sandbox` | Sandboxed, as the Mac App Store requires. |
+| `com.apple.security.network.client` | The Globalping API and sign-in; Sparkle downloads updates in the app with it, so its Downloader XPC service stays off. |
+| `com.apple.security.files.user-selected.read-write` | Save JSON and other save panels. |
+| `com.apple.security.temporary-exception.mach-lookup.global-name`: `$(PRODUCT_BUNDLE_IDENTIFIER)-spks`, `-spki` | Sparkle's sandboxed installer: talking to the installer that its Installer XPC service (`SUEnableInstallerLauncherService`) launches outside the sandbox. |
+
+The hardened runtime needs no exceptions. Don't add `--deep` to `OTHER_CODE_SIGN_FLAGS`: Sparkle's XPC services are
+signed separately, and exporting the archive re-signs them with Developer ID.
+
+A Mac App Store build would leave Sparkle out: App Review rejects the mach-lookup temporary exception, and the store
+updates the app itself. That means without the Sparkle package, its Info.plist keys and the exception;
+`Updater` already hides Check for Updates when the keys are empty. Nothing is set up for it yet.
+
+### Sparkle
+
+Sparkle is pinned in `project.yml`. Its Info.plist keys come from build settings there:
+
+- `SUFeedURL` from `SPARKLE_FEED_URL`, the appcast's URL. `https://globalping.io/mac/appcast.xml` is a placeholder to
+  confirm before the first release: every copy of the app keeps asking this URL.
+- `SUPublicEDKey` from `SPARKLE_PUBLIC_ED_KEY`, the public half of the EdDSA key updates are signed with. Empty until
+  the one-time setup; without it Sparkle refuses every update.
+- `SUEnableInstallerLauncherService`, which the sandbox needs.
+- `SUEnableAutomaticChecks` is not set, so Sparkle asks on the second launch whether to check automatically (then
+  daily), rather than checking without asking, since Settings has no switch for it.
+
+`Updater` starts Sparkle only when both the feed URL and the key are set; otherwise, as in debug builds and every
+build before the setup, there is no updater and no Check for Updates in the app menu. An update a scheduled check
+finds while the app sits in the menu bar alone waits until the app is next brought forward (Sparkle's gentle
+reminders), instead of opening behind other apps. The update archive is the notarized disk image; its release notes
+are the version's `CHANGELOG.md` section, embedded in the appcast.
+
+### One-time setup
+
+1. **Team and bundle ID.** Find the team ID with `security find-identity -v -p codesigning` (the 10 characters in
+   brackets) and pass it as `--team` or `DEVELOPMENT_TEAM`. Confirm the bundle ID `io.globalping.mac`
+   (`PRODUCT_BUNDLE_IDENTIFIER`): updates, the keychain item and the OAuth redirect depend on it, so it can't change
+   after the first release.
+2. **Developer ID Application certificate.** As the team's Account Holder: Xcode › Settings › Accounts › Manage
+   Certificates › + › Developer ID Application (or on developer.apple.com with a signing request from Keychain
+   Access). `security find-identity -v -p codesigning` then lists `Developer ID Application: <name> (<team ID>)`.
+3. **Notarization credentials.** Create an app-specific password at account.apple.com › Sign-In and Security, then
+   store it in the login keychain:
+
+   ```bash
+   xcrun notarytool store-credentials globalping-notary --apple-id <Apple ID> --team-id <team ID>
+   ```
+
+   It asks for the password. Another profile name goes in `NOTARY_PROFILE` or `--notary-profile`.
+4. **Sparkle key.** `generate_keys` comes with the Sparkle package, in
+   `build/release/DerivedData/SourcePackages/artifacts/sparkle/Sparkle/bin/` once `Scripts/release.sh --ad-hoc` (or
+   `xcodebuild -resolvePackageDependencies -project GlobalpingMac.xcodeproj -scheme Globalping -derivedDataPath build/release/DerivedData`)
+   has run. Run it with the account the script uses:
+
+   ```bash
+   build/release/DerivedData/SourcePackages/artifacts/sparkle/Sparkle/bin/generate_keys --account globalping
+   ```
+
+   The private key goes into the login keychain; put the public key it prints into `SPARKLE_PUBLIC_ED_KEY` in
+   `project.yml` (it is public). Back the private key up with `generate_keys --account globalping -x <file>`, keep the
+   file in a password manager and delete it: installed copies accept only updates signed with this key. On another
+   Mac, import it with `-f <file>`. Another account name goes in `SPARKLE_KEY_ACCOUNT` or `--sparkle-account`.
+5. **Hosting.** Pick an HTTPS location you control for `appcast.xml` and the disk images, such as a folder on
+   globalping.io, or GitHub Releases for the images with the appcast on the website. Set `SPARKLE_FEED_URL` to the
+   appcast's URL. The images are expected in the appcast's folder; elsewhere, pass `--download-url-prefix` or set
+   `SPARKLE_DOWNLOAD_URL_PREFIX`.
+
+### Publishing an update
+
+1. Raise `MARKETING_VERSION`, add the version's section to `CHANGELOG.md` (or drop "(unreleased)" from its heading)
+   and commit.
+2. Run `Scripts/release.sh --team <team ID>`.
+3. Upload the new disk image (and any `.delta` files) from `build/release/updates/` to the download location, then
+   `appcast.xml` to `SPARKLE_FEED_URL`; the appcast goes last, so it never points at a missing image.
+4. Check with an older copy: Globalping › Check for Updates.
+
+`build/release/updates/` keeps every published image and the appcast between releases: `generate_appcast` keeps the
+earlier entries and makes delta updates from the older images. It is under the ignored `build/`, so back it up, or
+recreate it from the published appcast and images before the next release.

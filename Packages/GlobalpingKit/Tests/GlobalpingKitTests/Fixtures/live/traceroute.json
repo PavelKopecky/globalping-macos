@@ -1,0 +1,139 @@
+{
+  "id": "2veiVpKaXhQPWGlYm00021cfj",
+  "type": "traceroute",
+  "status": "finished",
+  "createdAt": "2026-12-04T10:19:27.091Z",
+  "updatedAt": "2026-12-04T10:19:27.148Z",
+  "target": "cdn.jsdelivr.net",
+  "probesCount": 1,
+  "locations": [
+    {
+      "magic": "Germany"
+    }
+  ],
+  "results": [
+    {
+      "probe": {
+        "continent": "EU",
+        "region": "Western Europe",
+        "country": "DE",
+        "state": null,
+        "city": "Falkenstein",
+        "asn": 24940,
+        "longitude": 12.37,
+        "latitude": 50.48,
+        "network": "Hetzner Online",
+        "tags": [
+          "datacenter-network"
+        ],
+        "resolvers": [
+          "private"
+        ]
+      },
+      "result": {
+        "rawOutput": "traceroute to cdn.jsdelivr.net (104.16.180.112), 20 hops max, 60 byte packets\n 1  _gateway (213.133.117.180)  0.456 ms  0.487 ms\n 2  core24.fsn1.hetzner.com (213.133.126.24)  0.402 ms  0.398 ms\n 3  core5.fra.hetzner.com (213.239.224.94)  5.021 ms  5.017 ms\n 4  core9.fra.hetzner.com (213.239.224.221)  5.451 ms  5.447 ms\n 5  162.158.84.254 (162.158.84.254)  22.329 ms  22.325 ms\n 6  162.158.84.78 (162.158.84.78)  5.236 ms  5.232 ms\n 7  162.158.84.233 (162.158.84.233)  6.309 ms  6.306 ms\n 8  cdn.jsdelivr.net (104.16.180.112)  5.616 ms  5.761 ms",
+        "status": "finished",
+        "resolvedAddress": "104.16.180.112",
+        "resolvedHostname": "cdn.jsdelivr.net",
+        "hops": [
+          {
+            "resolvedAddress": "213.133.117.180",
+            "resolvedHostname": "_gateway",
+            "timings": [
+              {
+                "rtt": 0.456
+              },
+              {
+                "rtt": 0.487
+              }
+            ]
+          },
+          {
+            "resolvedAddress": "213.133.126.24",
+            "resolvedHostname": "core24.fsn1.hetzner.com",
+            "timings": [
+              {
+                "rtt": 0.402
+              },
+              {
+                "rtt": 0.398
+              }
+            ]
+          },
+          {
+            "resolvedAddress": "213.239.224.94",
+            "resolvedHostname": "core5.fra.hetzner.com",
+            "timings": [
+              {
+                "rtt": 5.021
+              },
+              {
+                "rtt": 5.017
+              }
+            ]
+          },
+          {
+            "resolvedAddress": "213.239.224.221",
+            "resolvedHostname": "core9.fra.hetzner.com",
+            "timings": [
+              {
+                "rtt": 5.451
+              },
+              {
+                "rtt": 5.447
+              }
+            ]
+          },
+          {
+            "resolvedAddress": "162.158.84.254",
+            "resolvedHostname": "162.158.84.254",
+            "timings": [
+              {
+                "rtt": 22.329
+              },
+              {
+                "rtt": 22.325
+              }
+            ]
+          },
+          {
+            "resolvedAddress": "162.158.84.78",
+            "resolvedHostname": "162.158.84.78",
+            "timings": [
+              {
+                "rtt": 5.236
+              },
+              {
+                "rtt": 5.232
+              }
+            ]
+          },
+          {
+            "resolvedAddress": "162.158.84.233",
+            "resolvedHostname": "162.158.84.233",
+            "timings": [
+              {
+                "rtt": 6.309
+              },
+              {
+                "rtt": 6.306
+              }
+            ]
+          },
+          {
+            "resolvedAddress": "104.16.180.112",
+            "resolvedHostname": "cdn.jsdelivr.net",
+            "timings": [
+              {
+                "rtt": 5.616
+              },
+              {
+                "rtt": 5.761
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

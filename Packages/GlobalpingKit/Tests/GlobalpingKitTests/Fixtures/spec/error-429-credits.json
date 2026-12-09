@@ -1,0 +1,9 @@
+{
+  "error": {
+    "type": "insufficient_credits",
+    "message": "Not enough credits to run this measurement."
+  },
+  "links": {
+    "documentation": "https://globalping.io/docs/api.globalping.io#post-/v1/measurements"
+  }
+}

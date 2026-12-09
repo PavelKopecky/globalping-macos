@@ -1,0 +1,201 @@
+{
+  "title": "Location breakdown",
+  "offlineCount": 0,
+  "columns": [
+    {
+      "location": "Europe",
+      "probeCount": 6
+    },
+    {
+      "location": "North America",
+      "probeCount": 6
+    }
+  ],
+  "targets": [
+    {
+      "name": "example.com",
+      "metricRows": [
+        {
+          "label": "HTTP status",
+          "showsOrder": false,
+          "cells": [
+            {
+              "items": [
+                {
+                  "label": "403",
+                  "count": 5,
+                  "isProblem": true
+                }
+              ],
+              "range": null
+            },
+            {
+              "items": [
+                {
+                  "label": "200",
+                  "count": 6,
+                  "isProblem": false
+                }
+              ],
+              "range": null
+            }
+          ]
+        },
+        {
+          "label": "Bytes",
+          "showsOrder": false,
+          "cells": [
+            {
+              "items": [
+                {
+                  "label": "9 B",
+                  "count": 4,
+                  "isProblem": false
+                },
+                {
+                  "label": "36 B",
+                  "count": 1,
+                  "isProblem": false
+                }
+              ],
+              "range": null
+            },
+            {
+              "items": [
+                {
+                  "label": "51 B",
+                  "count": 2,
+                  "isProblem": false
+                },
+                {
+                  "label": "46 B",
+                  "count": 1,
+                  "isProblem": false
+                },
+                {
+                  "label": "47 B",
+                  "count": 1,
+                  "isProblem": false
+                },
+                {
+                  "label": "+2 other sizes",
+                  "count": 2,
+                  "isProblem": false
+                }
+              ],
+              "range": null
+            }
+          ]
+        },
+        {
+          "label": "TLS errors",
+          "showsOrder": false,
+          "cells": [
+            {
+              "value": 1,
+              "isProblem": true,
+              "isMuted": false,
+              "range": null
+            },
+            {
+              "value": 0,
+              "isProblem": false,
+              "isMuted": true,
+              "range": null
+            }
+          ]
+        },
+        {
+          "label": "Response time",
+          "units": "ms",
+          "scaleLabel": "1000 ms",
+          "showsOrder": true,
+          "cells": [
+            {
+              "values": [
+                40,
+                58,
+                76
+              ],
+              "isMuted": false,
+              "statistics": [
+                {
+                  "text": "40",
+                  "className": "is-bound"
+                },
+                {
+                  "text": "58",
+                  "className": "is-avg"
+                },
+                {
+                  "text": "76",
+                  "className": "is-bound"
+                }
+              ],
+              "range": {
+                "min": 4,
+                "avg": 5.800000000000001,
+                "max": 7.6,
+                "red": 100
+              }
+            },
+            {
+              "values": [
+                150,
+                230.6,
+                305
+              ],
+              "isMuted": false,
+              "statistics": [
+                {
+                  "text": "150",
+                  "className": "is-bound"
+                },
+                {
+                  "text": "231",
+                  "className": "is-avg"
+                },
+                {
+                  "text": "305",
+                  "className": "is-bound"
+                }
+              ],
+              "range": {
+                "min": 15,
+                "avg": 23.06,
+                "max": 30.5,
+                "red": 100
+              }
+            }
+          ]
+        },
+        {
+          "label": "Failures",
+          "showsOrder": false,
+          "cells": [
+            {
+              "items": [
+                {
+                  "label": "Target error",
+                  "count": 1,
+                  "isProblem": true
+                }
+              ],
+              "range": null
+            },
+            {
+              "items": [
+                {
+                  "label": "Timeout",
+                  "count": 1,
+                  "isProblem": true
+                }
+              ],
+              "range": null
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

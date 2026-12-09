@@ -1,0 +1,1 @@
+globalping http "https://cdn.jsdelivr.net:443/npm/jquery@3.7.1/package.json?a=1%2Cb" from Europe --header "X-Test: a"\!"b \"c\"" --header "Accept: application/json" --host cdn.jsdelivr.net --method GET --resolver 8.8.8.8 --limit 2

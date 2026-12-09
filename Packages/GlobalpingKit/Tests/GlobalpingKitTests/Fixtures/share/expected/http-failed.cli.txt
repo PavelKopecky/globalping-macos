@@ -1,0 +1,1 @@
+globalping http "https://does-not-exist-gp-macos.jsdelivr.net/" --limit 1

@@ -1,0 +1,150 @@
+{
+  "title": "Network breakdown",
+  "offlineCount": 0,
+  "columns": [
+    {
+      "location": "Deutsche Telekom AG",
+      "probeCount": 7
+    },
+    {
+      "location": "Other networks",
+      "probeCount": 6
+    }
+  ],
+  "targets": [
+    {
+      "name": "example.com",
+      "metricRows": [
+        {
+          "label": "DNS status",
+          "showsOrder": false,
+          "cells": [
+            {
+              "items": [
+                {
+                  "label": "NXDOMAIN",
+                  "count": 7,
+                  "isProblem": true
+                }
+              ],
+              "range": null
+            },
+            {
+              "items": [
+                {
+                  "label": "NOERROR",
+                  "count": 5,
+                  "isProblem": false
+                }
+              ],
+              "range": null
+            }
+          ]
+        },
+        {
+          "label": "Responses without answers",
+          "showsOrder": false,
+          "cells": [
+            {
+              "value": 7,
+              "isProblem": true,
+              "isMuted": false,
+              "range": null
+            },
+            {
+              "value": 0,
+              "isProblem": false,
+              "isMuted": true,
+              "range": null
+            }
+          ]
+        },
+        {
+          "label": "Query time",
+          "units": "ms",
+          "scaleLabel": "200 ms",
+          "showsOrder": true,
+          "cells": [
+            {
+              "values": [
+                20,
+                29,
+                38
+              ],
+              "isMuted": false,
+              "statistics": [
+                {
+                  "text": "20",
+                  "className": "is-bound"
+                },
+                {
+                  "text": "29",
+                  "className": "is-avg"
+                },
+                {
+                  "text": "38",
+                  "className": "is-bound"
+                }
+              ],
+              "range": {
+                "min": 10,
+                "avg": 14.499999999999998,
+                "max": 19,
+                "red": 100
+              }
+            },
+            {
+              "values": [
+                5,
+                85,
+                165
+              ],
+              "isMuted": false,
+              "statistics": [
+                {
+                  "text": "5",
+                  "className": "is-bound"
+                },
+                {
+                  "text": "85",
+                  "className": "is-avg"
+                },
+                {
+                  "text": "165",
+                  "className": "is-bound"
+                }
+              ],
+              "range": {
+                "min": 2.5,
+                "avg": 42.5,
+                "max": 82.5,
+                "red": 100
+              }
+            }
+          ]
+        },
+        {
+          "label": "Failures",
+          "showsOrder": false,
+          "cells": [
+            {
+              "value": "None",
+              "isMuted": true,
+              "range": null
+            },
+            {
+              "items": [
+                {
+                  "label": "Resolver error",
+                  "count": 1,
+                  "isProblem": true
+                }
+              ],
+              "range": null
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,568 @@
+import Foundation
+import GlobalpingKit
+import OSLog
+import SwiftData
+
+/// The measurements kept on this Mac. The API keeps results for a limited time and lists none per user, so every
+/// run from the composer, the menu bar panel and the schedules is recorded here: when the API accepts it, again when
+/// its results are in, and with the results of every target as the API sent them. Runs the app stopped following
+/// before they finished, such as when it quit, are polled again until the API has no more results for them.
+///
+/// Deleting records is undoable. The main context has no undo manager: SwiftData's own undo restores nothing once
+/// a deletion was saved, and stops the app when the record has results.
+@MainActor
+@Observable
+final class MeasurementHistory {
+	let container: ModelContainer
+	private let client: any MeasurementFetching
+	/// Records being polled here, so a record is never polled twice.
+	private var resuming: Set<UUID> = []
+
+	private static let logger = Logger(subsystem: "io.globalping.mac", category: "History")
+
+	init(container: ModelContainer, client: any MeasurementFetching) {
+		self.container = container
+		self.client = client
+	}
+
+	/// The store in Application Support, or an empty one in memory when it cannot be opened, so the app still runs.
+	static func makeContainer(inMemory: Bool = false) -> ModelContainer {
+		let schema = Schema(versionedSchema: HistorySchemaV3.self)
+		let configuration = ModelConfiguration("History", schema: schema, isStoredInMemoryOnly: inMemory)
+
+		do {
+			return try ModelContainer(for: schema, migrationPlan: HistoryMigrationPlan.self, configurations: configuration)
+		} catch {
+			logger.error("Could not open the history store: \(error.localizedDescription, privacy: .public)")
+
+			// Opening a store in memory only fails with an invalid schema, which is a programming error.
+			// swiftlint:disable:next force_try
+			return try! ModelContainer(for: schema, configurations: ModelConfiguration(schema: schema, isStoredInMemoryOnly: true))
+		}
+	}
+
+	private var context: ModelContext {
+		container.mainContext
+	}
+
+	// MARK: - Recording runs
+
+	/// Records a run the API accepted, before its results come in.
+	///
+	/// - Parameters:
+	///   - schedule: The schedule that ran it.
+	///   - probeRenewal: Why a schedule run measured from new probes rather than reusing earlier ones.
+	func recordStarted(_ run: MeasurementRun, groupID: UUID, schedule: Schedule? = nil, probeRenewal: ScheduleProbeRenewal? = nil) {
+		let record = MeasurementRecord(
+			id: run.id,
+			groupID: groupID,
+			createdAt: run.startedAt,
+			type: run.type.rawValue,
+			requestsJSON: Self.encodedRequests(of: run)
+		)
+
+		record.apply(run, includingResults: false)
+		context.insert(record)
+		record.schedule = schedule
+		record.isScheduled = schedule != nil
+		record.probeRenewal = probeRenewal
+
+		save()
+	}
+
+	/// Updates a recorded run's targets, for example once its comparison measurement was created or could not be.
+	func recordTargetsChanged(_ run: MeasurementRun) {
+		guard let record = record(id: run.id) else {
+			return
+		}
+
+		record.requestsJSON = Self.encodedRequests(of: run)
+		record.apply(run, includingResults: false)
+
+		save()
+	}
+
+	/// Saves the results of a run whose polling ended, and where it stands: finished, stopped by the user, or still
+	/// in progress when polling failed, so it is polled again on the next launch.
+	func recordEnded(_ run: MeasurementRun, status: HistoryStatus) {
+		guard let record = record(id: run.id) else {
+			return
+		}
+
+		record.apply(run, includingResults: true)
+		record.status = status
+
+		save()
+	}
+
+	// MARK: - Resuming
+
+	/// Polls every recorded run that has not finished, at launch.
+	func resumeUnfinished() {
+		let inProgress = HistoryStatus.inProgress.rawValue
+
+		do {
+			for record in try context.fetch(FetchDescriptor<MeasurementRecord>(predicate: #Predicate { $0.statusRawValue == inProgress })) {
+				resume(record.id)
+			}
+		} catch {
+			Self.logger.error("Could not find the unfinished runs: \(error.localizedDescription, privacy: .public)")
+		}
+	}
+
+	/// Polls a recorded run's measurements until they finish and saves them; a measurement the API no longer has
+	/// leaves the record incomplete, as does a target whose measurement was never created, such as a comparison
+	/// the app quit while creating. A connection failure leaves it in progress, for the next launch.
+	func resume(_ id: UUID) {
+		guard !resuming.contains(id), let record = record(id: id), record.status == .inProgress else {
+			return
+		}
+
+		let stored = record.storedRun
+
+		resuming.insert(id)
+
+		Task {
+			defer { resuming.remove(id) }
+
+			// Off the main actor: it is often the previous run, decoded just as a new run's results open.
+			guard var run = await Task.detached(priority: .utility, operation: { stored.run }).value else {
+				return
+			}
+
+			let poller = MeasurementPoller(fetcher: client)
+			var isGone = false
+
+			for index in run.targets.indices {
+				guard let measurementID = run.targets[index].id else {
+					isGone = true
+
+					continue
+				}
+
+				do {
+					for try await snapshot in poller.snapshots(of: measurementID) {
+						run.targets[index].snapshot = snapshot
+					}
+				} catch GlobalpingAPIError.notFound {
+					isGone = true
+				} catch {
+					Self.logger.info("Could not resume run \(id, privacy: .public): \(error.localizedDescription, privacy: .public)")
+					return
+				}
+			}
+
+			guard let record = self.record(id: id), record.status == .inProgress else {
+				return
+			}
+
+			record.apply(run, includingResults: true)
+			record.status = run.isFinished ? .finished : isGone ? .incomplete : .inProgress
+
+			save()
+		}
+	}
+
+	// MARK: - Retention
+
+	/// Applies the retention setting and trims old schedule runs to their figures (`ScheduleRetention`). Runs at launch
+	/// and, while the app keeps running, once a day from the schedule runner.
+	func maintain(now: Date) {
+		prune(keeping: HistoryRetention.current, now: now)
+		trimScheduleRuns(now: now)
+	}
+
+	/// Deletes unpinned records older than `retention` allows. Runs still in progress are kept.
+	func prune(keeping retention: HistoryRetention, now: Date) {
+		guard let days = retention.days, let cutoff = Calendar.current.date(byAdding: .day, value: -days, to: now) else {
+			return
+		}
+
+		let inProgress = HistoryStatus.inProgress.rawValue
+		let descriptor = FetchDescriptor<MeasurementRecord>(predicate: #Predicate { record in
+			!record.isPinned && record.createdAt < cutoff && record.statusRawValue != inProgress
+		})
+
+		do {
+			let records = try context.fetch(descriptor)
+
+			// Deleted one by one rather than in a batch, so the history's queries and open records see it.
+			for record in records {
+				context.delete(record)
+			}
+
+			save()
+		} catch {
+			Self.logger.error("Could not prune the history: \(error.localizedDescription, privacy: .public)")
+		}
+	}
+
+	/// Deletes the full results of unpinned schedule runs older than `ScheduleRetention.fullResultsDays`, keeping their
+	/// figures for the list and the schedule's chart.
+	func trimScheduleRuns(now: Date) {
+		guard let cutoff = Calendar.current.date(byAdding: .day, value: -ScheduleRetention.fullResultsDays, to: now) else {
+			return
+		}
+
+		let inProgress = HistoryStatus.inProgress.rawValue
+		let descriptor = FetchDescriptor<MeasurementRecord>(predicate: #Predicate { record in
+			record.isScheduled && !record.isPinned && !record.isSummaryOnly && record.createdAt < cutoff && record.statusRawValue != inProgress
+		})
+
+		do {
+			for record in try context.fetch(descriptor) {
+				if let results = record.results {
+					context.delete(results)
+				}
+
+				record.results = nil
+				record.isSummaryOnly = true
+			}
+
+			save()
+		} catch {
+			Self.logger.error("Could not trim schedule runs: \(error.localizedDescription, privacy: .public)")
+		}
+	}
+
+	// MARK: - Editing
+
+	/// Deletes records, undoably with `undoManager`: undo inserts copies of them again.
+	func delete(_ records: [MeasurementRecord], undoManager: UndoManager?) {
+		let copies = records.map(RecordCopy.init)
+
+		for record in records {
+			context.delete(record)
+		}
+
+		save()
+		register(undoManager, count: records.count) { history in
+			history.restore(copies, undoManager: undoManager)
+		}
+	}
+
+	/// Deletes a schedule, and its runs unless `keepingRuns`, which then stay in the history as schedule runs without a
+	/// schedule. Not undoable.
+	func delete(_ schedule: Schedule, keepingRuns: Bool) {
+		if !keepingRuns {
+			let id = schedule.id
+
+			do {
+				for record in try context.fetch(FetchDescriptor<MeasurementRecord>(predicate: #Predicate { $0.schedule?.id == id })) {
+					context.delete(record)
+				}
+			} catch {
+				Self.logger.error("Could not delete the runs of a schedule: \(error.localizedDescription, privacy: .public)")
+			}
+		}
+
+		context.delete(schedule)
+		save()
+	}
+
+	private func restore(_ copies: [RecordCopy], undoManager: UndoManager?) {
+		let records = copies.map { $0.insert(into: context) }
+
+		save()
+		register(undoManager, count: records.count) { history in
+			history.delete(records, undoManager: undoManager)
+		}
+	}
+
+	private func register(_ undoManager: UndoManager?, count: Int, action: @escaping @MainActor (MeasurementHistory) -> Void) {
+		undoManager?.registerUndo(withTarget: self) { history in
+			MainActor.assumeIsolated {
+				action(history)
+			}
+		}
+		undoManager?.setActionName(count == 1 ? "Delete Measurement" : "Delete Measurements")
+	}
+
+	/// Saves the changes to the records and schedules, so they survive quitting.
+	func save() {
+		do {
+			try context.save()
+		} catch {
+			Self.logger.error("Could not save the history: \(error.localizedDescription, privacy: .public)")
+		}
+	}
+
+	// MARK: - Helpers
+
+	func record(id: UUID) -> MeasurementRecord? {
+		var descriptor = FetchDescriptor<MeasurementRecord>(predicate: #Predicate { $0.id == id })
+		descriptor.fetchLimit = 1
+
+		do {
+			return try context.fetch(descriptor).first
+		} catch {
+			Self.logger.error("Could not fetch run \(id, privacy: .public): \(error.localizedDescription, privacy: .public)")
+
+			return nil
+		}
+	}
+
+	private static func encodedRequests(of run: MeasurementRun) -> Data {
+		// Encoding plain request values cannot fail.
+		(try? JSONEncoder().encode(run.targets.map(\.request))) ?? Data("[]".utf8)
+	}
+}
+
+/// How long unpinned history is kept.
+enum HistoryRetention: Int, CaseIterable, Identifiable {
+	case forever = 0
+	case month = 30
+	case quarter = 90
+	case year = 365
+
+	static let storageKey = "historyRetentionDays"
+
+	/// The setting as stored.
+	static var current: Self {
+		Self(rawValue: UserDefaults.standard.integer(forKey: storageKey)) ?? .forever
+	}
+
+	var id: Self { self }
+
+	/// `nil` keeps everything.
+	var days: Int? {
+		self == .forever ? nil : rawValue
+	}
+
+	var title: String {
+		switch self {
+			case .forever: "Forever"
+			case .month: "30 Days"
+			case .quarter: "90 Days"
+			case .year: "One Year"
+		}
+	}
+}
+
+extension MeasurementRecord {
+	var status: HistoryStatus {
+		get { HistoryStatus(rawValue: statusRawValue) ?? .incomplete }
+		set { statusRawValue = newValue.rawValue }
+	}
+
+	var type: MeasurementType? {
+		MeasurementType(rawValue: typeRawValue)
+	}
+
+	var probeRenewal: ScheduleProbeRenewal? {
+		get { probeRenewalRawValue.flatMap(ScheduleProbeRenewal.init(rawValue:)) }
+		set { probeRenewalRawValue = newValue?.rawValue }
+	}
+
+	/// The run as it was sent, with each target's measurement but without results, which it does not load; `nil`
+	/// if the record cannot be read.
+	var sentRun: MeasurementRun? {
+		StoredRun(record: self, includingResults: false).run
+	}
+
+	/// The run as it was saved, with each target's last results; `nil` if the record cannot be read.
+	var run: MeasurementRun? {
+		storedRun.run
+	}
+
+	/// The saved run as plain data, to decode away from the main actor: decoding the results of hundreds of probes
+	/// takes tens of milliseconds.
+	var storedRun: StoredRun {
+		StoredRun(record: self, includingResults: true)
+	}
+
+	/// Updates the list's figures from the run and, with `includingResults`, the saved results.
+	fileprivate func apply(_ run: MeasurementRun, includingResults: Bool) {
+		targets = run.targets.map(\.target)
+		measurementIDs = run.targets.compactMap(\.id)
+
+		let locations = run.locations.map(LocationMatching.label(for:))
+
+		if !locations.isEmpty {
+			locationText = ListFormatter.localizedString(byJoining: locations)
+		} else if case .previousMeasurement = run.targets.first?.request.locations {
+			// Run Again: the API names the locations once it answers.
+			locationText = locationText.isEmpty ? "Same probes as an earlier run" : locationText
+		} else {
+			locationText = "World"
+		}
+
+		if includingResults {
+			let statistics = ResultStatistics(results: run.results(forTarget: 0))
+
+			probeCount = run.probesCount
+			fastest = statistics.fastest
+			median = statistics.median
+			slowest = statistics.slowest
+			packetLoss = statistics.averageLoss
+			failureCount = run.targets.indices.reduce(0) { $0 + ResultStatistics(results: run.results(forTarget: $1)).problemCount }
+
+			// A target without results yet keeps its place as `null`.
+			let bodies = run.targets.map { $0.snapshot?.rawJSON ?? Data("null".utf8) }
+
+			if bodies.contains(where: { $0 != Data("null".utf8) }) {
+				let json = JSONValue.array(joining: bodies)
+
+				if let results {
+					results.json = json
+				} else {
+					let results = RecordResults(json: json)
+					modelContext?.insert(results)
+					self.results = results
+				}
+			}
+		}
+
+		updateSearchText()
+	}
+
+	/// Keeps the search text in step with the targets, location, notes and tags.
+	func updateSearchText() {
+		searchText = (targets + [locationText, notes] + tags).joined(separator: "\n")
+	}
+}
+
+extension FetchDescriptor where T == MeasurementRecord {
+	/// The latest `count` records of runs started by hand, newest first, as New Measurement and the menu bar panel
+	/// list them. Schedule runs would crowd them out, including those kept after their schedule was deleted.
+	static func latestRecords(_ count: Int) -> Self {
+		var descriptor = Self(predicate: #Predicate { !$0.isScheduled }, sortBy: [SortDescriptor(\.createdAt, order: .reverse)])
+		descriptor.fetchLimit = count
+
+		return descriptor
+	}
+
+	/// The newest record of any kind, to tell whether the history has any.
+	static var latestRecord: Self {
+		var descriptor = Self(sortBy: [SortDescriptor(\.createdAt, order: .reverse)])
+		descriptor.fetchLimit = 1
+
+		return descriptor
+	}
+}
+
+/// A deleted record's contents, to insert it again on undo.
+private struct RecordCopy {
+	let id: UUID
+	let groupID: UUID
+	let createdAt: Date
+	let typeRawValue: String
+	let statusRawValue: String
+	let requestsJSON: Data
+	let measurementIDs: [String]
+	let targets: [String]
+	let locationText: String
+	let probeCount: Int?
+	let fastest: Double?
+	let median: Double?
+	let slowest: Double?
+	let packetLoss: Double?
+	let failureCount: Int
+	let resultsJSON: Data?
+	let isPinned: Bool
+	let notes: String
+	let tags: [String]
+	let schedule: Schedule?
+	let isScheduled: Bool
+	let probeRenewalRawValue: String?
+	let isSummaryOnly: Bool
+
+	@MainActor
+	init(_ record: MeasurementRecord) {
+		id = record.id
+		groupID = record.groupID
+		createdAt = record.createdAt
+		typeRawValue = record.typeRawValue
+		statusRawValue = record.statusRawValue
+		requestsJSON = record.requestsJSON
+		measurementIDs = record.measurementIDs
+		targets = record.targets
+		locationText = record.locationText
+		probeCount = record.probeCount
+		fastest = record.fastest
+		median = record.median
+		slowest = record.slowest
+		packetLoss = record.packetLoss
+		failureCount = record.failureCount
+		resultsJSON = record.results?.json
+		isPinned = record.isPinned
+		notes = record.notes
+		tags = record.tags
+		schedule = record.schedule
+		isScheduled = record.isScheduled
+		probeRenewalRawValue = record.probeRenewalRawValue
+		isSummaryOnly = record.isSummaryOnly
+	}
+
+	@MainActor
+	func insert(into context: ModelContext) -> MeasurementRecord {
+		let record = MeasurementRecord(id: id, groupID: groupID, createdAt: createdAt, type: typeRawValue, requestsJSON: requestsJSON)
+		context.insert(record)
+
+		record.statusRawValue = statusRawValue
+		record.measurementIDs = measurementIDs
+		record.targets = targets
+		record.locationText = locationText
+		record.probeCount = probeCount
+		record.fastest = fastest
+		record.median = median
+		record.slowest = slowest
+		record.packetLoss = packetLoss
+		record.failureCount = failureCount
+		record.isPinned = isPinned
+		record.notes = notes
+		record.tags = tags
+		record.schedule = schedule.flatMap { $0.modelContext == nil || $0.isDeleted ? nil : $0 }
+		record.isScheduled = isScheduled
+		record.probeRenewalRawValue = probeRenewalRawValue
+		record.isSummaryOnly = isSummaryOnly
+		record.updateSearchText()
+
+		if let resultsJSON {
+			let results = RecordResults(json: resultsJSON)
+			context.insert(results)
+			record.results = results
+		}
+
+		return record
+	}
+}
+
+/// A record's run as it was saved, read from the record but not yet decoded.
+struct StoredRun: Sendable {
+	let id: UUID
+	let startedAt: Date
+	let requestsJSON: Data
+	let measurementIDs: [String]
+	/// Each target's last measurement, as a JSON array; `nil` for the run as it was sent.
+	let resultsJSON: Data?
+
+	init(record: MeasurementRecord, includingResults: Bool) {
+		id = record.id
+		startedAt = record.createdAt
+		requestsJSON = record.requestsJSON
+		measurementIDs = record.measurementIDs
+		resultsJSON = includingResults ? record.results?.json : nil
+	}
+
+	/// The decoded run; `nil` if it cannot be read.
+	var run: MeasurementRun? {
+		guard let requests = try? JSONDecoder.globalping().decode([MeasurementRequest].self, from: requestsJSON), !requests.isEmpty else {
+			return nil
+		}
+
+		var run = MeasurementRun(id: id, startedAt: startedAt, requests: requests)
+
+		for (index, measurementID) in measurementIDs.enumerated() where index < run.targets.count {
+			run.targets[index].id = measurementID
+		}
+
+		if let resultsJSON, let bodies = try? JSONValue.elements(ofArray: resultsJSON) {
+			for (index, body) in bodies.enumerated() where index < run.targets.count {
+				run.targets[index].snapshot = try? MeasurementSnapshot(rawJSON: body)
+			}
+		}
+
+		return run
+	}
+}

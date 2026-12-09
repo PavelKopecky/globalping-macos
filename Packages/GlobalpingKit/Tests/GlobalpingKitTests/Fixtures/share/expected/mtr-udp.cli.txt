@@ -1,0 +1,1 @@
+globalping mtr cdn.jsdelivr.net from France --packets 2 --protocol UDP --port 53 --limit 1

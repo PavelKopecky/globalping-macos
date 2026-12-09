@@ -1,0 +1,1 @@
+globalping dns jsdelivr.com from Europe --type MX --resolver 1.1.1.1 --protocol TCP --limit 1

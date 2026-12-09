@@ -1,0 +1,141 @@
+{
+  "title": "Location breakdown",
+  "offlineCount": 0,
+  "columns": [
+    {
+      "location": "Europe",
+      "probeCount": 6
+    },
+    {
+      "location": "North America",
+      "probeCount": 6
+    }
+  ],
+  "targets": [
+    {
+      "name": "cdn.jsdelivr.net",
+      "metricRows": [
+        {
+          "label": "Latency",
+          "units": "ms",
+          "scaleLabel": "200 ms",
+          "showsOrder": true,
+          "cells": [
+            {
+              "values": [
+                0.887,
+                13.006,
+                55.807
+              ],
+              "isMuted": false,
+              "statistics": [
+                {
+                  "text": "0.89",
+                  "className": "is-bound"
+                },
+                {
+                  "text": "13.0",
+                  "className": "is-avg"
+                },
+                {
+                  "text": "55.8",
+                  "className": "is-bound"
+                }
+              ],
+              "range": {
+                "min": 0.44349999999999995,
+                "avg": 6.503,
+                "max": 27.903500000000005,
+                "red": 100
+              }
+            },
+            {
+              "values": [
+                0.51,
+                4.845833333333333,
+                13.158
+              ],
+              "isMuted": false,
+              "statistics": [
+                {
+                  "text": "0.51",
+                  "className": "is-bound"
+                },
+                {
+                  "text": "4.85",
+                  "className": "is-avg"
+                },
+                {
+                  "text": "13.2",
+                  "className": "is-bound"
+                }
+              ],
+              "range": {
+                "min": 0.255,
+                "avg": 2.4229166666666666,
+                "max": 6.579,
+                "red": 100
+              }
+            }
+          ]
+        },
+        {
+          "label": "Packet loss",
+          "units": "%",
+          "scaleLabel": "100 %",
+          "showsOrder": true,
+          "cells": [
+            {
+              "values": [
+                0,
+                5.55555,
+                33.3333
+              ],
+              "isMuted": false,
+              "statistics": [
+                {
+                  "text": "0",
+                  "className": "is-bound"
+                },
+                {
+                  "text": "5.6",
+                  "className": "is-avg"
+                },
+                {
+                  "text": "33.3",
+                  "className": "is-bound"
+                }
+              ],
+              "range": {
+                "min": 0,
+                "avg": 5.55555,
+                "max": 33.3333,
+                "red": 100
+              }
+            },
+            {
+              "values": [
+                0,
+                0,
+                0
+              ],
+              "isMuted": true,
+              "statistics": [
+                {
+                  "text": "0",
+                  "className": ""
+                }
+              ],
+              "range": {
+                "min": 0,
+                "avg": 0,
+                "max": 0,
+                "red": 100
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

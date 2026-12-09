@@ -1,0 +1,1 @@
+globalping dns jsdelivr.com --limit 2

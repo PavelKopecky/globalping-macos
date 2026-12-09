@@ -1,0 +1,94 @@
+name: GlobalpingMac
+options:
+  bundleIdPrefix: io.globalping
+  deploymentTarget:
+    macOS: "15.0"
+  createIntermediateGroups: true
+  groupSortPosition: top
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    # CONTRIBUTING › Release › Version scheme. Scripts/release.sh sets CURRENT_PROJECT_VERSION for each release.
+    MARKETING_VERSION: 1.0.0
+    CURRENT_PROJECT_VERSION: 1
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    DEAD_CODE_STRIPPING: YES
+
+packages:
+  GlobalpingKit:
+    path: Packages/GlobalpingKit
+  # The global shortcut's recorder and Carbon hot key registration (CONTRIBUTING › Menu bar).
+  KeyboardShortcuts:
+    url: https://github.com/sindresorhus/KeyboardShortcuts
+    exactVersion: 3.1.0
+  # Updates for the directly downloaded build (CONTRIBUTING › Release › Sparkle).
+  Sparkle:
+    url: https://github.com/sparkle-project/Sparkle
+    exactVersion: 2.10.1
+
+targets:
+  Globalping:
+    type: application
+    platform: macOS
+    sources:
+      - path: App
+    dependencies:
+      - package: GlobalpingKit
+        product: GlobalpingKit
+      - package: KeyboardShortcuts
+      - package: Sparkle
+    info:
+      path: App/Resources/Info.plist
+      properties:
+        CFBundleDisplayName: Globalping
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSApplicationCategoryType: public.app-category.developer-tools
+        LSMinimumSystemVersion: $(MACOSX_DEPLOYMENT_TARGET)
+        NSHumanReadableCopyright: Copyright © jsDelivr
+        # Lexend is copied flat into Contents/Resources.
+        ATSApplicationFontsPath: .
+        GlobalpingOAuthClientID: $(GLOBALPING_OAUTH_CLIENT_ID)
+        GlobalpingOAuthRedirectURI: $(GLOBALPING_OAUTH_REDIRECT_URI)
+        # Sparkle (CONTRIBUTING › Release › Sparkle). The updater stays off while either is empty.
+        SUFeedURL: $(SPARKLE_FEED_URL)
+        SUPublicEDKey: $(SPARKLE_PUBLIC_ED_KEY)
+        # The sandboxed app installs updates through Sparkle's Installer launcher XPC service; it downloads them
+        # itself (network.client), so the Downloader service stays off.
+        SUEnableInstallerLauncherService: true
+    settings:
+      base:
+        PRODUCT_NAME: Globalping
+        PRODUCT_BUNDLE_IDENTIFIER: io.globalping.mac
+        CODE_SIGN_ENTITLEMENTS: App/Resources/Globalping.entitlements
+        CODE_SIGN_STYLE: Automatic
+        # Ad-hoc signing for local builds; Scripts/release.sh signs with Developer ID (CONTRIBUTING › Release).
+        CODE_SIGN_IDENTITY: "-"
+        ENABLE_HARDENED_RUNTIME: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        # Colours are read by name in App/DesignSystem/Palette.swift, the single source of truth.
+        ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS: NO
+        COMBINE_HIDPI_IMAGES: YES
+        # The app's OAuth client in globalping-auth's gp_apps table (CONTRIBUTING › Account). Browser sign-in stays
+        # hidden while the ID is empty; set it here or with `GLOBALPING_OAUTH_CLIENT_ID=<id>` on the xcodebuild command
+        # line.
+        GLOBALPING_OAUTH_CLIENT_ID: ""
+        GLOBALPING_OAUTH_REDIRECT_URI: "io.globalping.mac:/oauth/callback"
+        # Where Sparkle looks for updates, and the EdDSA public key it checks them with (CONTRIBUTING › Release ›
+        # One-time setup). The feed URL is a placeholder until it is confirmed; the key stays empty until generated.
+        SPARKLE_FEED_URL: "https://globalping.io/mac/appcast.xml"
+        SPARKLE_PUBLIC_ED_KEY: ""
+
+schemes:
+  Globalping:
+    build:
+      targets:
+        Globalping: all
+    test:
+      targets:
+        - package: GlobalpingKit/GlobalpingKitTests
+    run:
+      config: Debug

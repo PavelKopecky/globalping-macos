@@ -1,0 +1,9 @@
+{
+  "error": {
+    "type": "rate_limit_exceeded",
+    "message": "This measurement exceeds the remaining hourly rate limit for your IP address."
+  },
+  "links": {
+    "documentation": "https://globalping.io/docs/api.globalping.io#post-/v1/measurements"
+  }
+}

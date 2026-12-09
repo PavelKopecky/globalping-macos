@@ -1,0 +1,9 @@
+{
+  "error": {
+    "type": "too_many_requests",
+    "message": "Too many requests. Please retry in 4 seconds."
+  },
+  "links": {
+    "documentation": "https://globalping.io/docs/api.globalping.io#get-/v1/measurements/-id-"
+  }
+}

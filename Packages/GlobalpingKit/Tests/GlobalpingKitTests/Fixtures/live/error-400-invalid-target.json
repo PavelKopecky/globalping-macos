@@ -1,0 +1,12 @@
+{
+  "error": {
+    "type": "validation_error",
+    "message": "Parameter validation failed.",
+    "params": {
+      "target": "\"target\" does not match any of the allowed types"
+    }
+  },
+  "links": {
+    "documentation": "https://globalping.io/docs/api.globalping.io#post-/v1/measurements"
+  }
+}

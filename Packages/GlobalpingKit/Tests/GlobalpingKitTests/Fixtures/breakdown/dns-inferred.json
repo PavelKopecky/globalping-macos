@@ -1,0 +1,424 @@
+{
+  "id": "breakdown-dns-example.com",
+  "type": "dns",
+  "status": "finished",
+  "createdAt": "2026-12-04T10:00:00.000Z",
+  "updatedAt": "2026-12-04T10:00:02.000Z",
+  "target": "example.com",
+  "locations": [],
+  "probesCount": 13,
+  "results": [
+    {
+      "probe": {
+        "continent": "EU",
+        "region": "Western Europe",
+        "country": "DE",
+        "state": null,
+        "city": "Berlin",
+        "asn": 3320,
+        "longitude": 10,
+        "latitude": 50,
+        "network": "Deutsche Telekom AG",
+        "tags": [],
+        "resolvers": [
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "rawOutput": "",
+        "statusCode": 3,
+        "statusCodeName": "NXDOMAIN",
+        "resolver": "192.0.2.53",
+        "answers": [],
+        "timings": {
+          "total": 20
+        }
+      }
+    },
+    {
+      "probe": {
+        "continent": "EU",
+        "region": "Western Europe",
+        "country": "DE",
+        "state": null,
+        "city": "Hamburg",
+        "asn": 3320,
+        "longitude": 10,
+        "latitude": 50,
+        "network": "Deutsche Telekom AG",
+        "tags": [],
+        "resolvers": [
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "rawOutput": "",
+        "statusCode": 3,
+        "statusCodeName": "NXDOMAIN",
+        "resolver": "192.0.2.53",
+        "answers": [],
+        "timings": {
+          "total": 23
+        }
+      }
+    },
+    {
+      "probe": {
+        "continent": "EU",
+        "region": "Western Europe",
+        "country": "DE",
+        "state": null,
+        "city": "Munich",
+        "asn": 3320,
+        "longitude": 10,
+        "latitude": 50,
+        "network": "Deutsche Telekom AG",
+        "tags": [],
+        "resolvers": [
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "rawOutput": "",
+        "statusCode": 3,
+        "statusCodeName": "NXDOMAIN",
+        "resolver": "192.0.2.53",
+        "answers": [],
+        "timings": {
+          "total": 26
+        }
+      }
+    },
+    {
+      "probe": {
+        "continent": "EU",
+        "region": "Western Europe",
+        "country": "DE",
+        "state": null,
+        "city": "Cologne",
+        "asn": 3320,
+        "longitude": 10,
+        "latitude": 50,
+        "network": "Deutsche Telekom AG",
+        "tags": [],
+        "resolvers": [
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "rawOutput": "",
+        "statusCode": 3,
+        "statusCodeName": "NXDOMAIN",
+        "resolver": "192.0.2.53",
+        "answers": [],
+        "timings": {
+          "total": 29
+        }
+      }
+    },
+    {
+      "probe": {
+        "continent": "EU",
+        "region": "Western Europe",
+        "country": "DE",
+        "state": null,
+        "city": "Bonn",
+        "asn": 3320,
+        "longitude": 10,
+        "latitude": 50,
+        "network": "Deutsche Telekom AG",
+        "tags": [],
+        "resolvers": [
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "rawOutput": "",
+        "statusCode": 3,
+        "statusCodeName": "NXDOMAIN",
+        "resolver": "192.0.2.53",
+        "answers": [],
+        "timings": {
+          "total": 32
+        }
+      }
+    },
+    {
+      "probe": {
+        "continent": "EU",
+        "region": "Western Europe",
+        "country": "DE",
+        "state": null,
+        "city": "Leipzig",
+        "asn": 3320,
+        "longitude": 10,
+        "latitude": 50,
+        "network": "Deutsche Telekom AG",
+        "tags": [],
+        "resolvers": [
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "rawOutput": "",
+        "statusCode": 3,
+        "statusCodeName": "NXDOMAIN",
+        "resolver": "192.0.2.53",
+        "answers": [],
+        "timings": {
+          "total": 35
+        }
+      }
+    },
+    {
+      "probe": {
+        "continent": "EU",
+        "region": "Western Europe",
+        "country": "DE",
+        "state": null,
+        "city": "Dresden",
+        "asn": 3320,
+        "longitude": 10,
+        "latitude": 50,
+        "network": "Deutsche Telekom AG",
+        "tags": [],
+        "resolvers": [
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "rawOutput": "",
+        "statusCode": 3,
+        "statusCodeName": "NXDOMAIN",
+        "resolver": "192.0.2.53",
+        "answers": [],
+        "timings": {
+          "total": 38
+        }
+      }
+    },
+    {
+      "probe": {
+        "continent": "EU",
+        "region": "Western Europe",
+        "country": "DE",
+        "state": null,
+        "city": "Frankfurt",
+        "asn": 24940,
+        "longitude": 10,
+        "latitude": 50,
+        "network": "Hetzner Online GmbH",
+        "tags": [],
+        "resolvers": [
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "rawOutput": "",
+        "statusCode": 0,
+        "statusCodeName": "NOERROR",
+        "resolver": "192.0.2.53",
+        "answers": [
+          {
+            "name": "example.com.",
+            "type": "A",
+            "ttl": 300,
+            "class": "IN",
+            "value": "192.0.2.1"
+          }
+        ],
+        "timings": {
+          "total": 5
+        }
+      }
+    },
+    {
+      "probe": {
+        "continent": "EU",
+        "region": "Western Europe",
+        "country": "DE",
+        "state": null,
+        "city": "Nuremberg",
+        "asn": 24940,
+        "longitude": 10,
+        "latitude": 50,
+        "network": "Hetzner Online GmbH",
+        "tags": [],
+        "resolvers": [
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "rawOutput": "",
+        "statusCode": 0,
+        "statusCodeName": "NOERROR",
+        "resolver": "192.0.2.53",
+        "answers": [
+          {
+            "name": "example.com.",
+            "type": "A",
+            "ttl": 300,
+            "class": "IN",
+            "value": "192.0.2.1"
+          },
+          {
+            "name": "example.com.",
+            "type": "A",
+            "ttl": 300,
+            "class": "IN",
+            "value": "192.0.2.2"
+          }
+        ],
+        "timings": {
+          "total": 45
+        }
+      }
+    },
+    {
+      "probe": {
+        "continent": "EU",
+        "region": "Western Europe",
+        "country": "DE",
+        "state": null,
+        "city": "Dusseldorf",
+        "asn": 3209,
+        "longitude": 10,
+        "latitude": 50,
+        "network": "Vodafone GmbH",
+        "tags": [],
+        "resolvers": [
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "rawOutput": "",
+        "statusCode": 0,
+        "statusCodeName": "NOERROR",
+        "resolver": "192.0.2.53",
+        "answers": [
+          {
+            "name": "example.com.",
+            "type": "A",
+            "ttl": 300,
+            "class": "IN",
+            "value": "192.0.2.1"
+          }
+        ],
+        "timings": {
+          "total": 85
+        }
+      }
+    },
+    {
+      "probe": {
+        "continent": "EU",
+        "region": "Western Europe",
+        "country": "DE",
+        "state": null,
+        "city": "Stuttgart",
+        "asn": 3209,
+        "longitude": 10,
+        "latitude": 50,
+        "network": "Vodafone GmbH",
+        "tags": [],
+        "resolvers": [
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "rawOutput": "",
+        "statusCode": 0,
+        "statusCodeName": "NOERROR",
+        "resolver": "192.0.2.53",
+        "answers": [
+          {
+            "name": "example.com.",
+            "type": "A",
+            "ttl": 300,
+            "class": "IN",
+            "value": "192.0.2.1"
+          },
+          {
+            "name": "example.com.",
+            "type": "A",
+            "ttl": 300,
+            "class": "IN",
+            "value": "192.0.2.2"
+          }
+        ],
+        "timings": {
+          "total": 125
+        }
+      }
+    },
+    {
+      "probe": {
+        "continent": "EU",
+        "region": "Western Europe",
+        "country": "DE",
+        "state": null,
+        "city": "Hanover",
+        "asn": 16276,
+        "longitude": 10,
+        "latitude": 50,
+        "network": "OVH SAS",
+        "tags": [],
+        "resolvers": [
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "rawOutput": "",
+        "statusCode": 0,
+        "statusCodeName": "NOERROR",
+        "resolver": "192.0.2.53",
+        "answers": [
+          {
+            "name": "example.com.",
+            "type": "A",
+            "ttl": 300,
+            "class": "IN",
+            "value": "192.0.2.1"
+          }
+        ],
+        "timings": {
+          "total": 165
+        }
+      }
+    },
+    {
+      "probe": {
+        "continent": "EU",
+        "region": "Western Europe",
+        "country": "DE",
+        "state": null,
+        "city": "Falkenstein",
+        "asn": 24940,
+        "longitude": 10,
+        "latitude": 50,
+        "network": "Hetzner Online GmbH",
+        "tags": [],
+        "resolvers": [
+          "private"
+        ]
+      },
+      "result": {
+        "status": "failed",
+        "failureSource": "resolver",
+        "rawOutput": ";; connection timed out; no servers could be reached"
+      }
+    }
+  ]
+}

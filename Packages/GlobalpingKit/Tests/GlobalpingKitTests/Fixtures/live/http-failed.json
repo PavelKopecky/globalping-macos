@@ -1,0 +1,53 @@
+{
+  "id": "2KPeUDwXHxKcEoWJi00021cfj",
+  "type": "http",
+  "status": "finished",
+  "createdAt": "2026-12-04T10:19:36.225Z",
+  "updatedAt": "2026-12-04T10:19:36.410Z",
+  "target": "does-not-exist-gp-macos.jsdelivr.net",
+  "probesCount": 1,
+  "results": [
+    {
+      "probe": {
+        "continent": "NA",
+        "region": "Northern America",
+        "country": "US",
+        "state": "NY",
+        "city": "Buffalo",
+        "asn": 36352,
+        "longitude": -78.88,
+        "latitude": 42.89,
+        "network": "HostPapa",
+        "tags": [
+          "datacenter-network",
+          "u-yanranxiaoxi"
+        ],
+        "resolvers": [
+          "private",
+          "private"
+        ]
+      },
+      "result": {
+        "status": "failed",
+        "failureSource": "target",
+        "resolvedAddress": null,
+        "headers": {},
+        "rawHeaders": null,
+        "rawBody": null,
+        "rawOutput": "queryA ENOTFOUND does-not-exist-gp-macos.jsdelivr.net",
+        "truncated": false,
+        "statusCode": null,
+        "statusCodeName": null,
+        "timings": {
+          "total": 58,
+          "dns": null,
+          "tcp": null,
+          "tls": null,
+          "firstByte": null,
+          "download": null
+        },
+        "tls": null
+      }
+    }
+  ]
+}

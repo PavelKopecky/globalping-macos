@@ -1,0 +1,1 @@
+globalping ping example.com --limit 1

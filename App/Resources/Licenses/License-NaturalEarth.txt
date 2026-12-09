@@ -1,0 +1,13 @@
+Natural Earth
+
+The result map's land outlines are Natural Earth's 1:50m country outlines
+(Admin 0 – Countries), by way of the world map of the globalping.io website.
+
+Natural Earth map data is in the public domain. It may be used for any
+purpose, modified and redistributed without permission; crediting its
+authors is not required.
+
+Made with Natural Earth. Free vector and raster map data at
+https://www.naturalearthdata.com
+
+Terms of use: https://www.naturalearthdata.com/about/terms-of-use/

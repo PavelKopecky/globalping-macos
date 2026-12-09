@@ -1,0 +1,105 @@
+{
+  "id": "2IqWC5bxqGyJVadmc00021cfj",
+  "type": "dns",
+  "status": "finished",
+  "createdAt": "2026-12-04T10:19:27.248Z",
+  "updatedAt": "2026-12-04T10:19:27.627Z",
+  "target": "jsdelivr.com",
+  "limit": 2,
+  "probesCount": 2,
+  "results": [
+    {
+      "probe": {
+        "continent": "SA",
+        "region": "South America",
+        "country": "BR",
+        "state": null,
+        "city": "Sao Paulo",
+        "asn": 20473,
+        "longitude": -46.79,
+        "latitude": -23.53,
+        "network": "The Constant Company",
+        "tags": [
+          "datacenter-network"
+        ],
+        "resolvers": [
+          "108.61.10.10",
+          "108.61.115.10",
+          "2001:19f0:300:1704::6",
+          "2001:19f0:6000:9f22::6"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "rawOutput": "; <<>> DiG 9.18.49-1~deb12u2-Debian <<>> -t A jsdelivr.com -p 53 -4 +timeout=5 +tries=2 +nofail +nocookie +nosplit +nsid\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 61193\n;; flags: qr rd ra; QUERY: 1, ANSWER: 2, AUTHORITY: 0, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232\n; NSID: 73 61 6f 2d 76 72 65 73 6f 6c 76 65 72 2d 33 2d 31 (\"sao-vresolver-3-1\")\n;; QUESTION SECTION:\n;jsdelivr.com.\t\t\tIN\tA\n\n;; ANSWER SECTION:\njsdelivr.com.\t\t300\tIN\tA\t104.21.8.91\njsdelivr.com.\t\t300\tIN\tA\t172.67.130.104\n\n;; Query time: 4 msec\n;; SERVER: 108.61.10.10#53(108.61.10.10) (UDP)\n;; WHEN: Fri Dec 04 10:19:27 UTC 2026\n;; MSG SIZE  rcvd: 94",
+        "statusCodeName": "NOERROR",
+        "statusCode": 0,
+        "answers": [
+          {
+            "name": "jsdelivr.com.",
+            "type": "A",
+            "ttl": 300,
+            "class": "IN",
+            "value": "104.21.8.91"
+          },
+          {
+            "name": "jsdelivr.com.",
+            "type": "A",
+            "ttl": 300,
+            "class": "IN",
+            "value": "172.67.130.104"
+          }
+        ],
+        "timings": {
+          "total": 4
+        },
+        "resolver": "108.61.10.10"
+      }
+    },
+    {
+      "probe": {
+        "continent": "AS",
+        "region": "Eastern Asia",
+        "country": "JP",
+        "state": null,
+        "city": "Tokyo",
+        "asn": 3258,
+        "longitude": 139.69,
+        "latitude": 35.69,
+        "network": "xTom",
+        "tags": [
+          "datacenter-network"
+        ],
+        "resolvers": [
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "rawOutput": "; <<>> DiG 9.18.49-1~deb12u2-Debian <<>> -t A jsdelivr.com -p 53 -4 +timeout=5 +tries=2 +nofail +nocookie +nosplit +nsid\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 42474\n;; flags: qr rd ra; QUERY: 1, ANSWER: 2, AUTHORITY: 0, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 65494\n; NSID: 34 33 64 31 66 30 37 36 37 36 39 66 34 35 34 61 61 35 30 64 36 63 32 33 65 65 36 61 39 35 38 35 2e 72 65 73 6f 6c 76 65 64 2e 73 79 73 74 65 6d 64 2e 69 6f (\"43d1f076769f454aa50d6c23ee6a9585.resolved.systemd.io\")\n;; QUESTION SECTION:\n;jsdelivr.com.\t\t\tIN\tA\n\n;; ANSWER SECTION:\njsdelivr.com.\t\t300\tIN\tA\t172.67.130.104\njsdelivr.com.\t\t300\tIN\tA\t104.21.8.91\n\n;; Query time: 10 msec\n;; SERVER: x.x.x.x#53(x.x.x.x) (UDP)\n;; WHEN: Fri Dec 04 10:19:27 UTC 2026\n;; MSG SIZE  rcvd: 129",
+        "statusCodeName": "NOERROR",
+        "statusCode": 0,
+        "answers": [
+          {
+            "name": "jsdelivr.com.",
+            "type": "A",
+            "ttl": 300,
+            "class": "IN",
+            "value": "172.67.130.104"
+          },
+          {
+            "name": "jsdelivr.com.",
+            "type": "A",
+            "ttl": 300,
+            "class": "IN",
+            "value": "104.21.8.91"
+          }
+        ],
+        "timings": {
+          "total": 10
+        },
+        "resolver": "private"
+      }
+    }
+  ]
+}

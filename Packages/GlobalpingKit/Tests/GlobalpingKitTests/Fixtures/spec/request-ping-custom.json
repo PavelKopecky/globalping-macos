@@ -1,0 +1,7 @@
+{
+  "type": "ping",
+  "target": "cdn.jsdelivr.net",
+  "measurementOptions": {
+    "packets": 6
+  }
+}

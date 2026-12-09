@@ -1,0 +1,503 @@
+{
+  "id": "breakdown-ping-example.com",
+  "type": "ping",
+  "status": "finished",
+  "createdAt": "2026-12-04T10:00:00.000Z",
+  "updatedAt": "2026-12-04T10:00:02.000Z",
+  "target": "example.com",
+  "probesCount": 11,
+  "results": [
+    {
+      "probe": {
+        "continent": "EU",
+        "region": "Western Europe",
+        "country": "DE",
+        "state": null,
+        "city": "Berlin",
+        "asn": 3320,
+        "longitude": 10,
+        "latitude": 50,
+        "network": "Deutsche Telekom AG",
+        "tags": [],
+        "resolvers": [
+          "private"
+        ]
+      },
+      "result": {
+        "status": "offline",
+        "rawOutput": "This probe is currently offline."
+      }
+    },
+    {
+      "probe": {
+        "continent": "EU",
+        "region": "Western Europe",
+        "country": "DE",
+        "state": null,
+        "city": "Frankfurt",
+        "asn": 24940,
+        "longitude": 10,
+        "latitude": 50,
+        "network": "Hetzner Online GmbH",
+        "tags": [],
+        "resolvers": [
+          "private"
+        ]
+      },
+      "result": {
+        "status": "offline",
+        "rawOutput": "This probe is currently offline."
+      }
+    },
+    {
+      "probe": {
+        "continent": "EU",
+        "region": "Western Europe",
+        "country": "FR",
+        "state": null,
+        "city": "Paris",
+        "asn": 16276,
+        "longitude": 10,
+        "latitude": 50,
+        "network": "OVH SAS",
+        "tags": [],
+        "resolvers": [
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "rawOutput": "",
+        "resolvedAddress": "192.0.2.1",
+        "resolvedHostname": "example.com",
+        "timings": [
+          {
+            "rtt": 50,
+            "ttl": 55
+          },
+          {
+            "rtt": 52,
+            "ttl": 55
+          },
+          {
+            "rtt": 51,
+            "ttl": 55
+          },
+          {
+            "rtt": 53,
+            "ttl": 55
+          }
+        ],
+        "stats": {
+          "min": 50,
+          "avg": 51.5,
+          "max": 53,
+          "total": 4,
+          "rcv": 4,
+          "drop": 0,
+          "loss": 0
+        }
+      }
+    },
+    {
+      "probe": {
+        "continent": "EU",
+        "region": "Western Europe",
+        "country": "NL",
+        "state": null,
+        "city": "Amsterdam",
+        "asn": 14061,
+        "longitude": 10,
+        "latitude": 50,
+        "network": "DigitalOcean, LLC",
+        "tags": [],
+        "resolvers": [
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "rawOutput": "",
+        "resolvedAddress": "192.0.2.1",
+        "resolvedHostname": "example.com",
+        "timings": [
+          {
+            "rtt": 70,
+            "ttl": 55
+          },
+          {
+            "rtt": 72,
+            "ttl": 55
+          },
+          {
+            "rtt": 71,
+            "ttl": 55
+          },
+          {
+            "rtt": 73,
+            "ttl": 55
+          }
+        ],
+        "stats": {
+          "min": 70,
+          "avg": 71.5,
+          "max": 73,
+          "total": 4,
+          "rcv": 4,
+          "drop": 0,
+          "loss": 0
+        }
+      }
+    },
+    {
+      "probe": {
+        "continent": "EU",
+        "region": "Western Europe",
+        "country": "PL",
+        "state": null,
+        "city": "Warsaw",
+        "asn": 5617,
+        "longitude": 10,
+        "latitude": 50,
+        "network": "Orange Polska Spolka Akcyjna",
+        "tags": [],
+        "resolvers": [
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "rawOutput": "",
+        "resolvedAddress": "192.0.2.1",
+        "resolvedHostname": "example.com",
+        "timings": [
+          {
+            "rtt": 90,
+            "ttl": 55
+          },
+          {
+            "rtt": 92,
+            "ttl": 55
+          },
+          {
+            "rtt": 91,
+            "ttl": 55
+          },
+          {
+            "rtt": 93,
+            "ttl": 55
+          }
+        ],
+        "stats": {
+          "min": 90,
+          "avg": 91.5,
+          "max": 93,
+          "total": 4,
+          "rcv": 4,
+          "drop": 0,
+          "loss": 0
+        }
+      }
+    },
+    {
+      "probe": {
+        "continent": "EU",
+        "region": "Western Europe",
+        "country": "GB",
+        "state": null,
+        "city": "London",
+        "asn": 1273,
+        "longitude": 10,
+        "latitude": 50,
+        "network": "Vodafone Limited",
+        "tags": [],
+        "resolvers": [
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "rawOutput": "",
+        "resolvedAddress": "192.0.2.1",
+        "resolvedHostname": "example.com",
+        "timings": [
+          {
+            "rtt": 110,
+            "ttl": 55
+          },
+          {
+            "rtt": 112,
+            "ttl": 55
+          },
+          {
+            "rtt": 111,
+            "ttl": 55
+          },
+          {
+            "rtt": 113,
+            "ttl": 55
+          }
+        ],
+        "stats": {
+          "min": 110,
+          "avg": 111.5,
+          "max": 113,
+          "total": 4,
+          "rcv": 4,
+          "drop": 0,
+          "loss": 0
+        }
+      }
+    },
+    {
+      "probe": {
+        "continent": "NA",
+        "region": "Northern America",
+        "country": "US",
+        "state": "NY",
+        "city": "New York",
+        "asn": 7922,
+        "longitude": 10,
+        "latitude": 50,
+        "network": "Comcast Cable Communications, LLC",
+        "tags": [],
+        "resolvers": [
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "rawOutput": "",
+        "resolvedAddress": "192.0.2.1",
+        "resolvedHostname": "example.com",
+        "timings": [
+          {
+            "rtt": 130,
+            "ttl": 55
+          },
+          {
+            "rtt": 132,
+            "ttl": 55
+          },
+          {
+            "rtt": 131,
+            "ttl": 55
+          },
+          {
+            "rtt": 133,
+            "ttl": 55
+          }
+        ],
+        "stats": {
+          "min": 130,
+          "avg": 131.5,
+          "max": 133,
+          "total": 4,
+          "rcv": 4,
+          "drop": 0,
+          "loss": 0
+        }
+      }
+    },
+    {
+      "probe": {
+        "continent": "NA",
+        "region": "Northern America",
+        "country": "US",
+        "state": "CA",
+        "city": "Los Angeles",
+        "asn": 13335,
+        "longitude": 10,
+        "latitude": 50,
+        "network": "Cloudflare, Inc.",
+        "tags": [],
+        "resolvers": [
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "rawOutput": "",
+        "resolvedAddress": "192.0.2.1",
+        "resolvedHostname": "example.com",
+        "timings": [
+          {
+            "rtt": 150,
+            "ttl": 55
+          },
+          {
+            "rtt": 152,
+            "ttl": 55
+          },
+          {
+            "rtt": 151,
+            "ttl": 55
+          },
+          {
+            "rtt": 153,
+            "ttl": 55
+          }
+        ],
+        "stats": {
+          "min": 150,
+          "avg": 151.5,
+          "max": 153,
+          "total": 4,
+          "rcv": 4,
+          "drop": 0,
+          "loss": 0
+        }
+      }
+    },
+    {
+      "probe": {
+        "continent": "NA",
+        "region": "Northern America",
+        "country": "CA",
+        "state": null,
+        "city": "Toronto",
+        "asn": 16276,
+        "longitude": 10,
+        "latitude": 50,
+        "network": "OVH SAS",
+        "tags": [],
+        "resolvers": [
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "rawOutput": "",
+        "resolvedAddress": "192.0.2.1",
+        "resolvedHostname": "example.com",
+        "timings": [
+          {
+            "rtt": 170,
+            "ttl": 55
+          },
+          {
+            "rtt": 172,
+            "ttl": 55
+          },
+          {
+            "rtt": 171,
+            "ttl": 55
+          },
+          {
+            "rtt": 173,
+            "ttl": 55
+          }
+        ],
+        "stats": {
+          "min": 170,
+          "avg": 171.5,
+          "max": 173,
+          "total": 4,
+          "rcv": 4,
+          "drop": 0,
+          "loss": 0
+        }
+      }
+    },
+    {
+      "probe": {
+        "continent": "NA",
+        "region": "Northern America",
+        "country": "US",
+        "state": "TX",
+        "city": "Dallas",
+        "asn": 63949,
+        "longitude": 10,
+        "latitude": 50,
+        "network": "Akamai Connected Cloud",
+        "tags": [],
+        "resolvers": [
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "rawOutput": "",
+        "resolvedAddress": "192.0.2.1",
+        "resolvedHostname": "example.com",
+        "timings": [
+          {
+            "rtt": 190,
+            "ttl": 55
+          },
+          {
+            "rtt": 192,
+            "ttl": 55
+          },
+          {
+            "rtt": 191,
+            "ttl": 55
+          },
+          {
+            "rtt": 193,
+            "ttl": 55
+          }
+        ],
+        "stats": {
+          "min": 190,
+          "avg": 191.5,
+          "max": 193,
+          "total": 4,
+          "rcv": 4,
+          "drop": 0,
+          "loss": 0
+        }
+      }
+    },
+    {
+      "probe": {
+        "continent": "NA",
+        "region": "Northern America",
+        "country": "US",
+        "state": "WA",
+        "city": "Seattle",
+        "asn": 16509,
+        "longitude": 10,
+        "latitude": 50,
+        "network": "Amazon.com, Inc.",
+        "tags": [],
+        "resolvers": [
+          "private"
+        ]
+      },
+      "result": {
+        "status": "finished",
+        "rawOutput": "",
+        "resolvedAddress": "192.0.2.1",
+        "resolvedHostname": "example.com",
+        "timings": [
+          {
+            "rtt": 210,
+            "ttl": 55
+          },
+          {
+            "rtt": 212,
+            "ttl": 55
+          },
+          {
+            "rtt": 211,
+            "ttl": 55
+          },
+          {
+            "rtt": 213,
+            "ttl": 55
+          }
+        ],
+        "stats": {
+          "min": 210,
+          "avg": 211.5,
+          "max": 213,
+          "total": 4,
+          "rcv": 4,
+          "drop": 0,
+          "loss": 0
+        }
+      }
+    }
+  ]
+}

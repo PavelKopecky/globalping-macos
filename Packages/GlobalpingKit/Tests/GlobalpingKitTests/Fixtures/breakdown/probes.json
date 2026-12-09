@@ -1,0 +1,222 @@
+[
+  {
+    "version": "0.40.0",
+    "location": {
+      "continent": "EU",
+      "region": "Western Europe",
+      "country": "DE",
+      "state": null,
+      "city": "Berlin",
+      "asn": 3320,
+      "longitude": 10,
+      "latitude": 50,
+      "network": "Deutsche Telekom AG"
+    },
+    "tags": [
+      "eyeball-network"
+    ],
+    "resolvers": [
+      "private"
+    ]
+  },
+  {
+    "version": "0.40.0",
+    "location": {
+      "continent": "EU",
+      "region": "Western Europe",
+      "country": "DE",
+      "state": null,
+      "city": "Frankfurt",
+      "asn": 16509,
+      "longitude": 10,
+      "latitude": 50,
+      "network": "Amazon.com, Inc."
+    },
+    "tags": [
+      "aws-eu-central-1",
+      "datacenter-network"
+    ],
+    "resolvers": [
+      "private"
+    ]
+  },
+  {
+    "version": "0.40.0",
+    "location": {
+      "continent": "EU",
+      "region": "Western Europe",
+      "country": "CH",
+      "state": null,
+      "city": "Zurich",
+      "asn": 13030,
+      "longitude": 10,
+      "latitude": 50,
+      "network": "Init7 (Switzerland) Ltd."
+    },
+    "tags": [
+      "eyeball-network",
+      "u-someone"
+    ],
+    "resolvers": [
+      "private"
+    ]
+  },
+  {
+    "version": "0.40.0",
+    "location": {
+      "continent": "SA",
+      "region": "South America",
+      "country": "BR",
+      "state": null,
+      "city": "Sao Paulo",
+      "asn": 20473,
+      "longitude": 10,
+      "latitude": 50,
+      "network": "Vultr"
+    },
+    "tags": [
+      "datacenter-network"
+    ],
+    "resolvers": [
+      "private"
+    ]
+  },
+  {
+    "version": "0.40.0",
+    "location": {
+      "continent": "NA",
+      "region": "Northern America",
+      "country": "US",
+      "state": "CA",
+      "city": "Los Angeles",
+      "asn": 13335,
+      "longitude": 10,
+      "latitude": 50,
+      "network": "Cloudflare, Inc."
+    },
+    "tags": [
+      "datacenter-network"
+    ],
+    "resolvers": [
+      "private"
+    ]
+  },
+  {
+    "version": "0.40.0",
+    "location": {
+      "continent": "NA",
+      "region": "Northern America",
+      "country": "US",
+      "state": "GA",
+      "city": "Atlanta",
+      "asn": 7922,
+      "longitude": 10,
+      "latitude": 50,
+      "network": "Comcast Cable Communications, LLC"
+    },
+    "tags": [
+      "eyeball-network"
+    ],
+    "resolvers": [
+      "private"
+    ]
+  },
+  {
+    "version": "0.40.0",
+    "location": {
+      "continent": "NA",
+      "region": "Northern America",
+      "country": "CA",
+      "state": null,
+      "city": "Toronto",
+      "asn": 16276,
+      "longitude": 10,
+      "latitude": 50,
+      "network": "OVH SAS"
+    },
+    "tags": [
+      "datacenter-network"
+    ],
+    "resolvers": [
+      "private"
+    ]
+  },
+  {
+    "version": "0.40.0",
+    "location": {
+      "continent": "AS",
+      "region": "Western Asia",
+      "country": "GE",
+      "state": null,
+      "city": "Tbilisi",
+      "asn": 16010,
+      "longitude": 10,
+      "latitude": 50,
+      "network": "Magticom Ltd."
+    },
+    "tags": [
+      "eyeball-network"
+    ],
+    "resolvers": [
+      "private"
+    ]
+  },
+  {
+    "version": "0.40.0",
+    "location": {
+      "continent": "AS",
+      "region": "Western Asia",
+      "country": "TR",
+      "state": null,
+      "city": "Istanbul",
+      "asn": 9121,
+      "longitude": 10,
+      "latitude": 50,
+      "network": "Turk Telekom"
+    },
+    "tags": [],
+    "resolvers": [
+      "private"
+    ]
+  },
+  {
+    "version": "0.40.0",
+    "location": {
+      "continent": "EU",
+      "region": "Eastern Europe",
+      "country": "CZ",
+      "state": null,
+      "city": "Prague",
+      "asn": 43037,
+      "longitude": 10,
+      "latitude": 50,
+      "network": "Seznam.cz, a.s."
+    },
+    "tags": [
+      "u-someone-else"
+    ],
+    "resolvers": [
+      "private"
+    ]
+  },
+  {
+    "version": "0.40.0",
+    "location": {
+      "continent": "NA",
+      "region": "Northern America",
+      "country": "US",
+      "state": "NJ",
+      "city": "Asbury",
+      "asn": 64500,
+      "longitude": 10,
+      "latitude": 50,
+      "network": "Example Networks"
+    },
+    "tags": [
+      "de-test"
+    ],
+    "resolvers": [
+      "private"
+    ]
+  }
+]

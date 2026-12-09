@@ -1,0 +1,1 @@
+globalping traceroute cdn.jsdelivr.net from Germany --limit 1

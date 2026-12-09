@@ -1,0 +1,1 @@
+globalping mtr cdn.jsdelivr.net from "North America" --limit 1

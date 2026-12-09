@@ -1,0 +1,185 @@
+import Foundation
+
+/// When a schedule's runs should alert. Every rule is off by default.
+public struct ScheduleAlertRules: Sendable, Hashable, Codable {
+	/// Which latencies the latency rule looks at.
+	public enum LatencyScope: String, Sendable, Hashable, Codable, CaseIterable {
+		/// The median of the probes' headline latencies.
+		case median
+		/// Every probe's headline latency.
+		case anyProbe
+	}
+
+	/// Alerts when the mean packet loss is above this percentage. Ping and MTR.
+	public var lossAbove: Double?
+	/// Alerts when the headline latency is above this many milliseconds.
+	public var latencyAbove: Double?
+	public var latencyScope: LatencyScope
+	/// Alerts when a probe got an HTTP status outside 200–299. HTTP.
+	public var httpStatusNotOK: Bool
+	/// Alerts when the DNS answers differ from the previous run's. DNS.
+	public var dnsAnswersChanged: Bool
+	/// Alerts when the run could not be created or finished, or a probe failed or was offline.
+	public var runFailed: Bool
+
+	public init(
+		lossAbove: Double? = nil,
+		latencyAbove: Double? = nil,
+		latencyScope: LatencyScope = .median,
+		httpStatusNotOK: Bool = false,
+		dnsAnswersChanged: Bool = false,
+		runFailed: Bool = false
+	) {
+		self.lossAbove = lossAbove
+		self.latencyAbove = latencyAbove
+		self.latencyScope = latencyScope
+		self.httpStatusNotOK = httpStatusNotOK
+		self.dnsAnswersChanged = dnsAnswersChanged
+		self.runFailed = runFailed
+	}
+
+	/// The rules that apply to `type`; the others are kept but never alert.
+	public func conditions(applyingTo type: MeasurementType) -> Set<ScheduleAlertCondition> {
+		var conditions: Set<ScheduleAlertCondition> = []
+
+		if lossAbove != nil, type.measuresPacketLoss {
+			conditions.insert(.loss)
+		}
+
+		if latencyAbove != nil {
+			conditions.insert(.latency)
+		}
+
+		if httpStatusNotOK, type == .http {
+			conditions.insert(.httpStatus)
+		}
+
+		if dnsAnswersChanged, type == .dns {
+			conditions.insert(.dnsAnswers)
+		}
+
+		if runFailed {
+			conditions.insert(.runFailed)
+		}
+
+		return conditions
+	}
+
+	/// The conditions a finished run meets. A comparison meets a condition when either target does.
+	///
+	/// - Parameter previousDnsAnswers: The DNS answers of the schedule's previous run (`ScheduleAlertRules.dnsAnswers(of:)`);
+	///   `nil` when there was none to compare with, which never counts as a change.
+	public func conditions(for run: MeasurementRun, previousDnsAnswers: [String]?) -> Set<ScheduleAlertCondition> {
+		let applying = conditions(applyingTo: run.type)
+		let targets = run.targets.indices.map { run.results(forTarget: $0) }
+		var met: Set<ScheduleAlertCondition> = []
+
+		if applying.contains(.loss), let lossAbove {
+			let exceeds = targets.contains { results in
+				ResultStatistics(results: results).averageLoss.map { $0 > lossAbove } ?? false
+			}
+
+			if exceeds {
+				met.insert(.loss)
+			}
+		}
+
+		if applying.contains(.latency), let latencyAbove {
+			let exceeds = targets.contains { results in
+				switch latencyScope {
+					case .median:
+						ResultStatistics(results: results).median.map { $0 > latencyAbove } ?? false
+					case .anyProbe:
+						results.contains { ResultSummary(result: $0.result).latency.map { $0 > latencyAbove } ?? false }
+				}
+			}
+
+			if exceeds {
+				met.insert(.latency)
+			}
+		}
+
+		if applying.contains(.httpStatus) {
+			let notOK = targets.joined().contains { probe in
+				ResultSummary(result: probe.result).httpStatusCode.map { !(200...299).contains($0) } ?? false
+			}
+
+			if notOK {
+				met.insert(.httpStatus)
+			}
+		}
+
+		if applying.contains(.dnsAnswers), let previousDnsAnswers, Self.dnsAnswers(of: run) != previousDnsAnswers {
+			met.insert(.dnsAnswers)
+		}
+
+		if applying.contains(.runFailed) {
+			let failed = !run.isFinished || targets.joined().contains { $0.result.status == .failed || $0.result.status == .offline }
+
+			if failed {
+				met.insert(.runFailed)
+			}
+		}
+
+		return met
+	}
+
+	/// The conditions a run meets that could not be created or followed to its end: only a failed run.
+	public func conditionsForFailedRun(of type: MeasurementType) -> Set<ScheduleAlertCondition> {
+		conditions(applyingTo: type).intersection([.runFailed])
+	}
+
+	/// The distinct answers of a DNS run's probes, as `TYPE value` sorted, each target's prefixed with its index
+	/// when comparing. TTLs are left out, since they count down between runs. Probes in different places can get
+	/// different answers, such as from a CDN, so the set is what all the probes got together.
+	public static func dnsAnswers(of run: MeasurementRun) -> [String] {
+		var answers: Set<String> = []
+
+		for index in run.targets.indices {
+			let prefix = run.isComparison ? "\(index) " : ""
+
+			for probe in run.results(forTarget: index) {
+				guard case .finished(.dns(let dns)) = probe.result, let response = dns.finalResponse else {
+					continue
+				}
+
+				for answer in response.answers {
+					answers.insert("\(prefix)\(answer.type) \(answer.value)")
+				}
+			}
+		}
+
+		return answers.sorted()
+	}
+}
+
+/// A rule a run met.
+public enum ScheduleAlertCondition: String, Sendable, Hashable, Codable, CaseIterable, Comparable {
+	case loss
+	case latency
+	case httpStatus
+	case dnsAnswers
+	case runFailed
+
+	public static func < (lhs: Self, rhs: Self) -> Bool {
+		allCases.firstIndex(of: lhs)! < allCases.firstIndex(of: rhs)!
+	}
+}
+
+/// A change of a schedule between alerting and not. Only these are notified, not every run that alerts.
+public enum ScheduleAlertTransition: Sendable, Hashable {
+	/// The schedule was fine and a run met these conditions.
+	case started(Set<ScheduleAlertCondition>)
+	/// The schedule was alerting and a run met none of its conditions.
+	case cleared
+
+	/// The transition from the conditions of the previous run to those of this one; `nil` when the schedule stays
+	/// fine or stays alerting, even on different conditions.
+	public init?(from previous: Set<ScheduleAlertCondition>, to current: Set<ScheduleAlertCondition>) {
+		switch (previous.isEmpty, current.isEmpty) {
+			case (true, false): self = .started(current)
+			case (false, true): self = .cleared
+			default: return nil
+		}
+	}
+}
