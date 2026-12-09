@@ -1,4 +1,6 @@
-# Globalping for Mac
+<p align="center">
+  <img src="docs/assets/banner.png" alt="Globalping for Mac" width="100%">
+</p>
 
 A native macOS app for [Globalping](https://globalping.io): run ping, traceroute, DNS, MTR and HTTP measurements from
 probes around the world, from the menu bar or a full window.
