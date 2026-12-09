@@ -19,7 +19,7 @@ struct GeneralSettings: View {
 				appearance.apply()
 			}
 
-			Toggle("Open at login", isOn: Binding(get: { openAtLogin.isEnabled }, set: openAtLogin.set))
+			Toggle("Open at login", isOn: Binding(get: { openAtLogin.isEnabled }, set: { openAtLogin.set($0) }))
 
 			if openAtLogin.status == .requiresApproval {
 				LabeledContent {
