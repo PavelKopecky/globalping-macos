@@ -2,9 +2,9 @@ import GlobalpingKit
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// The Share menu of a run's results: copy the link, the equivalent CLI command, the results as Markdown or every
-/// probe's raw output, save the measurements' JSON, or hand the link to a share service. The texts are made when
-/// chosen, from the run's latest results, as the globalping.io website makes them.
+/// The Share menu of a run's results: copy the link, the measurement IDs, the equivalent CLI command, the results as
+/// Markdown or every probe's raw output, save the measurements' JSON, or hand the link to a share service. The texts
+/// are made when chosen, from the run's latest results, as the globalping.io website makes them.
 struct ResultShareMenu: View {
 	let run: MeasurementRun
 	/// The probe rows in the table's order, for the raw output.
@@ -17,11 +17,16 @@ struct ResultShareMenu: View {
 
 	var body: some View {
 		let link = ResultText.websiteURL(of: run)
+		let measurementIDs = run.targets.compactMap(\.id)
 		let hasResults = run.targets.contains { $0.snapshot != nil }
 
 		GhostMenu(title: "Share", systemImage: "square.and.arrow.up", isIconOnly: isIconOnly, isCopied: isCopied, entries: [
 			.action("Copy Link", systemImage: "link", isEnabled: link != nil) {
 				link.map { copy($0.absoluteString) }
+			},
+			// A comparison has a measurement per target: one ID per line.
+			.action(measurementIDs.count > 1 ? "Copy Measurement IDs" : "Copy Measurement ID", systemImage: "number", isEnabled: !measurementIDs.isEmpty) {
+				copy(measurementIDs.joined(separator: "\n"))
 			},
 			.action("Copy CLI Command", systemImage: "terminal", isEnabled: hasResults) {
 				share.flatMap(\.cliCommand).map(copy)
