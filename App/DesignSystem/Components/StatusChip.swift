@@ -32,8 +32,11 @@ struct StatusChip: View {
 				.monospacedDigit()
 				.foregroundStyle(.gpTextSecondary)
 				.lineLimit(1)
-				// Counts roll as probes finish, as the stat strip's figures do.
+				// Counts roll as probes finish, as the stat strip's figures do. Other words cross-fade: rolling
+				// "Starting" into "0 of 10 probes" would morph unrelated letters into each other.
 				.gpNumericTransition()
+				.id(title.filter { !$0.isNumber })
+				.transition(.opacity)
 		}
 		.padding(.leading, 7)
 		.padding(.trailing, 9)
