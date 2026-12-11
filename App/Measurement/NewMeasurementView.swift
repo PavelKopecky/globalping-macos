@@ -23,22 +23,18 @@ struct NewMeasurementView: View {
 				.zIndex(1)
 				.padding(.bottom, Spacing.section)
 
+			// The first run's results take the placeholder's place.
 			Group {
 				if let runID = session.runID {
 					LiveResults(runID: runID)
-						.gpRevealTransition()
 				} else {
-					// Collapses while the results open under it, so the page's height changes in one movement.
 					ResultsPlaceholder(openRecord: openRecord) { session.rerun($0, onSameProbes: $1, from: .composer) }
-						.gpRevealTransition()
 				}
 			}
+			.gpReplacementTransition()
 		}
-		// For the whole page, so the composer card and the results below it move together. Only the results opening
-		// under the placeholder animates: a run replacing the one shown swaps in at once, as animating every figure,
-		// chart and row of the old results into the new ones would drop frames for nothing.
+		// For the whole page, so the composer card and the results below it move together.
 		.gpAnimation(Motion.reveal, value: session.failure(from: .composer))
-		.gpAnimation(Motion.reveal, value: session.runID == nil)
 		.task {
 			await service.loadProbes()
 		}
@@ -89,17 +85,21 @@ private struct LiveResults: View {
 	}
 
 	var body: some View {
-		if let run = session.run {
-			MeasurementResultsView(
-				run: run,
-				isRunning: session.isRunning,
-				comparisonFailure: session.comparisonFailure,
-				pollingFailure: session.pollingFailure,
-				record: records.first,
-				onStop: session.stop
-			)
-			// A new run starts with its own sort, open rows and chosen target.
-			.id(run.id)
+		// Takes the page's transition itself, so a run replacing the one shown swaps in at once rather than with it:
+		// animating every figure, chart and row of the old results into the new ones would drop frames for nothing.
+		VStack(spacing: 0) {
+			if let run = session.run {
+				MeasurementResultsView(
+					run: run,
+					isRunning: session.isRunning,
+					comparisonFailure: session.comparisonFailure,
+					pollingFailure: session.pollingFailure,
+					record: records.first,
+					onStop: session.stop
+				)
+				// A new run starts with its own sort, open rows and chosen target.
+				.id(run.id)
+			}
 		}
 	}
 }
@@ -111,9 +111,16 @@ private struct ResultsPlaceholder: View {
 	let openRecord: (UUID?) -> Void
 	let runAgain: (MeasurementRecord, _ onSameProbes: Bool) -> Void
 
-	@Query(.latestRecords(5)) private var recent: [MeasurementRecord]
+	private static let recentCount = 5
+
+	@Environment(MeasurementSession.self) private var session
+	/// One more than it shows, so it can leave out the run that replaces it, whose record arrives while it fades out,
+	/// and still show the same runs until it has gone.
+	@Query(.latestRecords(Self.recentCount + 1)) private var latest: [MeasurementRecord]
 
 	var body: some View {
+		let recent = Array(latest.lazy.filter { $0.id != session.runID }.prefix(Self.recentCount))
+
 		if recent.isEmpty {
 			Text("Results appear here. ⌘↩ to run.")
 				.font(.gpBody)
