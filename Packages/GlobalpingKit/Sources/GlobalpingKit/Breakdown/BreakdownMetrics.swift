@@ -92,7 +92,7 @@ enum SplitMetric: Sendable, Hashable {
 			case .dnsStatus: stats.dnsStatus.map { CategoryValue($0) }
 			case .zeroAnswers: stats.dnsAnswerCount.map { CategoryValue($0 == 0 ? "true" : "false") }
 			case .httpStatus: stats.httpStatus.map { CategoryValue($0) }
-			case .httpSize: stats.httpSize.map { CategoryValue($0.value) }
+			case .httpSize: stats.httpSize.map { CategoryValue($0.bytes) }
 		}
 	}
 }
@@ -129,7 +129,7 @@ extension BreakdownMetric {
 		}
 	}
 
-	func label(httpSizeMode: HttpBodySize.Mode) -> String {
+	func label(httpSizeMode: HttpSizeMode) -> String {
 		switch self {
 			case .latency: "Latency"
 			case .packetLoss: "Packet loss"
@@ -138,7 +138,7 @@ extension BreakdownMetric {
 			case .responsesWithoutAnswers: "Responses without answers"
 			case .queryTime: "Query time"
 			case .httpStatus: "HTTP status"
-			case .httpSize: httpSizeMode.label
+			case .httpSize: httpSizeMode.title
 			case .tlsErrors: "TLS errors"
 			case .responseTime: "Response time"
 		}
@@ -149,7 +149,7 @@ extension BreakdownMetric {
 		switch self {
 			case .dnsStatus: stats.dnsStatus.map { CategoryValue($0) }
 			case .httpStatus: stats.httpStatus.map { CategoryValue($0) }
-			case .httpSize: stats.httpSize.map { CategoryValue($0.text, number: Double($0.value)) }
+			case .httpSize: stats.httpSize.map { CategoryValue($0.text, number: Double($0.bytes)) }
 			case .failures: stats.failure.map { CategoryValue($0.text) }
 			default: nil
 		}
@@ -187,7 +187,7 @@ struct BreakdownSummarizer {
 
 	let groups: [BreakdownGroup]
 	let type: MeasurementType
-	let httpSizeMode: HttpBodySize.Mode
+	let httpSizeMode: HttpSizeMode
 
 	private struct NumericValues {
 		let metric: NumericMetric

@@ -1,0 +1,53 @@
+{
+	"mode": "bytes",
+	"title": "Bytes",
+	"sizes": [
+		[
+			{
+				"value": 9,
+				"text": "9 B"
+			},
+			{
+				"value": 36,
+				"text": "36 B"
+			},
+			{
+				"value": 9,
+				"text": "9 B"
+			},
+			{
+				"value": 9,
+				"text": "9 B"
+			},
+			{
+				"value": 9,
+				"text": "9 B"
+			},
+			null,
+			{
+				"value": 48,
+				"text": "48 B"
+			},
+			{
+				"value": 51,
+				"text": "51 B"
+			},
+			{
+				"value": 47,
+				"text": "47 B"
+			},
+			{
+				"value": 46,
+				"text": "46 B"
+			},
+			{
+				"value": 10000,
+				"text": "10000+ B"
+			},
+			{
+				"value": 51,
+				"text": "51 B"
+			}
+		]
+	]
+}

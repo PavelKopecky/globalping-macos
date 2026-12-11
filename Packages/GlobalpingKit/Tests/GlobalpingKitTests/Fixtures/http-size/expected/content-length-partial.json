@@ -1,0 +1,26 @@
+{
+	"mode": "content-length",
+	"title": "Content length",
+	"sizes": [
+		[
+			{
+				"value": 2452,
+				"text": "2452 B"
+			},
+			null,
+			{
+				"value": 2452,
+				"text": "2452 B"
+			},
+			{
+				"value": 2452,
+				"text": "2452 B"
+			},
+			null,
+			{
+				"value": 2452,
+				"text": "2452 B"
+			}
+		]
+	]
+}

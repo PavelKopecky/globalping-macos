@@ -1,0 +1,282 @@
+{
+	"id": "2IUgDhR1ha7cYW8NG00321TkH",
+	"type": "http",
+	"status": "finished",
+	"createdAt": "2026-11-10T14:25:39.724Z",
+	"updatedAt": "2026-11-10T14:25:41.054Z",
+	"target": "example.com",
+	"limit": 5,
+	"probesCount": 5,
+	"locations": [
+		{
+			"magic": "world"
+		}
+	],
+	"measurementOptions": {
+		"protocol": "HTTP",
+		"port": 80
+	},
+	"results": [
+		{
+			"probe": {
+				"continent": "EU",
+				"region": "Northern Europe",
+				"country": "FI",
+				"state": null,
+				"city": "Helsinki",
+				"asn": 24940,
+				"longitude": 24.94,
+				"latitude": 60.17,
+				"network": "Hetzner Online",
+				"tags": [
+					"datacenter-network",
+					"u-nicolae-critu-devhub"
+				],
+				"resolvers": [
+					"private"
+				]
+			},
+			"result": {
+				"status": "finished",
+				"resolvedAddress": "172.66.147.243",
+				"headers": {
+					"date": "Tue, 10 Nov 2026 14:25:39 GMT",
+					"content-type": "text/html; charset=utf-8",
+					"connection": "close",
+					"server": "cloudflare",
+					"last-modified": "Thu, 05 Nov 2026 21:17:41 GMT",
+					"allow": "GET, HEAD",
+					"cf-cache-status": "HIT",
+					"age": "51",
+					"content-encoding": "br",
+					"cf-ray": "a585ba4f98d75142-WAW",
+					"alt-svc": "h3=\":443\"; ma=86400"
+				},
+				"rawHeaders": "Date: Tue, 10 Nov 2026 14:25:39 GMT\nContent-Type: text/html; charset=utf-8\nConnection: close\nServer: cloudflare\nLast-Modified: Thu, 05 Nov 2026 21:17:41 GMT\nAllow: GET, HEAD\ncf-cache-status: HIT\nAge: 51\nContent-Encoding: br\nCF-RAY: a585ba4f98d75142-WAW\nalt-svc: h3=\":443\"; ma=86400",
+				"rawBody": null,
+				"rawOutput": "HTTP/1.1 200\nDate: Tue, 10 Nov 2026 14:25:39 GMT\nContent-Type: text/html; charset=utf-8\nConnection: close\nServer: cloudflare\nLast-Modified: Thu, 05 Nov 2026 21:17:41 GMT\nAllow: GET, HEAD\ncf-cache-status: HIT\nAge: 51\nContent-Encoding: br\nCF-RAY: a585ba4f98d75142-WAW\nalt-svc: h3=\":443\"; ma=86400",
+				"truncated": false,
+				"statusCode": 200,
+				"statusCodeName": "OK",
+				"timings": {
+					"total": 45,
+					"dns": 0,
+					"tcp": 19,
+					"tls": null,
+					"firstByte": 26,
+					"download": 0
+				},
+				"tls": null
+			}
+		},
+		{
+			"probe": {
+				"continent": "EU",
+				"region": "Western Europe",
+				"country": "DE",
+				"state": null,
+				"city": "Falkenstein",
+				"asn": 24940,
+				"longitude": 12.37,
+				"latitude": 50.48,
+				"network": "Hetzner Online",
+				"tags": [
+					"datacenter-network"
+				],
+				"resolvers": [
+					"private"
+				]
+			},
+			"result": {
+				"status": "finished",
+				"resolvedAddress": "104.20.23.154",
+				"headers": {
+					"date": "Tue, 10 Nov 2026 14:25:39 GMT",
+					"content-type": "text/html; charset=utf-8",
+					"connection": "close",
+					"server": "cloudflare",
+					"last-modified": "Thu, 05 Nov 2026 21:17:41 GMT",
+					"allow": "GET, HEAD",
+					"cf-cache-status": "HIT",
+					"age": "0",
+					"content-encoding": "br",
+					"cf-ray": "a585ba4f782da6e5-AMS",
+					"alt-svc": "h3=\":443\"; ma=86400"
+				},
+				"rawHeaders": "Date: Tue, 10 Nov 2026 14:25:39 GMT\nContent-Type: text/html; charset=utf-8\nConnection: close\nServer: cloudflare\nLast-Modified: Thu, 05 Nov 2026 21:17:41 GMT\nAllow: GET, HEAD\ncf-cache-status: HIT\nAge: 0\nContent-Encoding: br\nCF-RAY: a585ba4f782da6e5-AMS\nalt-svc: h3=\":443\"; ma=86400",
+				"rawBody": null,
+				"rawOutput": "HTTP/1.1 200\nDate: Tue, 10 Nov 2026 14:25:39 GMT\nContent-Type: text/html; charset=utf-8\nConnection: close\nServer: cloudflare\nLast-Modified: Thu, 05 Nov 2026 21:17:41 GMT\nAllow: GET, HEAD\ncf-cache-status: HIT\nAge: 0\nContent-Encoding: br\nCF-RAY: a585ba4f782da6e5-AMS\nalt-svc: h3=\":443\"; ma=86400",
+				"truncated": false,
+				"statusCode": 200,
+				"statusCodeName": "OK",
+				"timings": {
+					"total": 43,
+					"dns": 1,
+					"tcp": 13,
+					"tls": null,
+					"firstByte": 29,
+					"download": 0
+				},
+				"tls": null
+			}
+		},
+		{
+			"probe": {
+				"continent": "NA",
+				"region": "Northern America",
+				"country": "US",
+				"state": "NY",
+				"city": "Buffalo",
+				"asn": 36352,
+				"longitude": -78.88,
+				"latitude": 42.89,
+				"network": "HostPapa",
+				"tags": [
+					"datacenter-network"
+				],
+				"resolvers": [
+					"8.8.8.8",
+					"8.8.4.4"
+				]
+			},
+			"result": {
+				"status": "finished",
+				"resolvedAddress": "104.20.23.154",
+				"headers": {
+					"date": "Tue, 10 Nov 2026 14:25:39 GMT",
+					"content-type": "text/html; charset=utf-8",
+					"connection": "close",
+					"server": "cloudflare",
+					"last-modified": "Sun, 08 Nov 2026 18:05:34 GMT",
+					"allow": "GET, HEAD",
+					"cf-cache-status": "HIT",
+					"age": "9",
+					"content-encoding": "br",
+					"cf-ray": "a585ba500915a69c-ORD",
+					"alt-svc": "h3=\":443\"; ma=86400"
+				},
+				"rawHeaders": "Date: Tue, 10 Nov 2026 14:25:39 GMT\nContent-Type: text/html; charset=utf-8\nConnection: close\nServer: cloudflare\nLast-Modified: Sun, 08 Nov 2026 18:05:34 GMT\nAllow: GET, HEAD\ncf-cache-status: HIT\nAge: 9\nContent-Encoding: br\nCF-RAY: a585ba500915a69c-ORD\nalt-svc: h3=\":443\"; ma=86400",
+				"rawBody": null,
+				"rawOutput": "HTTP/1.1 200\nDate: Tue, 10 Nov 2026 14:25:39 GMT\nContent-Type: text/html; charset=utf-8\nConnection: close\nServer: cloudflare\nLast-Modified: Sun, 08 Nov 2026 18:05:34 GMT\nAllow: GET, HEAD\ncf-cache-status: HIT\nAge: 9\nContent-Encoding: br\nCF-RAY: a585ba500915a69c-ORD\nalt-svc: h3=\":443\"; ma=86400",
+				"truncated": false,
+				"statusCode": 200,
+				"statusCodeName": "OK",
+				"timings": {
+					"total": 64,
+					"dns": 20,
+					"tcp": 14,
+					"tls": null,
+					"firstByte": 30,
+					"download": 0
+				},
+				"tls": null
+			}
+		},
+		{
+			"probe": {
+				"continent": "EU",
+				"region": "Western Europe",
+				"country": "DE",
+				"state": null,
+				"city": "Nuremberg",
+				"asn": 24940,
+				"longitude": 11.08,
+				"latitude": 49.45,
+				"network": "Hetzner Online",
+				"tags": [
+					"datacenter-network",
+					"u-arnebr"
+				],
+				"resolvers": [
+					"private"
+				]
+			},
+			"result": {
+				"status": "finished",
+				"resolvedAddress": "104.20.23.154",
+				"headers": {
+					"date": "Tue, 10 Nov 2026 14:25:39 GMT",
+					"content-type": "text/html; charset=utf-8",
+					"connection": "close",
+					"server": "cloudflare",
+					"last-modified": "Thu, 05 Nov 2026 21:17:41 GMT",
+					"allow": "GET, HEAD",
+					"cf-cache-status": "HIT",
+					"age": "1943",
+					"content-encoding": "br",
+					"cf-ray": "a585ba4f9f74709b-CDG",
+					"alt-svc": "h3=\":443\"; ma=86400"
+				},
+				"rawHeaders": "Date: Tue, 10 Nov 2026 14:25:39 GMT\nContent-Type: text/html; charset=utf-8\nConnection: close\nServer: cloudflare\nLast-Modified: Thu, 05 Nov 2026 21:17:41 GMT\nAllow: GET, HEAD\ncf-cache-status: HIT\nAge: 1943\nContent-Encoding: br\nCF-RAY: a585ba4f9f74709b-CDG\nalt-svc: h3=\":443\"; ma=86400",
+				"rawBody": null,
+				"rawOutput": "HTTP/1.1 200\nDate: Tue, 10 Nov 2026 14:25:39 GMT\nContent-Type: text/html; charset=utf-8\nConnection: close\nServer: cloudflare\nLast-Modified: Thu, 05 Nov 2026 21:17:41 GMT\nAllow: GET, HEAD\ncf-cache-status: HIT\nAge: 1943\nContent-Encoding: br\nCF-RAY: a585ba4f9f74709b-CDG\nalt-svc: h3=\":443\"; ma=86400",
+				"truncated": false,
+				"statusCode": 200,
+				"statusCodeName": "OK",
+				"timings": {
+					"total": 51,
+					"dns": 6,
+					"tcp": 15,
+					"tls": null,
+					"firstByte": 28,
+					"download": 2
+				},
+				"tls": null
+			}
+		},
+		{
+			"probe": {
+				"continent": "EU",
+				"region": "Western Europe",
+				"country": "DE",
+				"state": null,
+				"city": "Nuremberg",
+				"asn": 197540,
+				"longitude": 11.08,
+				"latitude": 49.45,
+				"network": "netcup",
+				"tags": [
+					"datacenter-network",
+					"u-kukuhpe",
+					"u-kukuhpe:sandra-bullock"
+				],
+				"resolvers": [
+					"private",
+					"private"
+				]
+			},
+			"result": {
+				"status": "finished",
+				"resolvedAddress": "104.20.23.154",
+				"headers": {
+					"date": "Tue, 10 Nov 2026 14:25:39 GMT",
+					"content-type": "text/html; charset=utf-8",
+					"connection": "close",
+					"server": "cloudflare",
+					"last-modified": "Sun, 08 Nov 2026 18:05:34 GMT",
+					"allow": "GET, HEAD",
+					"cf-cache-status": "HIT",
+					"age": "5",
+					"content-encoding": "br",
+					"cf-ray": "a585ba4fa9be6e1d-FRA",
+					"alt-svc": "h3=\":443\"; ma=86400"
+				},
+				"rawHeaders": "Date: Tue, 10 Nov 2026 14:25:39 GMT\nContent-Type: text/html; charset=utf-8\nConnection: close\nServer: cloudflare\nLast-Modified: Sun, 08 Nov 2026 18:05:34 GMT\nAllow: GET, HEAD\ncf-cache-status: HIT\nAge: 5\nContent-Encoding: br\nCF-RAY: a585ba4fa9be6e1d-FRA\nalt-svc: h3=\":443\"; ma=86400",
+				"rawBody": null,
+				"rawOutput": "HTTP/1.1 200\nDate: Tue, 10 Nov 2026 14:25:39 GMT\nContent-Type: text/html; charset=utf-8\nConnection: close\nServer: cloudflare\nLast-Modified: Sun, 08 Nov 2026 18:05:34 GMT\nAllow: GET, HEAD\ncf-cache-status: HIT\nAge: 5\nContent-Encoding: br\nCF-RAY: a585ba4fa9be6e1d-FRA\nalt-svc: h3=\":443\"; ma=86400",
+				"truncated": false,
+				"statusCode": 200,
+				"statusCodeName": "OK",
+				"timings": {
+					"total": 52,
+					"dns": 34,
+					"tcp": 4,
+					"tls": null,
+					"firstByte": 12,
+					"download": 2
+				},
+				"tls": null
+			}
+		}
+	]
+}

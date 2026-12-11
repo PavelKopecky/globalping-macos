@@ -1,0 +1,44 @@
+{
+	"mode": "content-length",
+	"title": "Content length",
+	"sizes": [
+		[
+			{
+				"value": 512,
+				"text": "512 B"
+			},
+			{
+				"value": 512,
+				"text": "512 B"
+			},
+			{
+				"value": 1024,
+				"text": "1024 B"
+			},
+			{
+				"value": 2048,
+				"text": "2048 B"
+			},
+			{
+				"value": 4096,
+				"text": "4096 B"
+			},
+			null,
+			{
+				"value": 2048,
+				"text": "2048 B"
+			},
+			null,
+			null,
+			{
+				"value": 8192,
+				"text": "8192 B"
+			},
+			null,
+			{
+				"value": 512,
+				"text": "512 B"
+			}
+		]
+	]
+}

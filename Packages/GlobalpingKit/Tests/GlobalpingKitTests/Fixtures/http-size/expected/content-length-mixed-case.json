@@ -1,0 +1,18 @@
+{
+	"mode": "content-length",
+	"title": "Content length",
+	"sizes": [
+		[
+			{
+				"value": 1256,
+				"text": "1256 B"
+			},
+			{
+				"value": 0,
+				"text": "0 B"
+			},
+			null,
+			null
+		]
+	]
+}

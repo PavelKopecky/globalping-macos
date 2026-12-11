@@ -1,0 +1,21 @@
+{
+	"mode": "bytes",
+	"title": "Bytes",
+	"sizes": [
+		[
+			{
+				"value": 10,
+				"text": "10 B"
+			},
+			null,
+			{
+				"value": 3,
+				"text": "3 B"
+			},
+			{
+				"value": 7,
+				"text": "7 B"
+			}
+		]
+	]
+}

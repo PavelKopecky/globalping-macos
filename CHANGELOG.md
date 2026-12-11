@@ -6,9 +6,9 @@ The first release of Globalping for Mac.
 
 - **New Measurement.** Run ping, traceroute, DNS, MTR and HTTP measurements from probes worldwide, with the
   website's location field, and follow the results live: a map whose probes show their result on hover, a per-location
-  breakdown and a probe table laid out as on the website, each probe's details and raw output. Stop a run from the Run
-  button, or run the form again on the latest run's probes. Share a result as a link, its measurement ID, a CLI
-  command or Markdown, or save its JSON.
+  breakdown and a probe table laid out as on the website, with each probe's resolved address and, for HTTP, the
+  response size, and each probe's details and raw output. Stop a run from the Run button, or run the form again on the
+  latest run's probes. Share a result as a link, its measurement ID, a CLI command or Markdown, or save its JSON.
 - **History.** Every run is kept on this Mac, with search, a source filter, pinning, undoable deletion, export and
   sharing; choose how long runs are kept in Settings. Tag a run or a schedule with coloured tags picked from those in
   use, and add a note, right under its header, while it runs or later. Run a kept measurement again from the same

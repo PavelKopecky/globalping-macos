@@ -1,60 +1,48 @@
 import GlobalpingKit
 import SwiftUI
 
-/// The expanded result of one probe for one target: a strip of the facts the table row doesn't show, the type's own
-/// and `extraFacts`, with `accessory` at its trailing end, then the type's sections. Without facts the accessory
-/// stands beside the sections. A failed test shows its raw output, after the reason with `showsReason`, for a
-/// compared target whose row has no room for it.
-struct ProbeResultDetail<Accessory: View>: View {
+/// The expanded result of one probe for one target: a strip of the facts the table row doesn't show, `extraFacts`
+/// first and then the type's own, over the type's sections. It draws no surface and no padding: the open row it sits
+/// in does. A failed test shows its raw output, after the reason with `showsReason`, for a compared target whose row
+/// has no room for it.
+struct ProbeResultDetail: View {
 	let result: TestResult?
 	let type: MeasurementType
-	/// Facts to show after the type's own, such as the figures of the columns the table has no room for.
+	/// Facts to show before the type's own, such as the figures of the columns the table has no room for.
 	var extraFacts: [DetailFact] = []
 	var showsReason = false
-	@ViewBuilder var accessory: Accessory
 
 	private var facts: [DetailFact] {
 		let typeFacts: [DetailFact] = switch result {
-			case .finished(.ping(let ping)): PingResultDetail.facts(of: ping)
+			case .finished(.ping(let ping)): Self.facts(of: ping)
+			case .finished(.traceroute(let traceroute)): DetailFact.resolvedTarget(address: traceroute.resolvedAddress, hostname: traceroute.resolvedHostname)
+			case .finished(.mtr(let mtr)): DetailFact.resolvedTarget(address: mtr.resolvedAddress, hostname: mtr.resolvedHostname)
 			case .finished(.dns(let dns)): DnsResultDetail.facts(of: dns)
 			case .finished(.http(let http)): HttpResultDetail.facts(of: http)
 			default: []
 		}
 
-		return typeFacts + extraFacts
+		return extraFacts + typeFacts
 	}
 
 	var body: some View {
 		let facts = facts
 
-		if facts.isEmpty {
-			HStack(alignment: .top, spacing: Spacing.medium) {
-				DetailSections {
-					sections
-				}
-				.frame(maxWidth: .infinity, alignment: .leading)
-
-				accessory
+		DetailSections {
+			if !facts.isEmpty {
+				DetailFactStrip(facts: facts)
 			}
-		} else {
-			DetailSections {
-				HStack(alignment: .top, spacing: Spacing.medium) {
-					DetailFactStrip(facts: facts)
-						.frame(maxWidth: .infinity, alignment: .leading)
 
-					accessory
-				}
-
-				sections
-			}
+			sections
 		}
 	}
 
 	@ViewBuilder
 	private var sections: some View {
 		switch result {
-			case .finished(.ping(let ping)):
-				PingResultDetail(result: ping)
+			case .finished(.ping):
+				// Its facts say it all; the row's graph charts the packets.
+				EmptyView()
 			case .finished(.traceroute(let traceroute)):
 				RouteHopTable(hops: traceroute.routeHops, type: type)
 			case .finished(.mtr(let mtr)):
@@ -86,54 +74,28 @@ struct ProbeResultDetail<Accessory: View>: View {
 		}
 	}
 
-	private func note(_ text: String) -> some View {
-		Text(text)
-			.font(.gpBody)
-			.foregroundStyle(.gpTextSecondary)
-	}
-}
-
-extension ProbeResultDetail where Accessory == EmptyView {
-	init(result: TestResult?, type: MeasurementType, extraFacts: [DetailFact] = [], showsReason: Bool = false) {
-		self.init(result: result, type: type, extraFacts: extraFacts, showsReason: showsReason) {
-			EmptyView()
-		}
-	}
-}
-
-/// A ping result's section: the per-packet round-trip times across the detail. The table row shows the figures.
-private struct PingResultDetail: View {
-	let result: PingResult
-
-	/// What the table row doesn't show: where the target resolved to, the packets' TTL and how many came back.
-	static func facts(of result: PingResult) -> [DetailFact] {
-		var facts: [DetailFact] = []
-
-		if let address = result.resolvedAddress {
-			facts.append(DetailFact("Address", address))
-		}
-
-		if let hostname = result.resolvedHostname, hostname != result.resolvedAddress {
-			facts.append(DetailFact("Hostname", hostname))
-		}
+	/// Where the target resolved to, the packets' TTL, how many came back and every packet's round-trip time, as
+	/// ping printed it, or `Lost`.
+	private static func facts(of result: PingResult) -> [DetailFact] {
+		var facts = DetailFact.resolvedTarget(address: result.resolvedAddress, hostname: result.resolvedHostname)
 
 		if let ttl = result.timings.first?.ttl {
 			facts.append(DetailFact("TTL", "\(ttl)"))
 		}
 
-		facts.append(DetailFact("Received", "\(result.stats.rcv) of \(result.stats.total)"))
+		facts.append(DetailFact("Received", "\(result.stats.rcv) of \(result.stats.total)", isProblem: result.stats.rcv < result.stats.total))
+
+		if !result.packetRTTs.isEmpty {
+			facts.append(DetailFact("Packets ms", result.packetRTTs.map { $0?.formattedPacketRTT ?? "Lost" }.joined(separator: " · ")))
+		}
 
 		return facts
 	}
 
-	var body: some View {
-		VStack(alignment: .leading, spacing: Spacing.small) {
-			DetailHeading("Packets")
-
-			RTTSparkline(rtts: result.packetRTTs)
-				.frame(maxWidth: .infinity)
-				.frame(height: 56)
-		}
+	private func note(_ text: String) -> some View {
+		Text(text)
+			.font(.gpBody)
+			.foregroundStyle(.gpTextSecondary)
 	}
 }
 
@@ -152,6 +114,21 @@ struct DetailFact: Identifiable {
 		self.label = label
 		self.value = value
 		self.isProblem = isProblem
+	}
+
+	/// Where the target resolved to: its address and, when it says something else, its hostname.
+	static func resolvedTarget(address: String?, hostname: String?) -> [DetailFact] {
+		var facts: [DetailFact] = []
+
+		if let address {
+			facts.append(DetailFact("Address", address))
+		}
+
+		if let hostname, hostname != address {
+			facts.append(DetailFact("Hostname", hostname))
+		}
+
+		return facts
 	}
 }
 
@@ -238,53 +215,76 @@ private struct FactFlowLayout: Layout {
 	}
 }
 
-/// The parts of a probe's detail, one under the other, `Spacing.large` apart with a hairline between them. Every
-/// view of the content is a part, including those of a type's detail view whose body lists several.
+/// The parts of a probe's detail, one under the other, `Spacing.card` apart. Every view of the content is a part,
+/// including those of a type's detail view whose body lists several.
 struct DetailSections<Content: View>: View {
 	@ViewBuilder var content: Content
 
 	var body: some View {
-		Group(subviews: content) { sections in
-			VStack(alignment: .leading, spacing: Spacing.large) {
-				ForEach(sections) { section in
-					if section.id != sections.first?.id {
-						Hairline(.rule)
-					}
-
-					section
-				}
-			}
+		VStack(alignment: .leading, spacing: Spacing.card) {
+			content
 		}
 	}
 }
 
-/// The heading of a part of a probe's detail.
+/// The heading of a part of a probe's detail, optionally followed on its baseline by a summary, such as how many
+/// packets came back, with a red dot before it when the summary reports a problem.
 struct DetailHeading: View {
 	let title: String
+	var summary: String?
+	var isProblem = false
 
-	init(_ title: String) {
+	init(_ title: String, summary: String? = nil, isProblem: Bool = false) {
 		self.title = title
+		self.summary = summary
+		self.isProblem = isProblem
 	}
 
 	var body: some View {
-		Text(title)
-			.font(.gpColumnHeader)
-			.foregroundStyle(.gpTextTertiary)
-			.accessibilityAddTraits(.isHeader)
+		HStack(alignment: .firstTextBaseline, spacing: 0) {
+			Text(title)
+				.font(.gpBodySemibold)
+				.foregroundStyle(.gpTextPrimary)
+
+			if let summary {
+				if isProblem {
+					FailureDot()
+						// Centred on the summary's digits rather than standing on its baseline.
+						.alignmentGuide(.firstTextBaseline) { $0[.bottom] + 1.5 }
+						.padding(.leading, Spacing.small)
+				}
+
+				Text(summary)
+					.font(.gpCaption)
+					.foregroundStyle(.gpTextSecondary)
+					.padding(.leading, isProblem ? Spacing.iconGap : Spacing.small)
+			}
+		}
+		// Read as "Packets, 3 of 3 received".
+		.accessibilityElement(children: .combine)
+		.accessibilityAddTraits(.isHeader)
 	}
 }
 
 /// A named value in a grid of a probe's detail.
 struct DetailRow: View {
+	enum Style {
+		/// Body text over up to three lines.
+		case regular
+		/// Body text over as many lines as it needs, such as a list of names.
+		case wrapping
+		/// Smaller monospaced text over as many lines as it needs, for long values such as a fingerprint.
+		case compact
+	}
+
 	let title: String
 	let value: String
-	/// A smaller monospaced value that wraps as often as it needs, for long values such as a fingerprint.
-	var isCompact = false
+	var style = Style.regular
 
-	init(_ title: String, _ value: String, isCompact: Bool = false) {
+	init(_ title: String, _ value: String, style: Style = .regular) {
 		self.title = title
 		self.value = value
-		self.isCompact = isCompact
+		self.style = style
 	}
 
 	var body: some View {
@@ -295,10 +295,10 @@ struct DetailRow: View {
 				.fixedSize()
 
 			Text(value)
-				.font(isCompact ? .system(size: 11, design: .monospaced) : .gpBody)
+				.font(style == .compact ? .system(size: 11, design: .monospaced) : .gpBody)
 				.monospacedDigit()
 				.foregroundStyle(.gpTextPrimary)
-				.lineLimit(isCompact ? nil : 3)
+				.lineLimit(style == .regular ? 3 : nil)
 				.fixedSize(horizontal: false, vertical: true)
 		}
 	}

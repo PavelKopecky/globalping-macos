@@ -1,0 +1,430 @@
+{
+	"id": "2hRVAM6DrasC6gNKC00321WNQ",
+	"type": "http",
+	"status": "finished",
+	"createdAt": "2026-11-17T15:00:40.623Z",
+	"updatedAt": "2026-11-17T15:00:43.294Z",
+	"target": "kolarik.sk",
+	"limit": 6,
+	"probesCount": 6,
+	"locations": [
+		{
+			"magic": "World"
+		}
+	],
+	"measurementOptions": {
+		"port": 443
+	},
+	"results": [
+		{
+			"probe": {
+				"continent": "EU",
+				"region": "Western Europe",
+				"country": "FR",
+				"state": null,
+				"city": "Lauterbourg",
+				"asn": 51167,
+				"longitude": 8.18,
+				"latitude": 48.98,
+				"network": "Contabo",
+				"tags": [
+					"datacenter-network",
+					"u-itsakt"
+				],
+				"resolvers": [
+					"private"
+				]
+			},
+			"result": {
+				"status": "finished",
+				"resolvedAddress": "92.240.253.31",
+				"headers": {
+					"date": "Tue, 17 Nov 2026 15:00:40 GMT",
+					"last-modified": "Thu, 22 Oct 2015 21:38:39 GMT",
+					"accept-ranges": "bytes",
+					"content-length": "2452",
+					"content-type": "text/html",
+					"x-bver": "v2",
+					"connection": "close"
+				},
+				"rawHeaders": "date: Tue, 17 Nov 2026 15:00:40 GMT\nlast-modified: Thu, 22 Oct 2015 21:38:39 GMT\naccept-ranges: bytes\ncontent-length: 2452\ncontent-type: text/html\nx-bver: v2\nconnection: close",
+				"rawBody": null,
+				"rawOutput": "HTTP/1.1 200\ndate: Tue, 17 Nov 2026 15:00:40 GMT\nlast-modified: Thu, 22 Oct 2015 21:38:39 GMT\naccept-ranges: bytes\ncontent-length: 2452\ncontent-type: text/html\nx-bver: v2\nconnection: close",
+				"truncated": false,
+				"statusCode": 200,
+				"statusCodeName": "OK",
+				"timings": {
+					"total": 115,
+					"dns": 27,
+					"tcp": 19,
+					"tls": 48,
+					"firstByte": 21,
+					"download": 0
+				},
+				"tls": {
+					"authorized": true,
+					"protocol": "TLSv1.2",
+					"cipherName": "ECDHE-ECDSA-AES256-GCM-SHA384",
+					"createdAt": "2026-09-09T21:53:38.000Z",
+					"expiresAt": "2026-12-08T21:53:37.000Z",
+					"issuer": {
+						"C": "US",
+						"O": "Let's Encrypt",
+						"CN": "YE1"
+					},
+					"subject": {
+						"CN": "www.kolarik.sk",
+						"alt": "DNS:eha.kolarik.sk, DNS:kolarik.sk, DNS:www.eha.kolarik.sk, DNS:www.kolarik.sk"
+					},
+					"keyType": "EC",
+					"keyBits": 384,
+					"serialNumber": "06:5D:1E:5B:4B:E1:FE:3D:D4:C4:12:2E:E8:59:1D:07:72:31",
+					"fingerprint256": "0D:F6:8D:65:A7:A8:66:F3:53:EB:4E:24:6B:AE:F5:D5:EC:26:5D:20:BC:43:3D:CC:DA:08:C9:65:98:87:CA:FA",
+					"publicKey": "04:26:B7:01:33:E8:3C:15:71:51:89:95:C5:0A:C6:9C:65:7F:16:31:99:D1:47:95:B9:E7:39:A3:2D:27:E7:C1:E8:6C:A1:CF:03:78:A5:D5:6A:B5:58:A9:0A:E4:5D:41:6C:64:AF:D7:05:B3:59:77:71:08:1D:5F:A7:BE:AB:E8:41:64:00:CE:08:54:6E:44:C2:61:E6:FE:E6:33:56:A1:BA:5C:6E:72:48:E4:D5:E5:82:DC:9D:02:46:F6:DD:82:95"
+				}
+			}
+		},
+		{
+			"probe": {
+				"continent": "EU",
+				"region": "Western Europe",
+				"country": "FR",
+				"state": null,
+				"city": "Roubaix",
+				"asn": 16276,
+				"longitude": 3.17,
+				"latitude": 50.69,
+				"network": "OVH",
+				"tags": [
+					"datacenter-network",
+					"u-elvis1"
+				],
+				"resolvers": [
+					"private"
+				]
+			},
+			"result": {
+				"status": "finished",
+				"resolvedAddress": "92.240.253.31",
+				"headers": {
+					"date": "Tue, 17 Nov 2026 15:00:40 GMT",
+					"content-type": "text/html",
+					"accept-ranges": "bytes",
+					"x-scaned": "True",
+					"x-bver": "v2",
+					"connection": "close"
+				},
+				"rawHeaders": "date: Tue, 17 Nov 2026 15:00:40 GMT\ncontent-type: text/html\naccept-ranges: bytes\nx-scaned: True\nx-bver: v2\nconnection: close",
+				"rawBody": null,
+				"rawOutput": "HTTP/1.1 200\ndate: Tue, 17 Nov 2026 15:00:40 GMT\ncontent-type: text/html\naccept-ranges: bytes\nx-scaned: True\nx-bver: v2\nconnection: close",
+				"truncated": false,
+				"statusCode": 200,
+				"statusCodeName": "OK",
+				"timings": {
+					"total": 279,
+					"dns": 144,
+					"tcp": 25,
+					"tls": 76,
+					"firstByte": 34,
+					"download": 0
+				},
+				"tls": {
+					"authorized": true,
+					"protocol": "TLSv1.2",
+					"cipherName": "ECDHE-ECDSA-AES256-GCM-SHA384",
+					"createdAt": "2026-09-09T21:53:38.000Z",
+					"expiresAt": "2026-12-08T21:53:37.000Z",
+					"issuer": {
+						"C": "US",
+						"O": "Let's Encrypt",
+						"CN": "YE1"
+					},
+					"subject": {
+						"CN": "www.kolarik.sk",
+						"alt": "DNS:eha.kolarik.sk, DNS:kolarik.sk, DNS:www.eha.kolarik.sk, DNS:www.kolarik.sk"
+					},
+					"keyType": "EC",
+					"keyBits": 384,
+					"serialNumber": "06:5D:1E:5B:4B:E1:FE:3D:D4:C4:12:2E:E8:59:1D:07:72:31",
+					"fingerprint256": "0D:F6:8D:65:A7:A8:66:F3:53:EB:4E:24:6B:AE:F5:D5:EC:26:5D:20:BC:43:3D:CC:DA:08:C9:65:98:87:CA:FA",
+					"publicKey": "04:26:B7:01:33:E8:3C:15:71:51:89:95:C5:0A:C6:9C:65:7F:16:31:99:D1:47:95:B9:E7:39:A3:2D:27:E7:C1:E8:6C:A1:CF:03:78:A5:D5:6A:B5:58:A9:0A:E4:5D:41:6C:64:AF:D7:05:B3:59:77:71:08:1D:5F:A7:BE:AB:E8:41:64:00:CE:08:54:6E:44:C2:61:E6:FE:E6:33:56:A1:BA:5C:6E:72:48:E4:D5:E5:82:DC:9D:02:46:F6:DD:82:95"
+				}
+			}
+		},
+		{
+			"probe": {
+				"continent": "AS",
+				"region": "Eastern Asia",
+				"country": "JP",
+				"state": null,
+				"city": "Tokyo",
+				"asn": 3258,
+				"longitude": 139.69,
+				"latitude": 35.69,
+				"network": "xTom",
+				"tags": [
+					"datacenter-network",
+					"u-kukuhpe",
+					"u-kukuhpe:olivia-munn"
+				],
+				"resolvers": [
+					"private",
+					"private"
+				]
+			},
+			"result": {
+				"status": "finished",
+				"resolvedAddress": "92.240.253.31",
+				"headers": {
+					"date": "Tue, 17 Nov 2026 15:00:41 GMT",
+					"last-modified": "Thu, 22 Oct 2015 21:38:39 GMT",
+					"accept-ranges": "bytes",
+					"content-length": "2452",
+					"content-type": "text/html",
+					"x-bver": "v2",
+					"connection": "close"
+				},
+				"rawHeaders": "date: Tue, 17 Nov 2026 15:00:41 GMT\nlast-modified: Thu, 22 Oct 2015 21:38:39 GMT\naccept-ranges: bytes\ncontent-length: 2452\ncontent-type: text/html\nx-bver: v2\nconnection: close",
+				"rawBody": null,
+				"rawOutput": "HTTP/1.1 200\ndate: Tue, 17 Nov 2026 15:00:41 GMT\nlast-modified: Thu, 22 Oct 2015 21:38:39 GMT\naccept-ranges: bytes\ncontent-length: 2452\ncontent-type: text/html\nx-bver: v2\nconnection: close",
+				"truncated": false,
+				"statusCode": 200,
+				"statusCodeName": "OK",
+				"timings": {
+					"total": 1096,
+					"dns": 213,
+					"tcp": 217,
+					"tls": 446,
+					"firstByte": 220,
+					"download": 0
+				},
+				"tls": {
+					"authorized": true,
+					"protocol": "TLSv1.2",
+					"cipherName": "ECDHE-ECDSA-AES256-GCM-SHA384",
+					"createdAt": "2026-09-09T21:53:38.000Z",
+					"expiresAt": "2026-12-08T21:53:37.000Z",
+					"issuer": {
+						"C": "US",
+						"O": "Let's Encrypt",
+						"CN": "YE1"
+					},
+					"subject": {
+						"CN": "www.kolarik.sk",
+						"alt": "DNS:eha.kolarik.sk, DNS:kolarik.sk, DNS:www.eha.kolarik.sk, DNS:www.kolarik.sk"
+					},
+					"keyType": "EC",
+					"keyBits": 384,
+					"serialNumber": "06:5D:1E:5B:4B:E1:FE:3D:D4:C4:12:2E:E8:59:1D:07:72:31",
+					"fingerprint256": "0D:F6:8D:65:A7:A8:66:F3:53:EB:4E:24:6B:AE:F5:D5:EC:26:5D:20:BC:43:3D:CC:DA:08:C9:65:98:87:CA:FA",
+					"publicKey": "04:26:B7:01:33:E8:3C:15:71:51:89:95:C5:0A:C6:9C:65:7F:16:31:99:D1:47:95:B9:E7:39:A3:2D:27:E7:C1:E8:6C:A1:CF:03:78:A5:D5:6A:B5:58:A9:0A:E4:5D:41:6C:64:AF:D7:05:B3:59:77:71:08:1D:5F:A7:BE:AB:E8:41:64:00:CE:08:54:6E:44:C2:61:E6:FE:E6:33:56:A1:BA:5C:6E:72:48:E4:D5:E5:82:DC:9D:02:46:F6:DD:82:95"
+				}
+			}
+		},
+		{
+			"probe": {
+				"continent": "NA",
+				"region": "Northern America",
+				"country": "US",
+				"state": "CA",
+				"city": "Los Angeles",
+				"asn": 36352,
+				"longitude": -118.24,
+				"latitude": 34.05,
+				"network": "HostPapa",
+				"tags": [
+					"datacenter-network",
+					"u-gbzret4d"
+				],
+				"resolvers": [
+					"8.8.8.8",
+					"8.8.4.4"
+				]
+			},
+			"result": {
+				"status": "finished",
+				"resolvedAddress": "92.240.253.31",
+				"headers": {
+					"date": "Tue, 17 Nov 2026 15:00:41 GMT",
+					"last-modified": "Thu, 22 Oct 2015 21:38:39 GMT",
+					"accept-ranges": "bytes",
+					"content-length": "2452",
+					"content-type": "text/html",
+					"x-bver": "v2",
+					"connection": "close"
+				},
+				"rawHeaders": "date: Tue, 17 Nov 2026 15:00:41 GMT\nlast-modified: Thu, 22 Oct 2015 21:38:39 GMT\naccept-ranges: bytes\ncontent-length: 2452\ncontent-type: text/html\nx-bver: v2\nconnection: close",
+				"rawBody": null,
+				"rawOutput": "HTTP/1.1 200\ndate: Tue, 17 Nov 2026 15:00:41 GMT\nlast-modified: Thu, 22 Oct 2015 21:38:39 GMT\naccept-ranges: bytes\ncontent-length: 2452\ncontent-type: text/html\nx-bver: v2\nconnection: close",
+				"truncated": false,
+				"statusCode": 200,
+				"statusCodeName": "OK",
+				"timings": {
+					"total": 638,
+					"dns": 152,
+					"tcp": 117,
+					"tls": 249,
+					"firstByte": 120,
+					"download": 0
+				},
+				"tls": {
+					"authorized": true,
+					"protocol": "TLSv1.2",
+					"cipherName": "ECDHE-ECDSA-AES256-GCM-SHA384",
+					"createdAt": "2026-09-09T21:53:38.000Z",
+					"expiresAt": "2026-12-08T21:53:37.000Z",
+					"issuer": {
+						"C": "US",
+						"O": "Let's Encrypt",
+						"CN": "YE1"
+					},
+					"subject": {
+						"CN": "www.kolarik.sk",
+						"alt": "DNS:eha.kolarik.sk, DNS:kolarik.sk, DNS:www.eha.kolarik.sk, DNS:www.kolarik.sk"
+					},
+					"keyType": "EC",
+					"keyBits": 384,
+					"serialNumber": "06:5D:1E:5B:4B:E1:FE:3D:D4:C4:12:2E:E8:59:1D:07:72:31",
+					"fingerprint256": "0D:F6:8D:65:A7:A8:66:F3:53:EB:4E:24:6B:AE:F5:D5:EC:26:5D:20:BC:43:3D:CC:DA:08:C9:65:98:87:CA:FA",
+					"publicKey": "04:26:B7:01:33:E8:3C:15:71:51:89:95:C5:0A:C6:9C:65:7F:16:31:99:D1:47:95:B9:E7:39:A3:2D:27:E7:C1:E8:6C:A1:CF:03:78:A5:D5:6A:B5:58:A9:0A:E4:5D:41:6C:64:AF:D7:05:B3:59:77:71:08:1D:5F:A7:BE:AB:E8:41:64:00:CE:08:54:6E:44:C2:61:E6:FE:E6:33:56:A1:BA:5C:6E:72:48:E4:D5:E5:82:DC:9D:02:46:F6:DD:82:95"
+				}
+			}
+		},
+		{
+			"probe": {
+				"continent": "AS",
+				"region": "South-eastern Asia",
+				"country": "SG",
+				"state": null,
+				"city": "Singapore",
+				"asn": 59253,
+				"longitude": 103.85,
+				"latitude": 1.29,
+				"network": "LeaseWeb",
+				"tags": [
+					"datacenter-network",
+					"u-klvnyong"
+				],
+				"resolvers": [
+					"private"
+				]
+			},
+			"result": {
+				"status": "finished",
+				"resolvedAddress": "92.240.253.31",
+				"headers": {
+					"date": "Tue, 17 Nov 2026 15:00:41 GMT",
+					"content-type": "text/html",
+					"accept-ranges": "bytes",
+					"x-scaned": "True",
+					"x-bver": "v2",
+					"connection": "close"
+				},
+				"rawHeaders": "date: Tue, 17 Nov 2026 15:00:41 GMT\ncontent-type: text/html\naccept-ranges: bytes\nx-scaned: True\nx-bver: v2\nconnection: close",
+				"rawBody": null,
+				"rawOutput": "HTTP/1.1 200\ndate: Tue, 17 Nov 2026 15:00:41 GMT\ncontent-type: text/html\naccept-ranges: bytes\nx-scaned: True\nx-bver: v2\nconnection: close",
+				"truncated": false,
+				"statusCode": 200,
+				"statusCodeName": "OK",
+				"timings": {
+					"total": 1072,
+					"dns": 372,
+					"tcp": 171,
+					"tls": 350,
+					"firstByte": 179,
+					"download": 0
+				},
+				"tls": {
+					"authorized": true,
+					"protocol": "TLSv1.2",
+					"cipherName": "ECDHE-ECDSA-AES256-GCM-SHA384",
+					"createdAt": "2026-09-09T21:53:38.000Z",
+					"expiresAt": "2026-12-08T21:53:37.000Z",
+					"issuer": {
+						"C": "US",
+						"O": "Let's Encrypt",
+						"CN": "YE1"
+					},
+					"subject": {
+						"CN": "www.kolarik.sk",
+						"alt": "DNS:eha.kolarik.sk, DNS:kolarik.sk, DNS:www.eha.kolarik.sk, DNS:www.kolarik.sk"
+					},
+					"keyType": "EC",
+					"keyBits": 384,
+					"serialNumber": "06:5D:1E:5B:4B:E1:FE:3D:D4:C4:12:2E:E8:59:1D:07:72:31",
+					"fingerprint256": "0D:F6:8D:65:A7:A8:66:F3:53:EB:4E:24:6B:AE:F5:D5:EC:26:5D:20:BC:43:3D:CC:DA:08:C9:65:98:87:CA:FA",
+					"publicKey": "04:26:B7:01:33:E8:3C:15:71:51:89:95:C5:0A:C6:9C:65:7F:16:31:99:D1:47:95:B9:E7:39:A3:2D:27:E7:C1:E8:6C:A1:CF:03:78:A5:D5:6A:B5:58:A9:0A:E4:5D:41:6C:64:AF:D7:05:B3:59:77:71:08:1D:5F:A7:BE:AB:E8:41:64:00:CE:08:54:6E:44:C2:61:E6:FE:E6:33:56:A1:BA:5C:6E:72:48:E4:D5:E5:82:DC:9D:02:46:F6:DD:82:95"
+				}
+			}
+		},
+		{
+			"probe": {
+				"continent": "EU",
+				"region": "Western Europe",
+				"country": "NL",
+				"state": null,
+				"city": "Amsterdam",
+				"asn": 31898,
+				"longitude": 4.89,
+				"latitude": 52.37,
+				"network": "Oracle",
+				"tags": [
+					"oci-eu-amsterdam-1",
+					"oci",
+					"datacenter-network"
+				],
+				"resolvers": [
+					"private"
+				]
+			},
+			"result": {
+				"status": "finished",
+				"resolvedAddress": "92.240.253.31",
+				"headers": {
+					"date": "Tue, 17 Nov 2026 15:00:40 GMT",
+					"last-modified": "Thu, 22 Oct 2015 21:38:39 GMT",
+					"accept-ranges": "bytes",
+					"content-length": "2452",
+					"content-type": "text/html",
+					"x-bver": "v2",
+					"connection": "close"
+				},
+				"rawHeaders": "date: Tue, 17 Nov 2026 15:00:40 GMT\nlast-modified: Thu, 22 Oct 2015 21:38:39 GMT\naccept-ranges: bytes\ncontent-length: 2452\ncontent-type: text/html\nx-bver: v2\nconnection: close",
+				"rawBody": null,
+				"rawOutput": "HTTP/1.1 200\ndate: Tue, 17 Nov 2026 15:00:40 GMT\nlast-modified: Thu, 22 Oct 2015 21:38:39 GMT\naccept-ranges: bytes\ncontent-length: 2452\ncontent-type: text/html\nx-bver: v2\nconnection: close",
+				"truncated": false,
+				"statusCode": 200,
+				"statusCodeName": "OK",
+				"timings": {
+					"total": 165,
+					"dns": 50,
+					"tcp": 26,
+					"tls": 61,
+					"firstByte": 28,
+					"download": 0
+				},
+				"tls": {
+					"authorized": true,
+					"protocol": "TLSv1.2",
+					"cipherName": "ECDHE-ECDSA-AES256-GCM-SHA384",
+					"createdAt": "2026-09-09T21:53:38.000Z",
+					"expiresAt": "2026-12-08T21:53:37.000Z",
+					"issuer": {
+						"C": "US",
+						"O": "Let's Encrypt",
+						"CN": "YE1"
+					},
+					"subject": {
+						"CN": "www.kolarik.sk",
+						"alt": "DNS:eha.kolarik.sk, DNS:kolarik.sk, DNS:www.eha.kolarik.sk, DNS:www.kolarik.sk"
+					},
+					"keyType": "EC",
+					"keyBits": 384,
+					"serialNumber": "06:5D:1E:5B:4B:E1:FE:3D:D4:C4:12:2E:E8:59:1D:07:72:31",
+					"fingerprint256": "0D:F6:8D:65:A7:A8:66:F3:53:EB:4E:24:6B:AE:F5:D5:EC:26:5D:20:BC:43:3D:CC:DA:08:C9:65:98:87:CA:FA",
+					"publicKey": "04:26:B7:01:33:E8:3C:15:71:51:89:95:C5:0A:C6:9C:65:7F:16:31:99:D1:47:95:B9:E7:39:A3:2D:27:E7:C1:E8:6C:A1:CF:03:78:A5:D5:6A:B5:58:A9:0A:E4:5D:41:6C:64:AF:D7:05:B3:59:77:71:08:1D:5F:A7:BE:AB:E8:41:64:00:CE:08:54:6E:44:C2:61:E6:FE:E6:33:56:A1:BA:5C:6E:72:48:E4:D5:E5:82:DC:9D:02:46:F6:DD:82:95"
+				}
+			}
+		}
+	]
+}

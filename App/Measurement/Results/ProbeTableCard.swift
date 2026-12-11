@@ -42,17 +42,24 @@ struct ProbeTableCard: View {
 
 					// Hundreds of probes are too many rows to lay out at once, so only the rows on screen are.
 					LazyVStack(alignment: .leading, spacing: 0) {
-						ForEach(rows) { row in
+						// By the probe, so that its reveal stays with it when the table sorts.
+						ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
+							// Whether a row shows its detail, which its separators go by too.
+							let isOpen = { (row: MeasurementRun.ProbeRow) in
+								!showsRawOutput && row.hasDetail && toggled.contains(row.id) != expandsByDefault
+							}
+
 							ProbeResultRow(
 								row: row,
 								columns: columns,
 								scale: scale,
 								showsRawOutput: showsRawOutput,
-								isExpanded: toggled.contains(row.id) != expandsByDefault
+								isExpanded: isOpen(row)
 							) {
 								toggle(row.id)
 							}
-							.gpRowSeparator(isFirst: row.id == rows.first?.id)
+							// An open row's fill draws its edges, so neither it nor the row after it has a hairline.
+							.gpRowSeparator(isFirst: index == 0 || isOpen(row) || isOpen(rows[index - 1]))
 						}
 					}
 

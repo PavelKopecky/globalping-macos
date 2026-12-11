@@ -43,6 +43,19 @@ extension Double {
 		FigureFormat.latency.text(self)
 	}
 
+	/// A packet's round-trip time without its unit, as ping prints it: three decimals below 1 ms, two below 10 ms, one
+	/// below 100 ms and whole milliseconds from there, without grouping.
+	var formattedPacketRTT: String {
+		let decimals = switch self {
+			case ..<1: 3
+			case ..<10: 2
+			case ..<100: 1
+			default: 0
+		}
+
+		return formatted(.number.precision(.fractionLength(decimals)).grouping(.never))
+	}
+
 	/// A latency difference without its unit, signed with a typographic minus: `+1,8` or `−12`.
 	var formattedSignedLatency: String {
 		formattedSigned(\.formattedLatency)

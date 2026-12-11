@@ -161,7 +161,7 @@ extension MeasurementBreakdown {
 
 		let type = first.type
 		let httpSizeMode = type == .http
-			? HttpBodySize.Mode(results: measurements.flatMap { $0.results.map(\.result) })
+			? HttpSizeMode(results: measurements.flatMap(\.results).map(\.result))
 			: .none
 
 		let probes = first.results.indices.map { index in

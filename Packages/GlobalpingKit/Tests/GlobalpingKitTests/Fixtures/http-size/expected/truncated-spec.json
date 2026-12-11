@@ -1,0 +1,12 @@
+{
+	"mode": "bytes",
+	"title": "Bytes",
+	"sizes": [
+		[
+			{
+				"value": 10000,
+				"text": "10000+ B"
+			}
+		]
+	]
+}

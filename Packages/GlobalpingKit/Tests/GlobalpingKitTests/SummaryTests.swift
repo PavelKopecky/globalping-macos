@@ -276,6 +276,23 @@ struct ResultSortingTests {
 		#expect(sorted.map(\.element.0) == expected)
 	}
 
+	@Test("Sizes sort in the mode of all the results, results without a size last", arguments: [
+		// Content length: a differing repeated header and invalid values have no size.
+		("breakdown/http-explicit", ResultSorting.Order.ascending, [0, 1, 11, 2, 3, 6, 4, 9, 5, 7, 8, 10]),
+		("breakdown/http-explicit", .descending, [9, 4, 3, 6, 2, 0, 1, 11, 5, 7, 8, 10]),
+		// Bytes: a failed result.
+		("breakdown/http-inferred", .ascending, [0, 2, 3, 4, 1, 9, 8, 6, 7, 11, 10, 5]),
+		("breakdown/http-inferred", .descending, [10, 7, 11, 6, 8, 9, 1, 0, 2, 3, 4, 5]),
+		// Bytes: in progress, failed, offline and without a body.
+		("http-size/statuses", .ascending, [4, 1, 6, 0, 2, 3, 5]),
+		("http-size/statuses", .descending, [1, 6, 4, 0, 2, 3, 5]),
+	])
+	func httpSize(fixture: String, order: ResultSorting.Order, expected: [Int]) throws {
+		let measurement = try Fixtures.measurement(fixture)
+
+		#expect(ResultSorting.sortedIndices(of: measurement.results, type: .http, by: .httpSize, order: order) == expected)
+	}
+
 	@Test func keysOutsideTheTypeKeepTheOrder() throws {
 		let measurement = try Fixtures.measurement("live/ping")
 

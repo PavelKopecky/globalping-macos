@@ -1,0 +1,16 @@
+{
+	"mode": "bytes",
+	"title": "Bytes",
+	"sizes": [
+		[
+			{
+				"value": 13000,
+				"text": "13000+ B"
+			},
+			{
+				"value": 14,
+				"text": "14 B"
+			}
+		]
+	]
+}

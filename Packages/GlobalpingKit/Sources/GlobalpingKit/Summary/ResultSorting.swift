@@ -18,6 +18,8 @@ public enum ResultSorting {
 		case answers
 		case dnsStatus
 		case httpStatus
+		/// HTTP: the response size, in the mode of all the results being sorted (`HttpSizeMode`).
+		case httpSize
 	}
 
 	public enum Order: Sendable, Hashable {
@@ -31,13 +33,14 @@ public enum ResultSorting {
 			case .ping: [.lastRtt, .minRtt, .avgRtt, .maxRtt]
 			case .traceroute, .mtr: [.lastRtt, .minRtt, .avgRtt, .maxRtt, .hops]
 			case .dns: [.dnsStatus, .answers, .total]
-			case .http: [.httpStatus, .total]
+			case .http: [.httpStatus, .httpSize, .total]
 		}
 	}
 
 	/// Returns the results in a stable order. Results without any value for the key (tests in progress, a ping
-	/// without packet counts) sort last in both orders. A failed, offline or timed-out test has a text value for the
-	/// latency keys, as on the website, so it sorts after the numbers ascending and before them descending.
+	/// without packet counts, a response without a size) sort last in both orders. A failed, offline or timed-out
+	/// test has a text value for the latency keys, as on the website, so it sorts after the numbers ascending and
+	/// before them descending.
 	public static func sorted(_ results: [ProbeResult], type: MeasurementType, by key: Key, order: Order) -> [ProbeResult] {
 		sortedIndices(of: results, type: type, by: key, order: order).map { results[$0] }
 	}
@@ -68,7 +71,11 @@ public enum ResultSorting {
 
 				return sortedIndices(by: values, coefficient: coefficient)
 			default:
-				let values = results.map { sortValue(of: $0, type: type, key: key) }
+				let httpSizeMode = key == .httpSize
+					? HttpSizeMode(results: results.map(\.result))
+					: .none
+
+				let values = results.map { sortValue(of: $0, type: type, key: key, httpSizeMode: httpSizeMode) }
 
 				guard values.contains(where: { $0 != nil }) else {
 					return Array(results.indices)
@@ -87,7 +94,8 @@ public enum ResultSorting {
 	}
 
 	/// The result's value for a key, or `nil` when the result has no such key (in-progress results, other types).
-	static func sortValue(of probeResult: ProbeResult, type: MeasurementType, key: Key) -> Value? {
+	/// `httpSizeMode` is the mode of all the results being sorted, for `httpSize`.
+	static func sortValue(of probeResult: ProbeResult, type: MeasurementType, key: Key, httpSizeMode: HttpSizeMode) -> Value? {
 		let result = probeResult.result
 
 		guard result.status != .inProgress, keys(for: type).contains(key) else {
@@ -180,6 +188,7 @@ public enum ResultSorting {
 
 				return switch key {
 					case .httpStatus: number(http.map { Double($0.statusCode) }, orElse: .missing)
+					case .httpSize: number(http?.size(in: httpSizeMode).map { Double($0.bytes) }, orElse: .missing)
 					case .total: number(http?.timings.total.map(Double.init), orElse: .missing)
 					default: nil
 				}

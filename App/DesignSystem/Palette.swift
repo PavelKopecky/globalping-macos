@@ -28,9 +28,12 @@ extension ShapeStyle where Self == Color {
 	static var gpCardBorder: Color { Color("CardBorder") }
 	/// The fill of text fields and other controls that take input: white, or recessed navy in dark mode.
 	static var gpFieldFill: Color { Color("FieldFill") }
-	/// The fill of insets on a card that are not fields, such as raw output and a row's detail: a grey just off the
-	/// card's white in light mode, set apart mostly by its hairline, and recessed navy in dark mode.
+	/// The fill of insets on a card that are not fields, such as raw output: a grey just off the card's white in light
+	/// mode, set apart mostly by its hairline, and recessed navy in dark mode.
 	static var gpInsetFill: Color { Color("InsetFill") }
+	/// An open row of a table with its detail: a neutral step off the card, lighter than the card in dark mode, so the
+	/// row and its detail read as one group.
+	static var gpOpenRow: Color { Color("OpenRow") }
 	/// The outline of fields and outlined controls, a step stronger than a card's hairline.
 	static var gpControlBorder: Color { Color("ControlBorder") }
 	/// The outline of a control under the pointer.

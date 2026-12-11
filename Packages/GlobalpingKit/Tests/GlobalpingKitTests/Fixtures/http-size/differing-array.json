@@ -1,0 +1,265 @@
+{
+	"id": "http-size-differing-array",
+	"type": "http",
+	"status": "finished",
+	"createdAt": "2026-12-11T10:00:00.000Z",
+	"updatedAt": "2026-12-11T10:00:02.000Z",
+	"target": "example.com",
+	"locations": [
+		{
+			"magic": "Europe"
+		}
+	],
+	"limit": 4,
+	"probesCount": 4,
+	"measurementOptions": {
+		"request": {
+			"method": "GET"
+		}
+	},
+	"results": [
+		{
+			"probe": {
+				"continent": "EU",
+				"region": "Western Europe",
+				"country": "DE",
+				"state": null,
+				"city": "Berlin",
+				"asn": 64500,
+				"longitude": 10,
+				"latitude": 50,
+				"network": "Network 1",
+				"tags": [],
+				"resolvers": [
+					"private"
+				]
+			},
+			"result": {
+				"status": "finished",
+				"resolvedAddress": "192.0.2.80",
+				"headers": {
+					"content-length": [
+						"10",
+						"12"
+					]
+				},
+				"rawHeaders": "content-length: 10\ncontent-length: 12",
+				"rawBody": "0123456789",
+				"rawOutput": "HTTP/1.1 200\ncontent-length: 10\ncontent-length: 12\n\n0123456789",
+				"truncated": false,
+				"statusCode": 200,
+				"statusCodeName": "OK",
+				"timings": {
+					"total": 40,
+					"dns": 5,
+					"tcp": 10,
+					"tls": 15,
+					"firstByte": 0,
+					"download": 2
+				},
+				"tls": {
+					"authorized": true,
+					"protocol": "TLSv1.3",
+					"cipherName": "TLS_AES_256_GCM_SHA384",
+					"createdAt": "2026-10-16T00:00:00.000Z",
+					"expiresAt": "2027-05-02T23:59:59.000Z",
+					"issuer": {
+						"C": "US",
+						"O": "Example CA",
+						"CN": "Example CA R1"
+					},
+					"subject": {
+						"CN": "example.com",
+						"alt": "DNS:example.com"
+					},
+					"keyType": "EC",
+					"keyBits": 256,
+					"serialNumber": "01:02",
+					"fingerprint256": "AA:BB",
+					"publicKey": "04:AA"
+				}
+			}
+		},
+		{
+			"probe": {
+				"continent": "EU",
+				"region": "Western Europe",
+				"country": "DE",
+				"state": null,
+				"city": "Paris",
+				"asn": 64501,
+				"longitude": 10,
+				"latitude": 50,
+				"network": "Network 2",
+				"tags": [],
+				"resolvers": [
+					"private"
+				]
+			},
+			"result": {
+				"status": "finished",
+				"resolvedAddress": "192.0.2.80",
+				"headers": {
+					"content-length": []
+				},
+				"rawHeaders": "",
+				"rawBody": null,
+				"rawOutput": "HTTP/1.1 200",
+				"truncated": false,
+				"statusCode": 200,
+				"statusCodeName": "OK",
+				"timings": {
+					"total": 40,
+					"dns": 5,
+					"tcp": 10,
+					"tls": 15,
+					"firstByte": 0,
+					"download": 2
+				},
+				"tls": {
+					"authorized": true,
+					"protocol": "TLSv1.3",
+					"cipherName": "TLS_AES_256_GCM_SHA384",
+					"createdAt": "2026-10-16T00:00:00.000Z",
+					"expiresAt": "2027-05-02T23:59:59.000Z",
+					"issuer": {
+						"C": "US",
+						"O": "Example CA",
+						"CN": "Example CA R1"
+					},
+					"subject": {
+						"CN": "example.com",
+						"alt": "DNS:example.com"
+					},
+					"keyType": "EC",
+					"keyBits": 256,
+					"serialNumber": "01:02",
+					"fingerprint256": "AA:BB",
+					"publicKey": "04:AA"
+				}
+			}
+		},
+		{
+			"probe": {
+				"continent": "EU",
+				"region": "Western Europe",
+				"country": "DE",
+				"state": null,
+				"city": "Prague",
+				"asn": 64502,
+				"longitude": 10,
+				"latitude": 50,
+				"network": "Network 3",
+				"tags": [],
+				"resolvers": [
+					"private"
+				]
+			},
+			"result": {
+				"status": "finished",
+				"resolvedAddress": "192.0.2.80",
+				"headers": {
+					"content-length": "-3"
+				},
+				"rawHeaders": "content-length: -3",
+				"rawBody": "abc",
+				"rawOutput": "HTTP/1.1 200\ncontent-length: -3\n\nabc",
+				"truncated": false,
+				"statusCode": 200,
+				"statusCodeName": "OK",
+				"timings": {
+					"total": 40,
+					"dns": 5,
+					"tcp": 10,
+					"tls": 15,
+					"firstByte": 0,
+					"download": 2
+				},
+				"tls": {
+					"authorized": true,
+					"protocol": "TLSv1.3",
+					"cipherName": "TLS_AES_256_GCM_SHA384",
+					"createdAt": "2026-10-16T00:00:00.000Z",
+					"expiresAt": "2027-05-02T23:59:59.000Z",
+					"issuer": {
+						"C": "US",
+						"O": "Example CA",
+						"CN": "Example CA R1"
+					},
+					"subject": {
+						"CN": "example.com",
+						"alt": "DNS:example.com"
+					},
+					"keyType": "EC",
+					"keyBits": 256,
+					"serialNumber": "01:02",
+					"fingerprint256": "AA:BB",
+					"publicKey": "04:AA"
+				}
+			}
+		},
+		{
+			"probe": {
+				"continent": "EU",
+				"region": "Western Europe",
+				"country": "DE",
+				"state": null,
+				"city": "Vienna",
+				"asn": 64503,
+				"longitude": 10,
+				"latitude": 50,
+				"network": "Network 4",
+				"tags": [],
+				"resolvers": [
+					"private"
+				]
+			},
+			"result": {
+				"status": "finished",
+				"resolvedAddress": "192.0.2.80",
+				"headers": {
+					"content-length": [
+						"7",
+						" 7 ",
+						"x"
+					]
+				},
+				"rawHeaders": "content-length: 7\ncontent-length:  7 \ncontent-length: x",
+				"rawBody": "abcdefg",
+				"rawOutput": "HTTP/1.1 200\ncontent-length: 7\ncontent-length:  7 \ncontent-length: x\n\nabcdefg",
+				"truncated": false,
+				"statusCode": 200,
+				"statusCodeName": "OK",
+				"timings": {
+					"total": 40,
+					"dns": 5,
+					"tcp": 10,
+					"tls": 15,
+					"firstByte": 0,
+					"download": 2
+				},
+				"tls": {
+					"authorized": true,
+					"protocol": "TLSv1.3",
+					"cipherName": "TLS_AES_256_GCM_SHA384",
+					"createdAt": "2026-10-16T00:00:00.000Z",
+					"expiresAt": "2027-05-02T23:59:59.000Z",
+					"issuer": {
+						"C": "US",
+						"O": "Example CA",
+						"CN": "Example CA R1"
+					},
+					"subject": {
+						"CN": "example.com",
+						"alt": "DNS:example.com"
+					},
+					"keyType": "EC",
+					"keyBits": 256,
+					"serialNumber": "01:02",
+					"fingerprint256": "AA:BB",
+					"publicKey": "04:AA"
+				}
+			}
+		}
+	]
+}

@@ -1,21 +1,18 @@
 import GlobalpingKit
 import SwiftUI
 
-/// An HTTP result's sections: the timing waterfall beside the TLS certificate, the response headers and a preview of
-/// the body. The table row shows the status and the total time.
+/// An HTTP result's sections: the timing waterfall beside the TLS certificate where both fit, the response headers and
+/// a preview of the body. The table row shows the status, the size, the total time and the address.
 struct HttpResultDetail: View {
 	let result: HttpResult
 
-	/// Where the target resolved to and the TLS connection's protocol and cipher.
+	/// Where the target resolved to and the TLS connection's protocol and cipher, with a red dot when the certificate
+	/// isn't trusted.
 	static func facts(of result: HttpResult) -> [DetailFact] {
-		var facts: [DetailFact] = []
-
-		if let address = result.resolvedAddress {
-			facts.append(DetailFact("Address", address))
-		}
+		var facts = DetailFact.resolvedTarget(address: result.resolvedAddress, hostname: nil)
 
 		if let tls = result.tls {
-			facts.append(DetailFact("TLS", "\(tls.protocol) · \(tls.cipherName)"))
+			facts.append(DetailFact("TLS", "\(tls.protocol) · \(tls.cipherName)", isProblem: !tls.authorized))
 		}
 
 		return facts
@@ -51,7 +48,7 @@ struct HttpResultDetail: View {
 			HttpHeaderTable(headers: result.headers)
 		}
 
-		subsection(result.truncated ? "Body · first 10 kB" : "Body") {
+		subsection("Body", summary: result.truncated ? "First 10 kB" : nil) {
 			if let body = result.rawBody, !body.isEmpty {
 				HttpBodyPreview(text: body)
 			} else {
@@ -68,16 +65,16 @@ struct HttpResultDetail: View {
 		}
 	}
 
-	private func subsection(_ title: String, @ViewBuilder content: () -> some View) -> some View {
+	private func subsection(_ title: String, summary: String? = nil, @ViewBuilder content: () -> some View) -> some View {
 		VStack(alignment: .leading, spacing: Spacing.small) {
-			DetailHeading(title)
+			DetailHeading(title, summary: summary)
 
 			content()
 		}
 	}
 }
 
-/// A response body in a monospaced, selectable block, straight on the detail's inset. A long one shows its first
+/// A response body in a monospaced, selectable block, straight on the open row. A long one shows its first
 /// lines fading out, with a button that shows all of it; the block never scrolls on its own inside the page.
 private struct HttpBodyPreview: View {
 	let text: String
@@ -104,10 +101,10 @@ private struct HttpBodyPreview: View {
 				.truncationMode(.tail)
 				.fixedSize(horizontal: false, vertical: true)
 				.frame(maxWidth: .infinity, alignment: .leading)
-				// Fades into the inset the detail sits on.
+				// Fades into the open row the detail sits on.
 				.overlay(alignment: .bottom) {
 					if isCut {
-						LinearGradient(colors: [.gpInsetFill.opacity(0), .gpInsetFill], startPoint: .top, endPoint: .bottom)
+						LinearGradient(colors: [.gpOpenRow.opacity(0), .gpOpenRow], startPoint: .top, endPoint: .bottom)
 							.frame(height: 56)
 							.allowsHitTesting(false)
 					}
@@ -288,47 +285,48 @@ private struct HttpHeaderTable: View {
 	}
 }
 
-/// The server's TLS certificate: who it was issued to and by, its validity and its key.
+/// The server's TLS certificate: whether it is trusted, who it was issued to and by, its validity, its key and its
+/// serial number and fingerprint.
 private struct TLSCertificateDetail: View {
 	let certificate: TlsCertificate
 
 	var body: some View {
-		VStack(alignment: .leading, spacing: Spacing.medium) {
-			HStack(spacing: Spacing.small) {
-				DetailHeading("Certificate")
-
-				Spacer(minLength: Spacing.small)
-
-				StatusChip(certificate.authorized ? "Trusted" : "Not trusted", kind: certificate.authorized ? .done : .problem)
-			}
+		VStack(alignment: .leading, spacing: Spacing.small) {
+			DetailHeading("Certificate", summary: certificate.authorized ? "Trusted" : "Not trusted", isProblem: !certificate.authorized)
 
 			if let error = certificate.error {
-				HStack(spacing: Spacing.small) {
-					FailureDot()
-
-					Text(error)
-						.font(.gpBody)
-						.foregroundStyle(.gpTextSecondary)
-				}
+				Text(error)
+					.font(.gpBody)
+					.foregroundStyle(.gpTextSecondary)
+					.fixedSize(horizontal: false, vertical: true)
 			}
 
 			Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: Spacing.large, verticalSpacing: 6) {
 				DetailRow("Issued to", certificate.subjectCommonName ?? "–")
 
 				if !certificate.subjectAlternativeNames.isEmpty {
-					DetailRow("Also for", certificate.subjectAlternativeNames.prefix(6).joined(separator: ", ") + (certificate.subjectAlternativeNames.count > 6 ? " +\(certificate.subjectAlternativeNames.count - 6)" : ""))
+					DetailRow("Also for", certificate.subjectAlternativeNames.joined(separator: ", "), style: .wrapping)
 				}
 
-				DetailRow("Issued by", [certificate.issuerCommonName, certificate.issuerOrganization].compactMap(\.self).joined(separator: " · "))
-				DetailRow("Valid", "\(certificate.createdAt.formatted(date: .abbreviated, time: .omitted)) – \(certificate.expiresAt.formatted(date: .abbreviated, time: .omitted))")
+				DetailRow("Issued by", issuer)
+				DetailRow("Valid from", certificate.createdAt.formatted(date: .abbreviated, time: .shortened))
+				DetailRow("Valid until", certificate.expiresAt.formatted(date: .abbreviated, time: .shortened))
 
 				if let keyType = certificate.keyType {
 					DetailRow("Key", [keyType.rawValue, certificate.keyBits.map { "\($0) bits" }].compactMap(\.self).joined(separator: " · "))
 				}
 
-				DetailRow("SHA-256", certificate.fingerprint256, isCompact: true)
+				DetailRow("Serial number", certificate.serialNumber, style: .compact)
+				DetailRow("SHA-256", certificate.fingerprint256, style: .compact)
 			}
 		}
 		.textSelection(.enabled)
+	}
+
+	/// The issuer's name, organization and country, such as `R11 · Let's Encrypt · United States`.
+	private var issuer: String {
+		let country = certificate.issuer["C"].map { LocationCatalog.countryName(code: $0) ?? $0 }
+
+		return [certificate.issuerCommonName, certificate.issuerOrganization, country].compactMap(\.self).joined(separator: " · ")
 	}
 }

@@ -83,6 +83,7 @@ Set `GLOBALPING_TOKEN` to run it signed in.
 | `Scripts/extract-spec-fixtures.cjs` | Regenerates the spec fixtures from the API repository. |
 | `Scripts/generate-world-map.cjs` | Regenerates the result map's land outlines (`App/Resources/WorldMap.bin`). |
 | `Scripts/generate-share-expectations.cjs` | Runs the website's share code on the share fixtures and writes the expected outputs. |
+| `Scripts/generate-http-size-expectations.cjs` | Runs the website's HTTP size and IPv6 line-split code on their fixtures and writes the expected outputs. |
 | `Scripts/release.sh` | Builds, signs, notarizes and packages a release and updates the appcast (CONTRIBUTING › Release). |
 | `docs/assets/banner.png` | The README banner. |
 | `Scripts/dmg-layout.swift`, `Scripts/dmg/` | The disk image's window: its background (rendered by the script, committed) and Finder layout. |

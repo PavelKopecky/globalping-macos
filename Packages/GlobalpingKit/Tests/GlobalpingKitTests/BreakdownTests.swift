@@ -122,17 +122,6 @@ struct BreakdownTests {
 		#expect(BreakdownFormat.timing(value) == expected)
 	}
 
-	@Test("Splits HTTP raw output like extractHttpRawOutput", arguments: [
-		("a\r\n\r\nb", "a", "b"), ("a\n\r\nb\n\nc", "a", "b\n\nc"), ("a\r\r\n\nb", "a\r", "b"), ("H: 1\n\n", "H: 1", ""),
-		("abc", "abc", ""), ("\n\nbody", "", "body"),
-	])
-	func httpRawOutput(_ rawOutput: String, headers: String, body: String) {
-		let split = HttpRawOutput(rawOutput)
-
-		#expect(split.headers == headers)
-		#expect(split.body == body)
-	}
-
 	private func expectRange(_ actual: BreakdownRange?, approximately expected: BreakdownRange?, row: String) {
 		guard let actual, let expected else {
 			#expect(actual == nil && expected == nil, "\(row)")

@@ -1,9 +1,10 @@
 import GlobalpingKit
 import SwiftUI
 
-/// The columns of the probe table after the location, by measurement type: the headline value, the type's other
-/// figures and, for the types charted by packet, a graph last, as on the globalping.io result table. DNS and HTTP
-/// keep their bar beside the headline value. As on the website, the location takes all the spare width and the value
+/// The columns of the probe table after the location, by measurement type, in the globalping.io result table's order:
+/// ping's loss, timings and address; the route types' hops, the last hop's timings and the address; DNS's answers, time
+/// and resolver; HTTP's status, size, time and address. Ping and the route types chart their packets in a last column;
+/// DNS and HTTP keep their bar beside the headline value. As on the website, the location takes all the spare width and the value
 /// columns, headers included, sit packed against the trailing edge, on their trailing edges. A comparison has a
 /// headline column per target and their difference. A table in which no probe has figures, since every test failed
 /// or was offline, has one column that says why. The header and every row lay out the same columns at the same
@@ -16,7 +17,9 @@ struct ProbeTableColumns {
 			case location
 			/// The headline value of the target at this index: the only one, or one of those compared.
 			case headline(target: Int)
-			case minRtt, maxRtt, loss, graph, hops, destination, stDev, jitter, resolver, answers, status, firstByte
+			case lastRtt, minRtt, maxRtt, loss, graph, hops, address, resolver, answers, status
+			/// An HTTP response's size, the way the table measures it.
+			case size(HttpSizeMode)
 			case difference
 			/// Why the probe has no result, in a table in which none has figures.
 			case reason
@@ -57,6 +60,8 @@ struct ProbeTableColumns {
 			case text
 			/// A number, on the trailing edge.
 			case number
+			/// An address, on the trailing edge: a long IPv6 address on two lines.
+			case address
 			/// A number in the first `headlineValueWidth` points, then a bar.
 			case headline
 			/// A bar per packet, on the trailing edge.
@@ -78,6 +83,9 @@ struct ProbeTableColumns {
 		/// When the table has no room for every column at its minimum width, the columns with the lowest order drop
 		/// out first, those sharing one together; columns without one always stay.
 		var dropOrder: Int?
+		/// Whether the detail shows the column's figure in full anyway, so that it adds no fact for it when the table
+		/// has no room for the column, or when a compared target has none.
+		var isInDetail = false
 
 		/// The title without its unit, as `Avg` for `Avg ms`, to name the column's figure outside the table.
 		var unitlessTitle: String {
@@ -93,6 +101,11 @@ struct ProbeTableColumns {
 	let targets: [String]
 	/// Whether any probe has, or may still get, figures to show.
 	let hasFigures: Bool
+	/// How an HTTP table sizes its responses, which every row's results decide together, as on the website.
+	let httpSizeMode: HttpSizeMode
+	/// The address column's width: its longest line in the table, or its title, so that a table of short addresses
+	/// has no gap before them.
+	private let addressWidth: CGFloat
 	/// The value columns the table has no room for; none until it is measured.
 	private var hidden: Set<Column.ID> = []
 
@@ -105,6 +118,30 @@ struct ProbeTableColumns {
 				result.map { $0.status == .finished || $0.status == .inProgress } ?? true
 			}
 		}
+
+		httpSizeMode = type == .http ? HttpSizeMode(results: rows.lazy.flatMap(\.results).compactMap(\.self)) : .none
+		addressWidth = Self.addressWidth(of: rows)
+	}
+
+	/// The width of the longest address line of any finished result, in the row's font, or of the column's title.
+	private static func addressWidth(of rows: [MeasurementRun.ProbeRow]) -> CGFloat {
+		let addresses = Set(rows.lazy.flatMap(\.results).compactMap { result -> String? in
+			guard case .finished(let finished) = result else {
+				return nil
+			}
+
+			return switch finished {
+				case .ping(let ping): ping.resolvedAddress
+				case .traceroute(let traceroute): traceroute.resolvedAddress
+				case .mtr(let mtr): mtr.resolvedAddress
+				case .http(let http): http.resolvedAddress
+				case .dns: nil
+			}
+		})
+		let lines = addresses.flatMap(AddressLines.split).map { ($0 as NSString).size(withAttributes: [.font: NSFont.gpBody]).width }
+		let title = ("Address" as NSString).size(withAttributes: [.font: NSFont.gpColumnHeader]).width
+
+		return (lines + [title]).max()!.rounded(.up)
 	}
 
 	/// The same columns without the value columns in `hidden`.
@@ -183,7 +220,15 @@ struct ProbeTableColumns {
 	/// Every column after the location, whether or not the table has room for it.
 	var allValues: [Column] {
 		if isComparison {
-			return targets.enumerated().map { index, target in
+			return comparisonValues
+		}
+
+		return hasFigures ? targetValues : [Column(id: .reason, title: "Result", help: "Why the probe has no result", width: .filling(min: 120, ideal: 200), content: .leadingText)]
+	}
+
+	/// A headline per compared target, then their difference.
+	private var comparisonValues: [Column] {
+		targets.enumerated().map { index, target in
 				Column(
 					id: .headline(target: index),
 					title: target,
@@ -193,12 +238,11 @@ struct ProbeTableColumns {
 					sortKey: index == 0 ? type.headlineSortKey : nil
 				)
 			} + [Column(id: .difference, title: "Difference ms", help: "How much slower (+) or faster (−) the second target was at this probe", width: .fixed(96), dropOrder: 1)]
-		}
+	}
 
-		guard hasFigures else {
-			return [Column(id: .reason, title: "Result", help: "Why the probe has no result", width: .filling(min: 120, ideal: 200), content: .leadingText)]
-		}
-
+	/// The columns of a table of one target, as on the globalping.io result table. A comparison has no room for them,
+	/// so each compared target's detail shows their figures instead.
+	var targetValues: [Column] {
 		let headline = Column(
 			id: .headline(target: 0),
 			title: "\(type.headlineColumnTitle) ms",
@@ -214,46 +258,50 @@ struct ProbeTableColumns {
 			width: .fixed(PacketBars.size.width),
 			content: .packetGraph,
 			leadingGap: Spacing.medium,
-			dropOrder: 1
+			dropOrder: 1,
+			isInDetail: true
 		)
+		// Last, min, avg and max, as the website groups them; avg is the headline.
+		let timings = { (lastHelp: String, minHelp: String, maxHelp: String) in
+			[
+				Column(id: .lastRtt, title: "Last ms", help: lastHelp, width: .fixed(64), sortKey: .lastRtt, dropOrder: 2),
+				Column(id: .minRtt, title: "Min ms", help: minHelp, width: .fixed(64), sortKey: .minRtt, dropOrder: 4),
+				headline,
+				Column(id: .maxRtt, title: "Max ms", help: maxHelp, width: .fixed(64), sortKey: .maxRtt, dropOrder: 4),
+			]
+		}
+		let address = { (dropOrder: Int) in
+			Column(
+				id: .address,
+				title: "Address",
+				help: "The address the target resolved to",
+				// A long IPv6 address gives way first, each of its lines truncating in the middle.
+				width: .flexible(min: min(addressWidth, 100), ideal: addressWidth),
+				content: .address,
+				dropOrder: dropOrder,
+				isInDetail: true
+			)
+		}
 
 		switch type {
 			case .ping:
-				// In the website's order: min, avg, max.
+				// The detail's packets say how many came back.
 				return [
-					Column(id: .minRtt, title: "Min ms", help: "The fastest packet’s round-trip time", width: .fixed(64), sortKey: .minRtt, dropOrder: 2),
-					headline,
-					Column(id: .maxRtt, title: "Max ms", help: "The slowest packet’s round-trip time", width: .fixed(64), sortKey: .maxRtt, dropOrder: 2),
-					Column(id: .loss, title: "Loss %", help: "The share of packets without a reply", width: .fixed(64), sortKey: .quality, isSortInverted: true, dropOrder: 3),
+					Column(id: .loss, title: "Loss %", help: "The share of packets without a reply", width: .fixed(64), sortKey: .quality, isSortInverted: true, dropOrder: 5, isInDetail: true),
+				] + timings("The last reply’s round-trip time", "The fastest packet’s round-trip time", "The slowest packet’s round-trip time") + [
+					address(3),
 					graph,
 				]
-			case .traceroute:
+			case .traceroute, .mtr:
+				// The timings of the last hop.
 				return [
-					headline,
-					Column(id: .hops, title: "Hops", help: "The number of hops on the path", width: .fixed(56), sortKey: .hops, dropOrder: 3),
-					Column(
-						id: .destination,
-						title: "Destination",
-						help: "The address the target resolved to",
-						width: .flexible(min: 100, ideal: 140),
-						content: .text,
-						dropOrder: 2
-					),
-					graph,
-				]
-			case .mtr:
-				return [
-					headline,
-					Column(id: .hops, title: "Hops", help: "The number of hops on the path", width: .fixed(56), sortKey: .hops, dropOrder: 3),
-					Column(id: .loss, title: "Loss %", help: "The share of packets the target did not answer", width: .fixed(64), dropOrder: 4),
-					Column(id: .stDev, title: "StDev ms", help: "The standard deviation of the target’s round-trip times", width: .fixed(72), dropOrder: 2),
-					Column(id: .jitter, title: "Jitter ms", help: "The average difference between consecutive round-trip times", width: .fixed(72), dropOrder: 2),
+					Column(id: .hops, title: "Hops", help: "The number of hops on the path", width: .fixed(56), sortKey: .hops, dropOrder: 5),
+				] + timings("The last hop’s last reply", "The last hop’s fastest reply", "The last hop’s slowest reply") + [
+					address(3),
 					graph,
 				]
 			case .dns:
 				return [
-					headline,
-					Column(id: .resolver, title: "Resolver", help: "The resolver that answered", width: .fixed(120), content: .text, dropOrder: 1),
 					Column(
 						id: .answers,
 						title: "Answers",
@@ -261,14 +309,21 @@ struct ProbeTableColumns {
 						width: .flexible(min: 100, ideal: 180),
 						content: .text,
 						sortKey: .answers,
-						dropOrder: 2
+						dropOrder: 2,
+						isInDetail: true
 					),
+					headline,
+					Column(id: .resolver, title: "Resolver", help: "The resolver that answered", width: .fixed(120), content: .text, dropOrder: 1),
 				]
 			case .http:
+				// The size column shows even when no response has a size, as on the website, so it doesn't appear partway
+				// through a run.
 				return [
+					Column(id: .status, title: "Status", help: "The response’s status code", width: .fixed(64), sortKey: .httpStatus, dropOrder: 4),
+					Column(id: .size(httpSizeMode), title: httpSizeMode.title, help: httpSizeMode.help, width: .fixed(96), sortKey: .httpSize, dropOrder: 2),
+				] + [
 					headline,
-					Column(id: .status, title: "Status", help: "The response’s status code", width: .fixed(64), sortKey: .httpStatus, dropOrder: 2),
-					Column(id: .firstByte, title: "TTFB ms", help: "The time from sending the request to the first byte of the response", width: .fixed(72), dropOrder: 1),
+					address(3),
 				]
 		}
 	}
@@ -294,11 +349,19 @@ struct ProbeTableColumns {
 	}
 }
 
+private extension HttpSizeMode {
+	var help: String {
+		switch self {
+			case .contentLength: "The response’s size by its Content-Length header"
+			case .bytes, .none: "The size of the response’s body"
+		}
+	}
+}
+
 private extension MeasurementType {
 	var headlineColumnTitle: String {
 		switch self {
-			case .ping: "Avg"
-			case .traceroute, .mtr: "Latency"
+			case .ping, .traceroute, .mtr: "Avg"
 			case .dns, .http: "Total"
 		}
 	}

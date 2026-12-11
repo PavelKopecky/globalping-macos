@@ -33,6 +33,17 @@ public struct ResultSummary: Sendable, Hashable {
 	public enum DnsStatus: Sendable, Hashable {
 		case name(String)
 		case code(Int)
+
+		/// The response's status by name, else by code; `nil` when it has neither.
+		public init?(response: DnsResponse) {
+			if let name = response.statusCodeName {
+				self = .name(name)
+			} else if let code = response.statusCode {
+				self = .code(code)
+			} else {
+				return nil
+			}
+		}
 	}
 
 	public let headline: Headline
@@ -126,13 +137,7 @@ extension ResultSummary {
 		self.init(headline: response.map { .latency($0.timings.total, .total) } ?? .noTiming)
 
 		let answerCount = response?.answers.count ?? 0
-		let dnsStatus: DnsStatus? = if let name = response?.statusCodeName {
-			.name(name)
-		} else if let code = response?.statusCode {
-			.code(code)
-		} else {
-			nil
-		}
+		let dnsStatus = response.flatMap(DnsStatus.init(response:))
 
 		self.answerCount = answerCount
 		self.dnsStatus = dnsStatus

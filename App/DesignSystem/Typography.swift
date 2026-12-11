@@ -38,3 +38,11 @@ extension Font {
 	/// Raw probe output.
 	static let gpRawOutput = Font.system(size: 12, design: .monospaced)
 }
+
+/// The fonts above that text is measured in, for a column sized to its content. Keep them the same as theirs.
+extension NSFont {
+	/// `Font.gpBody`.
+	static var gpBody: NSFont { .systemFont(ofSize: 13) }
+	/// `Font.gpColumnHeader`.
+	static var gpColumnHeader: NSFont { .systemFont(ofSize: 11, weight: .medium) }
+}
