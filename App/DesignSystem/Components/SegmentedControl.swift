@@ -20,7 +20,6 @@ struct SegmentedControl<Value: Hashable>: View {
 	let options: [Option]
 
 	@Environment(\.controlSize) private var controlSize
-	@Namespace private var namespace
 
 	var body: some View {
 		let isProminent = controlSize == .extraLarge
@@ -40,14 +39,23 @@ struct SegmentedControl<Value: Hashable>: View {
 				) {
 					selection = option.value
 				}
-				.matchedGeometryEffect(id: option.value, in: namespace, isSource: true)
+				.anchorPreference(key: SegmentBounds.self, value: .bounds) { [AnyHashable(option.value): $0] }
 			}
 		}
 		// One pill for the whole control, which slides to the chosen segment's frame. A pill per segment would fade
-		// out in one place while fading in at the other, leaving a ghost of both mid-way.
-		.background {
-			SelectionPill(cornerRadius: cornerRadius - inset)
-				.matchedGeometryEffect(id: selection, in: namespace, properties: .frame, isSource: false)
+		// out in one place while fading in at the other, leaving a ghost of both mid-way. The frames come from the
+		// same layout as the segments, so a control that appears, as in a section that opens, shows its pill in place
+		// rather than shrinking it from the whole control, as a matched geometry effect did.
+		.backgroundPreferenceValue(SegmentBounds.self) { bounds in
+			GeometryReader { proxy in
+				if let anchor = bounds[AnyHashable(selection)] {
+					let frame = proxy[anchor]
+
+					SelectionPill(cornerRadius: cornerRadius - inset)
+						.frame(width: frame.width, height: frame.height)
+						.offset(x: frame.minX, y: frame.minY)
+				}
+			}
 		}
 		// Only the selection slides; whatever else the choice changes updates at once.
 		.gpAnimation(Motion.selection, value: selection)
@@ -56,6 +64,15 @@ struct SegmentedControl<Value: Hashable>: View {
 		.fixedSize()
 		.accessibilityElement(children: .contain)
 		.accessibilityLabel(title)
+	}
+}
+
+/// Every segment's bounds, by its option's value.
+private struct SegmentBounds: PreferenceKey {
+	static var defaultValue: [AnyHashable: Anchor<CGRect>] { [:] }
+
+	static func reduce(value: inout [AnyHashable: Anchor<CGRect>], nextValue: () -> [AnyHashable: Anchor<CGRect>]) {
+		value.merge(nextValue()) { $1 }
 	}
 }
 
