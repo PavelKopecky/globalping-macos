@@ -211,8 +211,23 @@ struct MainWindow: View {
 			Image(systemName: item.systemImage)
 				.foregroundStyle(.gpBrand)
 		}
+		.frame(maxWidth: .infinity, alignment: .leading)
+		.contentShape(.rect)
+		// Clicking History or Schedules shows its list, also from the run or the schedule open on it, which the
+		// selection alone would not, as it doesn't change.
+		.simultaneousGesture(TapGesture().onEnded {
+			showList(of: item)
+		})
 		.tag(item)
 		.sidebarRowBackground(isSelected: item == selection)
+	}
+
+	private func showList(of item: SidebarItem) {
+		switch item {
+			case .history: router.openedRecordID = nil
+			case .schedules: router.openedScheduleID = nil
+			case .newMeasurement, .account: break
+		}
 	}
 }
 
