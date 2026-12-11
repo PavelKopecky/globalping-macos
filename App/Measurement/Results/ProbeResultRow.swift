@@ -584,8 +584,10 @@ private struct ProbeLocationLabel: View {
 
 	var body: some View {
 		HStack(spacing: Spacing.medium - Spacing.xxSmall) {
+			// It keeps its width: a long place name truncates rather than squeezing it away.
 			Text(location.flag)
 				.font(.system(size: 16))
+				.fixedSize()
 				.accessibilityHidden(true)
 
 			VStack(alignment: .leading, spacing: 1) {

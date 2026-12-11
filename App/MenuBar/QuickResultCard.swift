@@ -235,8 +235,10 @@ private struct QuickProbeRow: View {
 
 	var body: some View {
 		HStack(spacing: Spacing.small) {
+			// The flag and "vs" keep their width: a long place name truncates rather than squeezing them away.
 			Text(row.probe.location.flag)
 				.font(.system(size: 14))
+				.fixedSize()
 				.accessibilityHidden(true)
 
 			Text(row.probe.location.placeName)
@@ -260,6 +262,7 @@ private struct QuickProbeRow: View {
 					Text("vs")
 						.font(.gpSubLabel)
 						.foregroundStyle(.gpTextTertiary)
+						.fixedSize()
 				}
 
 				value(result)
