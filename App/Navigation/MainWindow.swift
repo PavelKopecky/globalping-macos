@@ -62,6 +62,8 @@ struct MainWindow: View {
 					row(.account)
 				}
 			}
+			// The logo in the inset above the list arrives on its own.
+			.gpOpeningArrival(.sidebar)
 			.listStyle(.sidebar)
 			.scrollContentBackground(.hidden)
 			.safeAreaInset(edge: .top, spacing: 0) {
@@ -99,6 +101,8 @@ struct MainWindow: View {
 						}
 				}
 			}
+			// New Measurement brings in its header, cards and rows one after another; the other screens arrive whole.
+			.gpOpeningArrival(selection == .newMeasurement ? nil : .page)
 			// "Schedule…" on any result opens the editor with it.
 			.environment(\.scheduleRun, ScheduleRunAction { run in
 				scheduleEditor = .repeating(run)
@@ -113,6 +117,10 @@ struct MainWindow: View {
 			geometry.safeAreaInsets.top
 		} action: { inset in
 			topInset = inset
+		}
+		.environment(\.isOpeningPending, router.playsOpening)
+		.onAppear {
+			router.playsOpening = false
 		}
 		// Routes from the menu bar panel, which may have opened this window just now.
 		.onChange(of: router.pending, initial: true) { _, route in
@@ -255,10 +263,7 @@ private struct SidebarHeader: View {
 	let isLogoHidden: Bool
 
 	var body: some View {
-		Image("Logo")
-			.resizable()
-			.scaledToFit()
-			.frame(height: 22)
+		OpeningLogo(height: 22)
 			.frame(maxWidth: .infinity, minHeight: PageHeaderMetrics.height, alignment: .leading)
 			.padding(.horizontal, Spacing.large)
 			.opacity(isLogoHidden ? 0 : 1)

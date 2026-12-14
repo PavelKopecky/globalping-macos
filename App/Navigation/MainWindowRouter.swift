@@ -37,6 +37,9 @@ final class MainWindowRouter {
 	var openedRecordID: UUID?
 	/// The schedule open on the Schedules screen.
 	var openedScheduleID: UUID?
+	/// Whether the window plays the opening animation when it next appears: only the first time it appears after the
+	/// user launched the app. A launch at login, which starts in the menu bar alone, gives it up.
+	var playsOpening = true
 
 	/// SwiftUI's action that opens the main window, from the app's commands, which exist as long as the app does.
 	@ObservationIgnored private var openWindow: OpenWindowAction?

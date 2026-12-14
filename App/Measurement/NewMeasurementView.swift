@@ -17,8 +17,10 @@ struct NewMeasurementView: View {
 			PageHeader(title: "New Measurement") {
 				ComposerAllowance()
 			}
+			.gpOpeningArrival(.pageHeader)
 
 			ComposerSection()
+				.gpOpeningArrival(.firstCard)
 				// Lets the location suggestions open over the results.
 				.zIndex(1)
 				.padding(.bottom, Spacing.section)
@@ -32,6 +34,7 @@ struct NewMeasurementView: View {
 				}
 			}
 			.gpReplacementTransition()
+			.gpOpeningArrival(.secondCard)
 		}
 		// For the whole page, so the composer card and the results below it move together.
 		.gpAnimation(Motion.reveal, value: session.failure(from: .composer))
@@ -136,14 +139,15 @@ private struct ResultsPlaceholder: View {
 				let now = Date.now
 
 				VStack(spacing: 0) {
-					ForEach(recent) { record in
+					ForEach(Array(recent.enumerated()), id: \.element.id) { index, record in
 						HistoryRow(record: record, now: now) {
 							runAgain(record, $0)
 						}
 						.gpOpensOnActivation {
 							openRecord(record.id)
 						}
-						.gpRowSeparator(isFirst: record.id == recent.first?.id)
+						.gpRowSeparator(isFirst: index == 0)
+						.gpOpeningArrival(.row(index))
 					}
 				}
 				// The rows' own padding stands in for part of the card's.

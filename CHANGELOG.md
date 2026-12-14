@@ -20,6 +20,8 @@ The first release of Globalping for Mac.
 - **Schedules.** Run a measurement every 5 minutes to 24 hours, with alerts for packet loss, latency, HTTP status,
   changed DNS answers and failed runs, and a trend of each schedule's results.
 - **Appearance.** Follow the system's light or dark appearance, or keep one, in Settings.
+- **Welcome.** Opening Globalping brings its window in with a brief animation: the logo turns into place and the
+  screen settles in, or simply fades in with Reduce Motion.
 - **Updates.** Globalping checks for updates and installs them with Sparkle.
 - **Accessibility.** VoiceOver labels, actions and audio graphs, full keyboard navigation, and support for Reduce
   Motion and Increase Contrast.

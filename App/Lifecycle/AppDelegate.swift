@@ -43,6 +43,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 	func applicationDidFinishLaunching(_ notification: Notification) {
 		// Opened at login, the app starts in the menu bar alone. SwiftUI has put the window up by now, so it closes.
 		if Self.wasLaunchedAtLogin {
+			router.playsOpening = false
+
 			for window in NSApp.windows where window.canBecomeMain {
 				window.close()
 			}
