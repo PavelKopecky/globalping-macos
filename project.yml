@@ -72,10 +72,9 @@ targets:
         # Colours are read by name in App/DesignSystem/Palette.swift, the single source of truth.
         ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS: NO
         COMBINE_HIDPI_IMAGES: YES
-        # The app's OAuth client in globalping-auth's gp_apps table (CONTRIBUTING › Account). Browser sign-in stays
-        # hidden while the ID is empty; set it here or with `GLOBALPING_OAUTH_CLIENT_ID=<id>` on the xcodebuild command
-        # line.
-        GLOBALPING_OAUTH_CLIENT_ID: ""
+        # The app's OAuth client in globalping-auth's gp_apps table (CONTRIBUTING › Account). A public client: the ID
+        # is no secret. Browser sign-in is hidden in a build whose ID is empty.
+        GLOBALPING_OAUTH_CLIENT_ID: "38b1310c-c8db-41a1-8e7f-d10e3c8433e8"
         GLOBALPING_OAUTH_REDIRECT_URI: "io.globalping.mac:/oauth/callback"
         # Where Sparkle looks for updates, and the EdDSA public key it checks them with (CONTRIBUTING › Release ›
         # One-time setup). The feed URL is a placeholder until it is confirmed; the key stays empty until generated.

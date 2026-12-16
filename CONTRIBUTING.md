@@ -193,8 +193,9 @@ Account screen offers signing in again or signing out.
 
 ### OAuth client registration
 
-The app has no registered client yet, so browser sign-in is hidden. A Globalping admin adds a row to `gp_apps`
-(globalping-auth reads `id`, `name`, `secrets`, `redirect_urls`, `grants`, `owner_name`, `owner_url`):
+The app's client is registered in globalping-auth's `gp_apps` table, and its ID is `GLOBALPING_OAUTH_CLIENT_ID` in
+`project.yml`. The row was requested with these values (globalping-auth reads `id`, `name`, `secrets`,
+`redirect_urls`, `grants`, `owner_name`, `owner_url`):
 
 | Column | Value |
 |---|---|
@@ -208,12 +209,7 @@ The app has no registered client yet, so browser sign-in is hidden. A Globalping
 Scopes are not per client: `measurements` is the only one globalping-auth offers. A public client sees the approval
 page on every sign-in, as globalping-auth remembers approvals only for clients with a secret.
 
-Then set the ID in `project.yml` (`GLOBALPING_OAUTH_CLIENT_ID`), or for one build:
-
-```bash
-xcodebuild -project GlobalpingMac.xcodeproj -scheme Globalping -configuration Debug build GLOBALPING_OAUTH_CLIENT_ID=<client id>
-```
-
+A build with `GLOBALPING_OAUTH_CLIENT_ID=` on the `xcodebuild` command line hides browser sign-in.
 `GLOBALPING_OAUTH_REDIRECT_URI` must match `redirect_urls`; it reaches the app through `Info.plist`
 (`GlobalpingOAuthClientID`, `GlobalpingOAuthRedirectURI`). The scheme isn't registered in `Info.plist`: the web
 authentication session catches the redirect itself.

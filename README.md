@@ -17,8 +17,9 @@ Globalping for Mac hasn't been released yet. Until it is, [build it from source]
 - **Schedules.** Run a measurement every 5 minutes to 24 hours, with alerts for packet loss, latency, HTTP status,
   changed DNS answers and failed runs, and a trend of each schedule's results.
 - **Sharing.** Share a result as a globalping.io link, a CLI command or Markdown, or save its JSON.
-- **Account.** Sign in with a [dashboard API token](https://dash.globalping.io/tokens) for a higher hourly allowance,
-  more probes per measurement and credits.
+- **Account.** Sign in with your Globalping account in the browser, or with a
+  [dashboard API token](https://dash.globalping.io/tokens), for a higher hourly allowance, more probes per measurement
+  and credits.
 - **Made for the Mac.** Light and dark appearance, VoiceOver, full keyboard navigation, Reduce Motion and Increase
   Contrast.
 
