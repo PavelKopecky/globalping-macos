@@ -196,8 +196,11 @@ fi
 
 dmg_name="$APP_NAME-$version.dmg"
 
-archive="$output/$APP_NAME.xcarchive"
-app="$output/export/$APP_NAME.app"
+# Spotlight skips folders named *.noindex: the archive's and the export's copies of the app would otherwise each show up
+# as one more Globalping.
+products="$output/products.noindex"
+archive="$products/$APP_NAME.xcarchive"
+app="$products/export/$APP_NAME.app"
 dmg="$output/$dmg_name"
 echo "Globalping $version (build $build_number) into ${output#"$ROOT/"}"
 
@@ -261,7 +264,7 @@ run_logged "$output/archive.log" xcodebuild archive -project "$PROJECT" -scheme 
 	-derivedDataPath "$derived_data" -archivePath "$archive" CURRENT_PROJECT_VERSION="$build_number" "${signing[@]}"
 
 step "Exporting"
-mkdir -p "$output/export"
+mkdir -p "$products/export"
 
 if $ad_hoc; then
 	ditto "$archive/Products/Applications/$APP_NAME.app" "$app"
@@ -282,7 +285,7 @@ else
 </dict>
 </plist>
 EOF
-	run_logged "$output/export.log" xcodebuild -exportArchive -archivePath "$archive" -exportPath "$output/export" -exportOptionsPlist "$output/ExportOptions.plist"
+	run_logged "$output/export.log" xcodebuild -exportArchive -archivePath "$archive" -exportPath "$products/export" -exportOptionsPlist "$output/ExportOptions.plist"
 fi
 
 step "Verifying the app's signature"

@@ -301,7 +301,9 @@ The script generates the project, checks the credentials below (listing everythi
 the Release configuration signed with Developer ID (manual signing, `--timestamp`, hardened runtime), exports it with
 the `developer-id` method, verifies the signature, version and entitlements, notarizes and staples the app, builds the
 disk image, signs, notarizes and staples that, signs it for Sparkle and adds it to the appcast. Output goes to
-`build/release/<version>-<build>/`; `--help` lists the options.
+`build/release/<version>-<build>/`; `--help` lists the options. The archive (keep it: its dSYMs symbolicate crash
+reports) and the exported app sit in its `products.noindex/` folder, which Spotlight skips, so neither shows up as one
+more Globalping.
 
 ### Without an Apple Developer account
 
