@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Builds a release of Globalping for Mac: archives it with Developer ID signing, notarizes and staples the app, packs
-# it into a signed, notarized disk image, and adds that image to the Sparkle appcast. CONTRIBUTING › Release describes
-# the version scheme, the one-time setup this needs and how to publish what it produces.
+# it into a signed, notarized disk image, and adds that image to the Sparkle appcast. With --ad-hoc it builds the disk
+# image alone, signed ad hoc, for a release without an Apple Developer account. CONTRIBUTING › Release describes the
+# version scheme, the one-time setup this needs and how to publish what it produces.
 
 set -euo pipefail
 
@@ -24,7 +25,8 @@ Options:
                             (default: build/release/updates).
   --derived-data DIR        xcodebuild's derived data (default: build/release/DerivedData).
   --ad-hoc                  Sign ad hoc and stop after the disk image: no Developer ID, notarization or Sparkle
-                            signing. For checking the build and the disk image locally; NOT for distribution.
+                            signing. Needs no credentials; macOS asks people to approve the app the first time
+                            they open it (CONTRIBUTING › Release › Without an Apple Developer account).
   -h, --help                Show this help.
 
 Output goes to build/release/<version>-<build>/ (build/release/ad-hoc/<version>-<build>/ with --ad-hoc).
@@ -188,11 +190,11 @@ fi
 
 if $ad_hoc; then
 	output="$ROOT/build/release/ad-hoc/$version-$build_number"
-	dmg_name="$APP_NAME-$version-ad-hoc.dmg"
 else
 	output="$ROOT/build/release/$version-$build_number"
-	dmg_name="$APP_NAME-$version.dmg"
 fi
+
+dmg_name="$APP_NAME-$version.dmg"
 
 archive="$output/$APP_NAME.xcarchive"
 app="$output/export/$APP_NAME.app"
@@ -247,7 +249,9 @@ rm -rf "$output"
 mkdir -p "$output"
 
 if $ad_hoc; then
-	signing=(CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM=)
+	# Without the hardened runtime: its library validation refuses the ad-hoc signed Sparkle framework, so the app
+	# wouldn't launch. Only notarization requires the runtime.
+	signing=(CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= ENABLE_HARDENED_RUNTIME=NO)
 else
 	signing=(CODE_SIGN_STYLE=Manual "CODE_SIGN_IDENTITY=Developer ID Application" "DEVELOPMENT_TEAM=$team" OTHER_CODE_SIGN_FLAGS=--timestamp)
 fi
@@ -288,10 +292,10 @@ info="$app/Contents/Info.plist"
 [[ "$(plutil -extract CFBundleVersion raw -o - "$info")" == "$build_number" ]] || fail "The app's CFBundleVersion isn't $build_number."
 signature="$(codesign -d --verbose=2 "$app" 2>&1)"
 entitlements="$(codesign -d --entitlements - --xml "$app" 2>/dev/null)"
-[[ "$signature" =~ flags=0x[0-9a-f]+\([a-z,-]*runtime ]] || fail "The app isn't signed with the hardened runtime."
 [[ "$entitlements" != *get-task-allow* ]] || fail "The app has the get-task-allow entitlement."
 
 if ! $ad_hoc; then
+	[[ "$signature" =~ flags=0x[0-9a-f]+\([a-z,-]*runtime ]] || fail "The app isn't signed with the hardened runtime."
 	[[ "$signature" == *"TeamIdentifier=$team"* ]] || fail "The app isn't signed by team $team."
 	[[ "$(plutil -extract SUPublicEDKey raw -o - "$info")" == "$public_key" ]] || fail "The app's SUPublicEDKey isn't SPARKLE_PUBLIC_ED_KEY."
 fi
@@ -317,7 +321,7 @@ if $ad_hoc; then
 	codesign --sign - "$dmg"
 	codesign --verify --verbose=2 "$dmg"
 	printf '\nAd-hoc build: %s\n' "${dmg#"$ROOT/"}"
-	echo "Not signed with Developer ID and not notarized: for checking locally only, NOT for distribution."
+	echo "Not signed with Developer ID and not notarized: macOS asks people to approve it the first time they open it."
 	exit 0
 fi
 

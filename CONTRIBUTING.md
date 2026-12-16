@@ -301,9 +301,26 @@ The script generates the project, checks the credentials below (listing everythi
 the Release configuration signed with Developer ID (manual signing, `--timestamp`, hardened runtime), exports it with
 the `developer-id` method, verifies the signature, version and entitlements, notarizes and staples the app, builds the
 disk image, signs, notarizes and staples that, signs it for Sparkle and adds it to the appcast. Output goes to
-`build/release/<version>-<build>/`; `--help` lists the options. `Scripts/release.sh --ad-hoc` needs no credentials: it
-signs ad hoc and stops after the disk image, for checking the build and the image locally. Its image is not for
-distribution.
+`build/release/<version>-<build>/`; `--help` lists the options.
+
+### Without an Apple Developer account
+
+```bash
+Scripts/release.sh --ad-hoc
+```
+
+This needs no credentials. It signs ad hoc, without the hardened runtime (whose library validation refuses the ad-hoc
+signed Sparkle framework; only notarization requires the runtime), and stops after the disk image, in
+`build/release/ad-hoc/<version>-<build>/`. Attach that image to a GitHub release. What people get differs from a
+Developer ID release:
+
+- macOS blocks the first launch of an app that isn't notarized. On macOS 15 and later, Control-clicking Open no longer
+  gets past it: people try to open the app once, then click Open Anyway in System Settings › Privacy & Security (or run
+  `xattr -dr com.apple.quarantine /Applications/Globalping.app`). The release notes should say so.
+- Every version has a different ad-hoc signature, so after an update macOS asks once to let Globalping read its saved
+  sign-in from the keychain.
+- No automatic updates: Sparkle stays off while `SPARKLE_PUBLIC_ED_KEY` is empty, and people download new versions from
+  the releases page.
 
 The disk image holds the app, an Applications link and a background in the app's colours, laid out by a `.DS_Store`
 that `Scripts/dmg-layout.swift` writes itself: no Finder scripting, so it needs no Automation permission and works
