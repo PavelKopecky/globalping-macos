@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Builds a release of Globalping for Mac: archives it with Developer ID signing, notarizes and staples the app, packs
-# it into a signed, notarized disk image, and adds that image to the Sparkle appcast. With --ad-hoc it builds the disk
-# image alone, signed ad hoc, for a release without an Apple Developer account. CONTRIBUTING › Release describes the
-# version scheme, the one-time setup this needs and how to publish what it produces.
+# it into a signed, notarized disk image, and adds that image to the Sparkle appcast. With --ad-hoc it signs ad hoc
+# instead, for a release without an Apple Developer account, and skips notarization. CONTRIBUTING › Release describes
+# the version scheme, the one-time setup this needs and how to publish what it produces.
 
 set -euo pipefail
 
@@ -20,14 +20,17 @@ Options:
   --notary-profile NAME     notarytool keychain profile (default: $NOTARY_PROFILE or globalping-notary).
   --sparkle-account NAME    Keychain account of the Sparkle EdDSA key (default: $SPARKLE_KEY_ACCOUNT or globalping).
   --download-url-prefix URL Where the disk images are hosted (default: $SPARKLE_DOWNLOAD_URL_PREFIX, or the folder
-                            of the appcast's URL, SPARKLE_FEED_URL).
+                            of the appcast's URL).
   --updates DIR             Folder holding every published disk image and appcast.xml, kept between releases
                             (default: build/release/updates).
   --derived-data DIR        xcodebuild's derived data (default: build/release/DerivedData).
-  --ad-hoc                  Sign ad hoc and stop after the disk image: no Developer ID, notarization or Sparkle
-                            signing. Needs no credentials; macOS asks people to approve the app the first time
-                            they open it (CONTRIBUTING › Release › Without an Apple Developer account).
+  --ad-hoc                  Sign ad hoc and skip notarization: needs only the Sparkle key, no Apple Developer
+                            account. macOS asks people to approve the app the first time they open it
+                            (CONTRIBUTING › Release › Without an Apple Developer account).
   -h, --help                Show this help.
+
+The appcast's URL, built into the app as SUFeedURL, is the latest GitHub release's appcast.xml; set
+SPARKLE_FEED_URL to use another (an https URL).
 
 Output goes to build/release/<version>-<build>/ (build/release/ad-hoc/<version>-<build>/ with --ad-hoc).
 EOF
@@ -45,6 +48,9 @@ build_number=""
 notary_profile="${NOTARY_PROFILE:-globalping-notary}"
 sparkle_account="${SPARKLE_KEY_ACCOUNT:-globalping}"
 download_prefix="${SPARKLE_DOWNLOAD_URL_PREFIX:-}"
+# Only release builds get the feed: a local build, whose build number stays 1, would offer to replace itself with the
+# latest release.
+feed_url="${SPARKLE_FEED_URL:-https://github.com/PavelKopecky/globalping-macos/releases/latest/download/appcast.xml}"
 updates_dir="$ROOT/build/release/updates"
 derived_data="$ROOT/build/release/DerivedData"
 ad_hoc=false
@@ -168,7 +174,6 @@ run_logged "$ROOT/build/release/resolve.log" xcodebuild -resolvePackageDependenc
 
 build_settings="$(xcodebuild -showBuildSettings -project "$PROJECT" -scheme "$SCHEME" -configuration Release -derivedDataPath "$derived_data" 2>/dev/null)"
 version="$(setting MARKETING_VERSION)"
-feed_url="$(setting SPARKLE_FEED_URL)"
 public_key="$(setting SPARKLE_PUBLIC_ED_KEY)"
 sparkle_bin="$derived_data/SourcePackages/artifacts/sparkle/Sparkle/bin"
 
@@ -208,10 +213,10 @@ echo "Globalping $version (build $build_number) into ${output#"$ROOT/"}"
 
 identity=""
 
-if ! $ad_hoc; then
-	step "Checking signing, notarization and Sparkle credentials"
-	problems=()
+step "Checking signing, notarization and Sparkle credentials"
+problems=()
 
+if ! $ad_hoc; then
 	if [[ ! "$team" =~ ^[A-Z0-9]{10}$ ]]; then
 		problems+=("No Developer ID team: pass --team <team ID> or set DEVELOPMENT_TEAM (the 10 characters in brackets in \`security find-identity -v -p codesigning\`).")
 	else
@@ -221,28 +226,31 @@ if ! $ad_hoc; then
 
 	xcrun notarytool history --keychain-profile "$notary_profile" >/dev/null 2>&1 ||
 		problems+=("No working notarytool keychain profile \"$notary_profile\" (create it with \`xcrun notarytool store-credentials $notary_profile …\`).")
+fi
 
-	[[ "$feed_url" == https://* ]] || problems+=("SPARKLE_FEED_URL in project.yml should be an https URL, not \"$feed_url\".")
+[[ "$feed_url" == https://* ]] || problems+=("SPARKLE_FEED_URL should be an https URL, not \"$feed_url\".")
 
-	if [[ -z "$public_key" ]]; then
-		problems+=("SPARKLE_PUBLIC_ED_KEY in project.yml is empty, so the app couldn't verify updates.")
-	else
-		keychain_key="$("$sparkle_bin/generate_keys" --account "$sparkle_account" -p 2>/dev/null || true)"
+if [[ -z "$public_key" ]]; then
+	problems+=("SPARKLE_PUBLIC_ED_KEY in project.yml is empty, so the app couldn't verify updates.")
+else
+	keychain_key="$("$sparkle_bin/generate_keys" --account "$sparkle_account" -p 2>/dev/null || true)"
 
-		if [[ -z "$keychain_key" ]]; then
-			problems+=("No Sparkle EdDSA private key for account \"$sparkle_account\" in the login keychain.")
-		elif [[ "$keychain_key" != "$public_key" ]]; then
-			problems+=("SPARKLE_PUBLIC_ED_KEY doesn't match the public key of the keychain's Sparkle key (account \"$sparkle_account\").")
-		fi
+	if [[ -z "$keychain_key" ]]; then
+		problems+=("No Sparkle EdDSA private key for account \"$sparkle_account\" in the login keychain.")
+	elif [[ "$keychain_key" != "$public_key" ]]; then
+		problems+=("SPARKLE_PUBLIC_ED_KEY doesn't match the public key of the keychain's Sparkle key (account \"$sparkle_account\").")
 	fi
+fi
 
-	if ((${#problems[@]})); then
-		printf '\nCan’t build a release yet:\n' >&2
-		printf '  - %s\n' "${problems[@]}" >&2
-		printf '%s To check the build and the disk image without credentials, run with --ad-hoc.\n' "$SETUP_HINT" >&2
-		exit 1
-	fi
+if ((${#problems[@]})); then
+	printf '\nCan’t build a release yet:\n' >&2
+	printf '  - %s\n' "${problems[@]}" >&2
+	$ad_hoc || printf 'Without an Apple Developer account, run with --ad-hoc. ' >&2
+	echo "$SETUP_HINT" >&2
+	exit 1
+fi
 
+if ! $ad_hoc; then
 	echo "Signing as $(security find-identity -v -p codesigning | awk -v id="$identity" '$2 == id { $1 = ""; $2 = ""; sub(/^  /, ""); print; exit }')"
 fi
 
@@ -261,7 +269,8 @@ fi
 
 step "Archiving"
 run_logged "$output/archive.log" xcodebuild archive -project "$PROJECT" -scheme "$SCHEME" -configuration Release \
-	-derivedDataPath "$derived_data" -archivePath "$archive" CURRENT_PROJECT_VERSION="$build_number" "${signing[@]}"
+	-derivedDataPath "$derived_data" -archivePath "$archive" CURRENT_PROJECT_VERSION="$build_number" \
+	SPARKLE_FEED_URL="$feed_url" "${signing[@]}"
 
 step "Exporting"
 mkdir -p "$products/export"
@@ -296,11 +305,12 @@ info="$app/Contents/Info.plist"
 signature="$(codesign -d --verbose=2 "$app" 2>&1)"
 entitlements="$(codesign -d --entitlements - --xml "$app" 2>/dev/null)"
 [[ "$entitlements" != *get-task-allow* ]] || fail "The app has the get-task-allow entitlement."
+[[ "$(plutil -extract SUPublicEDKey raw -o - "$info")" == "$public_key" ]] || fail "The app's SUPublicEDKey isn't SPARKLE_PUBLIC_ED_KEY."
+[[ "$(plutil -extract SUFeedURL raw -o - "$info")" == "$feed_url" ]] || fail "The app's SUFeedURL isn't $feed_url."
 
 if ! $ad_hoc; then
 	[[ "$signature" =~ flags=0x[0-9a-f]+\([a-z,-]*runtime ]] || fail "The app isn't signed with the hardened runtime."
 	[[ "$signature" == *"TeamIdentifier=$team"* ]] || fail "The app isn't signed by team $team."
-	[[ "$(plutil -extract SUPublicEDKey raw -o - "$info")" == "$public_key" ]] || fail "The app's SUPublicEDKey isn't SPARKLE_PUBLIC_ED_KEY."
 fi
 
 # MARK: - Notarize the app
@@ -323,19 +333,16 @@ make_dmg "$app" "$dmg" "$output"
 if $ad_hoc; then
 	codesign --sign - "$dmg"
 	codesign --verify --verbose=2 "$dmg"
-	printf '\nAd-hoc build: %s\n' "${dmg#"$ROOT/"}"
-	echo "Not signed with Developer ID and not notarized: macOS asks people to approve it the first time they open it."
-	exit 0
+else
+	codesign --sign "$identity" --timestamp "$dmg"
+	codesign --verify --verbose=2 "$dmg"
+
+	step "Notarizing the disk image"
+	notarize "$dmg" "$output/notarize-dmg.json"
+	xcrun stapler staple "$dmg"
+	xcrun stapler validate "$dmg"
+	spctl --assess --type open --context context:primary-signature --verbose=4 "$dmg"
 fi
-
-codesign --sign "$identity" --timestamp "$dmg"
-codesign --verify --verbose=2 "$dmg"
-
-step "Notarizing the disk image"
-notarize "$dmg" "$output/notarize-dmg.json"
-xcrun stapler staple "$dmg"
-xcrun stapler validate "$dmg"
-spctl --assess --type open --context context:primary-signature --verbose=4 "$dmg"
 
 # MARK: - Sparkle
 
@@ -361,3 +368,7 @@ printf '\nRelease %s (build %s) is ready:\n' "$version" "$build_number"
 echo "  Disk image: ${dmg#"$ROOT/"}"
 echo "  Upload $dmg_name (and any new .delta files) from ${updates_dir#"$ROOT/"} to $download_prefix,"
 echo "  then appcast.xml to $feed_url. Upload the appcast last."
+
+if $ad_hoc; then
+	echo "Not signed with Developer ID and not notarized: macOS asks people to approve it the first time they open it."
+fi

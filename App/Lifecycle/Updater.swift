@@ -2,8 +2,8 @@ import AppKit
 import Sparkle
 
 /// Sparkle's updater for the directly downloaded build (CONTRIBUTING › Release › Sparkle), behind Check for Updates in
-/// the app menu. It starts only when the build has a feed URL and an EdDSA public key: without the key Sparkle refuses
-/// every update and shows an error, so builds before the one-time setup, debug builds included, have no updater.
+/// the app menu. It starts only when the build has a feed URL and an EdDSA public key. Only `Scripts/release.sh` sets
+/// the feed URL, so local builds have no updater and never offer to replace themselves with a release.
 ///
 /// Sparkle asks on the second launch whether to check automatically, then checks daily. An update a scheduled check
 /// finds while Sparkle wouldn't show it in focus, such as when the app sits in the menu bar alone, waits until the

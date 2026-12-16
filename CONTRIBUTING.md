@@ -279,8 +279,9 @@ packed from the globalping.io website's `app/assets/images/rankings/world.json`.
 
 ## Release
 
-Globalping for Mac is a direct download: a disk image signed with Developer ID and notarized, updated with
-[Sparkle](https://sparkle-project.org) 2. The app stays sandboxed, so a Mac App Store build remains possible.
+Globalping for Mac is a direct download from GitHub Releases, updated with [Sparkle](https://sparkle-project.org) 2.
+Releases are signed ad hoc for now, as there is no Apple Developer account; the Developer ID path (signed and
+notarized) is ready for when there is one. The app stays sandboxed, so a Mac App Store build remains possible.
 
 ### Version scheme
 
@@ -311,18 +312,18 @@ more Globalping.
 Scripts/release.sh --ad-hoc
 ```
 
-This needs no credentials. It signs ad hoc, without the hardened runtime (whose library validation refuses the ad-hoc
-signed Sparkle framework; only notarization requires the runtime), and stops after the disk image, in
-`build/release/ad-hoc/<version>-<build>/`. Attach that image to a GitHub release. What people get differs from a
-Developer ID release:
+This needs only the Sparkle key (One-time setup, step 4). It signs ad hoc, without the hardened runtime (whose library
+validation refuses the ad-hoc signed Sparkle framework; only notarization requires the runtime), skips notarization,
+and otherwise works as above, with its output in `build/release/ad-hoc/<version>-<build>/`. What people get differs
+from a Developer ID release:
 
 - macOS blocks the first launch of an app that isn't notarized. On macOS 15 and later, Control-clicking Open no longer
   gets past it: people try to open the app once, then click Open Anyway in System Settings › Privacy & Security (or run
   `xattr -dr com.apple.quarantine /Applications/Globalping.app`). The release notes should say so.
 - Every version has a different ad-hoc signature, so after an update macOS asks once to let Globalping read its saved
   sign-in from the keychain.
-- No automatic updates: Sparkle stays off while `SPARKLE_PUBLIC_ED_KEY` is empty, and people download new versions from
-  the releases page.
+
+Sparkle updates work the same either way: they are verified with the EdDSA key, not the code signature.
 
 The disk image holds the app, an Applications link and a background in the app's colours, laid out by a `.DS_Store`
 that `Scripts/dmg-layout.swift` writes itself: no Finder scripting, so it needs no Automation permission and works
@@ -351,21 +352,25 @@ updates the app itself. That means without the Sparkle package, its Info.plist k
 
 Sparkle is pinned in `project.yml`. Its Info.plist keys come from build settings there:
 
-- `SUFeedURL` from `SPARKLE_FEED_URL`, the appcast's URL. `https://globalping.io/mac/appcast.xml` is a placeholder to
-  confirm before the first release: every copy of the app keeps asking this URL.
-- `SUPublicEDKey` from `SPARKLE_PUBLIC_ED_KEY`, the public half of the EdDSA key updates are signed with. Empty until
-  the one-time setup; without it Sparkle refuses every update.
+- `SUFeedURL` from `SPARKLE_FEED_URL`, the appcast's URL. It is empty in `project.yml`; `Scripts/release.sh` sets it to
+  the latest GitHub release's appcast,
+  `https://github.com/PavelKopecky/globalping-macos/releases/latest/download/appcast.xml` (or `$SPARKLE_FEED_URL`), so
+  only release builds have an updater. A local build, whose build number stays 1, would otherwise offer to replace
+  itself with the latest release. Every released copy keeps asking this URL, so it can't change.
+- `SUPublicEDKey` from `SPARKLE_PUBLIC_ED_KEY`, the public half of the EdDSA key updates are signed with.
 - `SUEnableInstallerLauncherService`, which the sandbox needs.
 - `SUEnableAutomaticChecks` is not set, so Sparkle asks on the second launch whether to check automatically (then
   daily), rather than checking without asking, since Settings has no switch for it.
 
-`Updater` starts Sparkle only when both the feed URL and the key are set; otherwise, as in debug builds and every
-build before the setup, there is no updater and no Check for Updates in the app menu. An update a scheduled check
+`Updater` starts Sparkle only when both the feed URL and the key are set; otherwise, as in every local build, there is
+no updater and no Check for Updates in the app menu. An update a scheduled check
 finds while the app sits in the menu bar alone waits until the app is next brought forward (Sparkle's gentle
-reminders), instead of opening behind other apps. The update archive is the notarized disk image; its release notes
+reminders), instead of opening behind other apps. The update archive is the release's disk image; its release notes
 are the version's `CHANGELOG.md` section, embedded in the appcast.
 
 ### One-time setup
+
+The Sparkle key and the hosting (steps 4 and 5) are set up. Steps 1 to 3 are needed only for Developer ID releases.
 
 1. **Team and bundle ID.** Find the team ID with `security find-identity -v -p codesigning` (the 10 characters in
    brackets) and pass it as `--team` or `DEVELOPMENT_TEAM`. Confirm the bundle ID `io.globalping.mac`
@@ -393,20 +398,25 @@ are the version's `CHANGELOG.md` section, embedded in the appcast.
 
    The private key goes into the login keychain; put the public key it prints into `SPARKLE_PUBLIC_ED_KEY` in
    `project.yml` (it is public). Back the private key up with `generate_keys --account globalping -x <file>`, keep the
-   file in a password manager and delete it: installed copies accept only updates signed with this key. On another
-   Mac, import it with `-f <file>`. Another account name goes in `SPARKLE_KEY_ACCOUNT` or `--sparkle-account`.
-5. **Hosting.** Pick an HTTPS location you control for `appcast.xml` and the disk images, such as a folder on
-   globalping.io, or GitHub Releases for the images with the appcast on the website. Set `SPARKLE_FEED_URL` to the
-   appcast's URL. The images are expected in the appcast's folder; elsewhere, pass `--download-url-prefix` or set
+   file in a password manager and delete it: installed copies accept only updates signed with this key, so losing it
+   strands them, and anyone who has it can sign updates they would install. Never commit it. On another Mac, import
+   it with `-f <file>`. Another account name goes in `SPARKLE_KEY_ACCOUNT` or `--sparkle-account`.
+5. **Hosting.** Each GitHub release carries its disk image, any `.delta` files and `appcast.xml` as assets. The feed is
+   `releases/latest/download/appcast.xml`, and the download prefix defaults to the same folder, so the appcast's
+   newest entry and its deltas resolve to the newest release. Links of older entries stop working once a newer release
+   is out, which doesn't matter: Sparkle offers the newest. The repository must be public, as Sparkle downloads
+   without signing in. For another host, set `SPARKLE_FEED_URL` and pass `--download-url-prefix` or set
    `SPARKLE_DOWNLOAD_URL_PREFIX`.
 
 ### Publishing an update
 
 1. Raise `MARKETING_VERSION`, add the version's section to `CHANGELOG.md` (or drop "(unreleased)" from its heading)
    and commit.
-2. Run `Scripts/release.sh --team <team ID>`.
-3. Upload the new disk image (and any `.delta` files) from `build/release/updates/` to the download location, then
-   `appcast.xml` to `SPARKLE_FEED_URL`; the appcast goes last, so it never points at a missing image.
+2. Run `Scripts/release.sh --ad-hoc` (or `--team <team ID>` with Developer ID).
+3. Create a draft GitHub release tagged `v<version>` on that commit, with the version's `CHANGELOG.md` section and the
+   install steps from the README as its notes. Attach the new disk image, any new `.delta` files and `appcast.xml` from
+   `build/release/updates/`, then publish it: it becomes the latest release, so the appcast and the image it points
+   at appear together.
 4. Check with an older copy: Globalping › Check for Updates.
 
 `build/release/updates/` keeps every published image and the appcast between releases: `generate_appcast` keeps the

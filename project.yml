@@ -76,10 +76,10 @@ targets:
         # is no secret. Browser sign-in is hidden in a build whose ID is empty.
         GLOBALPING_OAUTH_CLIENT_ID: "38b1310c-c8db-41a1-8e7f-d10e3c8433e8"
         GLOBALPING_OAUTH_REDIRECT_URI: "io.globalping.mac:/oauth/callback"
-        # Where Sparkle looks for updates, and the EdDSA public key it checks them with (CONTRIBUTING › Release ›
-        # One-time setup). The feed URL is a placeholder until it is confirmed; the key stays empty until generated.
-        SPARKLE_FEED_URL: "https://globalping.io/mac/appcast.xml"
-        SPARKLE_PUBLIC_ED_KEY: ""
+        # Where Sparkle looks for updates, and the EdDSA public key it checks them with (CONTRIBUTING › Release). Only
+        # Scripts/release.sh sets the feed, so local builds have no updater.
+        SPARKLE_FEED_URL: ""
+        SPARKLE_PUBLIC_ED_KEY: "6bTsqNk7tdfIfuDOFDn/w04kzzDDzM9u1v80tUPmvxc="
 
 schemes:
   Globalping:

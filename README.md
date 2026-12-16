@@ -43,9 +43,9 @@ Instead of steps 2 and 3, you can run this in Terminal after copying the app:
 xattr -dr com.apple.quarantine /Applications/Globalping.app
 ```
 
-The app doesn't update itself: new versions appear on the
-[releases page](https://github.com/PavelKopecky/globalping-macos/releases), and install the same way. After an update,
-macOS asks once whether Globalping may use its saved sign-in; click Always Allow.
+Globalping updates itself: on its second launch it asks whether to check for updates automatically, and Globalping ›
+Check for Updates looks right away. After an update, macOS asks once whether Globalping may use its saved sign-in;
+click Always Allow.
 
 ## Building from source
 
