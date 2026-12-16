@@ -38,32 +38,40 @@ struct AccountView: View {
 					}
 				}
 
-				Group {
-					if let reason = account.signInRequired {
-						FailureBanner(content: Self.signInRequiredContent(reason, kind: account.kind))
-						SignInCard()
-					} else if account.isSignedIn {
-						IdentityCard()
-						UsageCard(allowance: service.allowance)
-						DashboardCard()
-					} else {
-						if let loadFailure = account.tokens.loadFailure {
-							FailureBanner(content: .init(
-								title: "Couldn’t read your sign-in from the keychain",
-								message: "\(loadFailure.localizedDescription) Sign in again to save it anew.",
-								systemImage: "key.slash"
-							))
-						}
+				// Signing in or out swaps one state's cards for another's: the old ones fade out, then the new ones fade
+				// in, stacked in place so neither shows over the other or moves while the other passes. The cards take
+				// what they show as values, so those fading out keep it rather than redrawing for the new state.
+				ZStack(alignment: .topLeading) {
+					Group {
+						if let reason = account.signInRequired {
+							VStack(alignment: .leading, spacing: Spacing.card) {
+								FailureBanner(content: Self.signInRequiredContent(reason, kind: account.kind))
+								SignInCard()
+							}
+						} else if account.isSignedIn {
+							VStack(alignment: .leading, spacing: Spacing.card) {
+								IdentityCard(accountName: account.identity?.accountName, kind: account.kind, avatar: account.avatar)
+								UsageCard(allowance: service.allowance)
+								DashboardCard()
+							}
+						} else {
+							VStack(alignment: .leading, spacing: Spacing.card) {
+								if let loadFailure = account.tokens.loadFailure {
+									FailureBanner(content: .init(
+										title: "Couldn’t read your sign-in from the keychain",
+										message: "\(loadFailure.localizedDescription) Sign in again to save it anew.",
+										systemImage: "key.slash"
+									))
+								}
 
-						SignInCard()
-						BenefitsCard()
+								SignInCard()
+								BenefitsCard()
+							}
+						}
 					}
+					.gpReplacementTransition()
 				}
-				// The cards of the account just left go at once and the new ones fade in, rather than both showing half
-				// faded over each other.
-				.transition(.asymmetric(insertion: .opacity, removal: .identity))
 			}
-			.gpAnimation(Motion.content, value: account.tokens.state)
 		}
 		.refreshesAllowance(service)
 	}
@@ -226,13 +234,12 @@ private struct SignInCard: View {
 		setFailure(nil)
 
 		Task {
-			defer { self.activity = nil }
-
 			do {
 				let limits = try await signIn()
 				service.update(from: limits, now: .now)
-				token = ""
+				// Signed in, so this card is leaving: it keeps the sign-in under way, and the token, while it fades out.
 			} catch {
+				self.activity = nil
 				setFailure(FailureBanner.Content(signInError: error))
 			}
 		}
@@ -248,19 +255,21 @@ private struct SignInCard: View {
 
 /// Who is signed in, and how.
 private struct IdentityCard: View {
-	@Environment(Account.self) private var account
+	let accountName: String?
+	let kind: Account.Kind?
+	let avatar: NSImage?
 
 	var body: some View {
 		HStack(spacing: Spacing.large) {
-			Avatar(image: account.avatar)
+			Avatar(image: avatar)
 
 			VStack(alignment: .leading, spacing: Spacing.xxSmall) {
-				Text(account.identity?.accountName ?? "Globalping account")
+				Text(accountName ?? "Globalping account")
 					.font(.gpCardTitle)
 					.foregroundStyle(.gpTextPrimary)
 					.textSelection(.enabled)
 
-				Text(account.kind == .oauth ? "Signed in with Globalping in the browser" : "Signed in with an API token from the dashboard")
+				Text(kind == .oauth ? "Signed in with Globalping in the browser" : "Signed in with an API token from the dashboard")
 					.font(.gpBody)
 					.foregroundStyle(.gpTextSecondary)
 			}
