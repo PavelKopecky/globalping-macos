@@ -5,7 +5,8 @@
 A native macOS app for [Globalping](https://globalping.io): run ping, traceroute, DNS, MTR and HTTP measurements from
 probes around the world, from the menu bar or a full window.
 
-Globalping for Mac hasn't been released yet. Until it is, [build it from source](#building-from-source).
+[Download the latest version](https://github.com/PavelKopecky/globalping-macos/releases/latest) and follow
+[Install](#install), or [build it from source](#building-from-source).
 
 ## Features
 
@@ -26,6 +27,25 @@ Globalping for Mac hasn't been released yet. Until it is, [build it from source]
 ## Requirements
 
 macOS 15 or later. Measurements run anonymously within Globalping's free hourly allowance; signing in raises it.
+
+## Install
+
+1. Download `Globalping-<version>.dmg` from the
+   [latest release](https://github.com/PavelKopecky/globalping-macos/releases/latest), open it and drag Globalping to
+   Applications.
+2. Open Globalping. The app isn't notarized by Apple, so the first time macOS says it can't verify it. Click Done.
+3. Open System Settings › Privacy & Security, scroll down to Security and click Open Anyway next to "Globalping was
+   blocked to protect your Mac". Confirm with your password, and Globalping opens. From then on it opens normally.
+
+Instead of steps 2 and 3, you can run this in Terminal after copying the app:
+
+```bash
+xattr -dr com.apple.quarantine /Applications/Globalping.app
+```
+
+The app doesn't update itself: new versions appear on the
+[releases page](https://github.com/PavelKopecky/globalping-macos/releases), and install the same way. After an update,
+macOS asks once whether Globalping may use its saved sign-in; click Always Allow.
 
 ## Building from source
 
