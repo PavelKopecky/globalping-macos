@@ -106,13 +106,27 @@ struct ScheduleHealthTests {
 		#expect(ScheduleHealth(schedule, isRunning: false, hold: .network) == .paused(reason: nil))
 	}
 
+	/// The time until the next run is worded by the system in the user's locale (`in 4 min`, `in 4m`), so the tests
+	/// check that it says four minutes from the time given, whatever the clock says.
 	@Test("The next run reads as a time from now, or as due")
-	func nextRunText() {
+	func nextRunText() throws {
 		let app = TestApp()
 		let schedule = ranSchedule(app)
 		schedule.nextDueAt = start.addingTimeInterval(4 * 60)
+		let text = try #require(schedule.nextRunText(now: start))
 
-		#expect(schedule.nextRunText(now: start) == "in 4 min")
+		schedule.nextDueAt = start.addingTimeInterval(400 * 24 * 3600 + 4 * 60)
+		let textAYearLater = schedule.nextRunText(now: start.addingTimeInterval(400 * 24 * 3600))
+
+		schedule.nextDueAt = start.addingTimeInterval(3 * 3600)
+		let textHoursAhead = schedule.nextRunText(now: start)
+
+		#expect(text.contains("4"))
+		#expect(text != "Due now")
+		#expect(text == textAYearLater)
+		#expect(text != textHoursAhead)
+
+		schedule.nextDueAt = start.addingTimeInterval(4 * 60)
 		#expect(schedule.nextRunText(now: start.addingTimeInterval(4 * 60)) == "Due now")
 		#expect(schedule.nextRunText(now: start.addingTimeInterval(5 * 60)) == "Due now")
 	}
@@ -133,8 +147,14 @@ struct SchedulesGlanceTests {
 	@Test("The overview counts the running schedules and says when the next is due")
 	func overviewWhileRunning() {
 		let glance = SchedulesGlance(count: 3, enabledCount: 3, nextRun: start.addingTimeInterval(4 * 60))
+		let later = start.addingTimeInterval(400 * 24 * 3600)
+		let glanceAYearLater = SchedulesGlance(count: 3, enabledCount: 3, nextRun: later.addingTimeInterval(4 * 60))
+		let overview = glance.overview(now: start)
 
-		#expect(glance.overview(now: start) == "3 running · next in 4 min")
+		// The time until the next run is the system's wording in the user's locale (`in 4 min`, `in 4m`).
+		#expect(overview.hasPrefix("3 running · next "))
+		#expect(overview.dropFirst("3 running · next ".count).contains("4"))
+		#expect(overview == glanceAYearLater.overview(now: later))
 	}
 
 	@Test("The overview says when every schedule is paused")
