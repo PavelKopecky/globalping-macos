@@ -189,10 +189,13 @@ private struct DropdownModifier<Panel: View>: ViewModifier {
 
 	/// The panel is a window of its own, which gets the environment of the view that opens it.
 	@Environment(\.self) private var environment
+	// Read on its own as well, and set nearest the content: the copy of the whole environment can still hold the colour
+	// scheme from before the app's appearance changed, which drew the rows in the other one.
+	@Environment(\.colorScheme) private var colorScheme
 
 	func body(content: Content) -> some View {
 		content.background {
-			DropdownAnchor(isPresented: $isPresented, edge: edge, panel: isPresented ? AnyView(panel().environment(\.self, environment)) : nil)
+			DropdownAnchor(isPresented: $isPresented, edge: edge, panel: isPresented ? AnyView(panel().environment(\.colorScheme, colorScheme).environment(\.self, environment)) : nil)
 		}
 	}
 }
@@ -257,13 +260,16 @@ private final class DropdownPresenter {
 			onResize: { [weak self] in self?.layout($0) }
 		)
 
-		if let hosting {
-			hosting.rootView = root
-
+		guard let parent = anchor.window else {
 			return
 		}
 
-		guard let parent = anchor.window else {
+		if let hosting, let window {
+			// The rows follow the opener's appearance and the surface follows the window's, so a change of appearance
+			// while the panel is open reaches both.
+			window.appearance = parent.effectiveAppearance
+			hosting.rootView = root
+
 			return
 		}
 

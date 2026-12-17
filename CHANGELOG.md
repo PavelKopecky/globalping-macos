@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Appearance.** Dropdowns, such as the Appearance setting itself, now draw their choices in the app's appearance when
+  it differs from the Mac's, instead of light text on a light panel or dark text on a dark one.
 - **Schedules and tags.** Clicking outside a field in the schedule editor or the Tags sheet now ends editing, as it
   does on every page.
 - **Schedules.** Pointing at a schedule's trend now marks the run under the pointer on both charts and shows a card
