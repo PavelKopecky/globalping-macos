@@ -170,8 +170,9 @@ or launch agent, so Open at Login keeps them going. Each run is an ordinary hist
   a run on the same probes that missed a target or an answer keeps the previous verdict and baseline. A
   notification goes out only when a schedule starts or stops alerting; clicking it opens that run. Permission is asked
   when a schedule is first saved, not at launch.
-- **Cost.** The editor shows the tests a schedule uses per hour and per day next to the other enabled schedules and the
-  hourly allowance, and warns when they would spend credits or hit the limit.
+- **Cost.** The editor shows the tests a schedule uses per run, hour and day next to the other enabled schedules and the
+  hourly allowance, and warns when they would spend credits or hit the limit on average, or when one run alone needs
+  more tests than the hourly allowance, however rarely it runs.
 - **Retention.** Schedule runs follow the history's retention setting, which the runner also applies daily. After 7
   days a schedule run keeps only its figures (`isSummaryOnly`; the measurements' JSON is dropped), so long-running
   schedules keep their trend without growing the store; pinned runs keep everything. Deleting a schedule asks whether

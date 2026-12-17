@@ -484,7 +484,7 @@ extension ScheduleEditorRequest {
 }
 
 /// What a schedule costs: the tests a run, an hour and a day, how all running schedules together compare with the
-/// hourly allowance, and a warning when they would spend credits or go over it.
+/// hourly allowance, and a warning when they, or one run alone, would spend credits or go over it.
 struct ScheduleCostReadout: View {
 	let cost: ScheduleCost
 	/// The tests an hour of the other running schedules.
@@ -510,7 +510,7 @@ struct ScheduleCostReadout: View {
 				.foregroundStyle(.gpTextSecondary)
 				.fixedSize(horizontal: false, vertical: true)
 
-			if budget.overflowPerHour > 0 {
+			if budget.isOverLimit {
 				HStack(alignment: .firstTextBaseline, spacing: Spacing.small) {
 					Image(systemName: "exclamationmark.triangle.fill")
 						.foregroundStyle(.gpFailure)
@@ -551,14 +551,20 @@ struct ScheduleCostReadout: View {
 
 	private func warningText(_ budget: ScheduleCost.Budget) -> String {
 		let over = Self.count(budget.overflowPerHour)
+		let runOver = budget.overflowPerRun.formatted()
 
 		guard isSignedIn else {
-			return "That is \(over) tests an hour more than you can run without an account. Runs over the limit are refused, and the schedule pauses. Sign in for \(GlobalpingService.signedInHourlyTests) tests an hour and credits."
+			let hour = budget.overflowPerHour > 0 ? "That is \(over) tests an hour more than you can run without an account. " : ""
+			let run = budget.overflowPerRun > 0 ? "One run alone uses \(runOver) tests more than you can run in an hour without an account. " : ""
+
+			return "\(hour)\(run)Runs over the limit are refused, and the schedule pauses. Sign in for \(GlobalpingService.signedInHourlyTests) tests an hour and credits."
 		}
 
-		let credits = allowance?.credits.map { " You have \($0.formatted())." } ?? ""
+		let hour = budget.overflowPerHour > 0 ? "That is \(over) tests an hour over your allowance, about \(Self.count(budget.overflowPerDay)) credits a day. " : ""
+		let run = budget.overflowPerRun > 0 ? "One run alone uses \(runOver) tests more than your hourly allowance, so each run spends at least \(runOver) credits. " : ""
+		let credits = allowance?.credits.map { "You have \($0.formatted()). " } ?? ""
 
-		return "That is \(over) tests an hour over your allowance, about \(Self.count(budget.overflowPerDay)) credits a day.\(credits) When the credits run out, the schedule pauses."
+		return "\(hour)\(run)\(credits)When the credits run out, the schedule pauses."
 	}
 
 	/// Whole numbers, and one decimal below ten, such as a daily schedule's 0.4 tests an hour.

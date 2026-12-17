@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Schedules.** The editor now warns when one run of a schedule needs more tests than the hourly allowance, such as a
+  daily run on 500 probes and two targets, which spends credits or is refused even though the hourly average fits.
 - **History.** When Globalping can't open the history on this Mac, History and Schedules now say so, and that
   measurements and schedules added until you quit won't be kept, instead of showing empty as if everything was deleted.
 - **Schedules.** When Globalping can't read your saved sign-in from the keychain, such as after denying it access,
