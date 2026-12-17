@@ -293,8 +293,6 @@ private struct ProbeCard: View {
 	let showsAll: Bool
 
 	var body: some View {
-		let shape = RoundedRectangle(cornerRadius: CornerRadius.control)
-
 		Group {
 			if group.markers.count > 1 {
 				list
@@ -304,14 +302,7 @@ private struct ProbeCard: View {
 				single
 			}
 		}
-		.padding(.horizontal, Spacing.medium)
-		.padding(.vertical, Spacing.small + Spacing.xxSmall)
-		.background {
-			shape
-				.fill(.gpCard)
-				.overlay { shape.strokeBorder(.gpCardBorder) }
-				.shadow(color: .gpShadow.opacity(0.18), radius: 8, y: 3)
-		}
+		.gpHoverCard()
 	}
 
 	/// The only probe of a card for one.

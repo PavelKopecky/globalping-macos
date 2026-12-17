@@ -1,7 +1,9 @@
 import SwiftUI
 
 // Content sits on flat surfaces: an opaque card defined by its hairline, and insets inside it. What floats over
-// content, such as the dropdowns and the location suggestions, is a card with a stronger outline and a shadow.
+// content, such as the dropdowns and the location suggestions, is a card with a stronger outline and a shadow. What
+// the pointer is over, such as a dot on the map or a point of a chart, tells more on a smaller card with a hairline
+// and a shadow.
 
 extension View {
 	/// Puts the view on a card of the given shape: the card fill with a hairline, and in light mode a faint shadow.
@@ -21,6 +23,21 @@ extension View {
 					.fill(.gpCard)
 					.shadow(color: .gpShadow.opacity(0.16), radius: 14, y: 6)
 					.shadow(color: .gpShadow.opacity(0.06), radius: 2, y: 1)
+			}
+	}
+
+	/// Puts the details of what the pointer is over, such as a dot on the map or a point of a chart, on a small card
+	/// beside it: the card fill with a hairline, and a shadow that lifts it off the content it covers.
+	func gpHoverCard() -> some View {
+		let shape = RoundedRectangle(cornerRadius: CornerRadius.control)
+
+		return padding(.horizontal, Spacing.medium)
+			.padding(.vertical, Spacing.small + Spacing.xxSmall)
+			.background {
+				shape
+					.fill(.gpCard)
+					.overlay { shape.strokeBorder(.gpCardBorder) }
+					.shadow(color: .gpShadow.opacity(0.18), radius: 8, y: 3)
 			}
 	}
 

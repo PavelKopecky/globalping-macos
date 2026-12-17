@@ -232,6 +232,8 @@ struct HttpPhaseBar: View {
 				}
 				// Rounds both ends of the stack.
 				.clipShape(BarSpan(start: 0, end: total / scale))
+				// The track alone takes the pointer for the tooltip, one view per table row.
+				.allowsHitTesting(false)
 			}
 			.frame(height: RangeBar<Color>.height)
 			.help(phases.map { "\($0.0.title) \(Int($0.1)) ms" }.joined(separator: " · "))

@@ -60,7 +60,7 @@ extension RouteHop {
 }
 
 /// How the headline latencies of the probes spread: a histogram whose bars take the latency colour of their range.
-/// Axes end on a round tick past every value.
+/// Axes end on a round tick past every value. The pointer over a bar dims the others and shows its range and count.
 struct LatencyDistributionChart: View {
 	struct Bin: Identifiable {
 		let lower: Double
@@ -75,6 +75,9 @@ struct LatencyDistributionChart: View {
 	let type: MeasurementType
 	/// Whether more latencies may still come.
 	var isRunning = false
+
+	/// The bar under the pointer, by its range's lower end.
+	@State private var hoveredBin: Double?
 
 	/// With fewer latencies a histogram says nothing the table does not.
 	static let minimumCount = 4
@@ -103,6 +106,8 @@ struct LatencyDistributionChart: View {
 
 		// A small gap on both sides of each bar.
 		let inset = (bins.first.map { $0.upper - $0.lower } ?? 0) * 0.08
+		// None once more latencies changed the bins' width, until the pointer moves.
+		let highlighted = bins.first { $0.lower == hoveredBin && $0.count > 0 }?.lower
 
 		Chart(bins.filter { $0.count > 0 }) { bin in
 			RectangleMark(
@@ -111,7 +116,8 @@ struct LatencyDistributionChart: View {
 				yStart: .value("Probes", 0),
 				yEnd: .value("Probes", bin.count)
 			)
-			.foregroundStyle(Color(latency: bin.middle, type: type).opacity(0.85))
+			// The histogram has few bars, so the hovered one can stand out by redrawing them.
+			.foregroundStyle(Color(latency: bin.middle, type: type).opacity(highlighted == nil || highlighted == bin.lower ? 0.85 : 0.35))
 			.clipShape(.rect(topLeadingRadius: 3, topTrailingRadius: 3))
 		}
 		.chartXScale(domain: 0...x.upper, range: ChartAxis.plotRange)
@@ -132,6 +138,29 @@ struct LatencyDistributionChart: View {
 				AxisValueLabel {
 					if let count = value.as(Double.self) {
 						ChartAxis.label(ChartAxis.format(count))
+					}
+				}
+			}
+		}
+		.chartOverlay { proxy in
+			ChartHover(proxy: proxy, hovered: $hoveredBin) { location in
+				proxy.value(atX: location.x, as: Double.self).flatMap { latency in
+					bins.first { $0.count > 0 && $0.lower <= latency && latency < $0.upper }?.lower
+				}
+			} span: { lower in
+				bins.first { $0.lower == lower && $0.count > 0 }.flatMap { bin in
+					guard let start = proxy.position(forX: bin.lower + inset), let end = proxy.position(forX: bin.upper - inset) else {
+						return nil
+					}
+
+					return start...end
+				}
+			} marker: { _ in
+				EmptyView()
+			} card: { lower in
+				if let bin = bins.first(where: { $0.lower == lower }) {
+					ChartHoverCard(title: "\(ChartAxis.format(bin.lower))–\(ChartAxis.format(bin.upper)) ms") {
+						Text(bin.count == 1 ? "1 probe" : "\(bin.count) probes")
 					}
 				}
 			}
@@ -257,20 +286,212 @@ struct ChartAxis {
 	}
 }
 
+/// What a chart shows for the item under the pointer, such as a run, a bar or a probe's line: `marker` over the plot
+/// and a card beside it at the top of the plot. Use it as the chart's `chartOverlay`, with the hovered item's ID in
+/// state that the chart's marks don't read unless they are few: moving the pointer then redraws only the overlay,
+/// never the marks, of which a route of hundreds of probes has thousands. Arriving and leaving fade with
+/// `Motion.hover`; moving from one item to another follows the pointer at once. It is a pointer affordance only:
+/// VoiceOver reads the chart's `AXChartDescriptor`.
+struct ChartHover<ID: Equatable, Marker: View, Card: View>: View {
+	let proxy: ChartProxy
+	@Binding var hovered: ID?
+	/// The item under the pointer at a position in the plot, if any.
+	let hit: (CGPoint) -> ID?
+	/// The horizontal extent in the plot of what the item marks, which its card stays clear of; `nil` when the chart no
+	/// longer has the item.
+	let span: (ID) -> ClosedRange<CGFloat>?
+	/// Drawn over the plot, in its coordinates.
+	@ViewBuilder let marker: (ID) -> Marker
+	@ViewBuilder let card: (ID) -> Card
+
+	@Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+	var body: some View {
+		GeometryReader { geometry in
+			let plot = proxy.plotFrame.map { geometry[$0] } ?? .zero
+
+			ZStack(alignment: .topLeading) {
+				Rectangle()
+					.fill(.clear)
+					.contentShape(.rect)
+					.onContinuousHover { phase in
+						switch phase {
+							case .active(let location) where plot.contains(location):
+								hover(hit(CGPoint(x: location.x - plot.minX, y: location.y - plot.minY)))
+							case .active, .ended:
+								hover(nil)
+						}
+					}
+
+				if let hovered, let span = span(hovered) {
+					ZStack(alignment: .topLeading) {
+						ZStack {
+							marker(hovered)
+						}
+						.frame(width: plot.width, height: plot.height)
+						.offset(x: plot.minX, y: plot.minY)
+
+						ChartHoverCardLayout(plot: plot, span: span) {
+							card(hovered)
+						}
+					}
+					.allowsHitTesting(false)
+					.transition(.opacity)
+				}
+			}
+		}
+		.accessibilityHidden(true)
+	}
+
+	private func hover(_ id: ID?) {
+		guard id != hovered else {
+			return
+		}
+
+		withAnimation((id == nil) != (hovered == nil) ? Motion.reduced(Motion.hover, reduceMotion) : nil) {
+			hovered = id
+		}
+	}
+}
+
+/// The card of a chart's hover: what the pointer is over, such as a time or a range, with an optional line under it
+/// such as a probe's place, above its figures, which are `ChartHoverFigure`s or lines of text.
+struct ChartHoverCard<Content: View>: View {
+	let title: String
+	var subtitle: String?
+	@ViewBuilder let content: Content
+
+	var body: some View {
+		VStack(alignment: .leading, spacing: Spacing.xSmall) {
+			VStack(alignment: .leading, spacing: Spacing.xxSmall) {
+				Text(title)
+					.font(.gpBodyMedium)
+					.foregroundStyle(.gpTextPrimary)
+
+				if let subtitle {
+					Text(subtitle)
+						.font(.gpSubLabel)
+						.foregroundStyle(.gpTextSecondary)
+				}
+			}
+
+			Grid(alignment: .leading, horizontalSpacing: Spacing.large, verticalSpacing: Spacing.xxSmall) {
+				content
+			}
+			.foregroundStyle(.gpTextSecondary)
+		}
+		.font(.gpBody)
+		.lineLimit(1)
+		.gpHoverCard()
+	}
+}
+
+/// A figure on a chart's hover card: its name, and its value on the trailing edge, after a red dot when it is a
+/// problem.
+struct ChartHoverFigure: View {
+	let name: String
+	let value: String
+	var isProblem = false
+
+	var body: some View {
+		GridRow {
+			// Takes the card's spare width, so that values stay on its trailing edge under a longer title.
+			Text(name)
+				.frame(maxWidth: .infinity, alignment: .leading)
+
+			HStack(spacing: Spacing.iconGap) {
+				if isProblem {
+					FailureDot()
+				}
+
+				Text(value)
+					.monospacedDigit()
+					.foregroundStyle(.gpTextPrimary)
+			}
+			.gridColumnAlignment(.trailing)
+		}
+	}
+}
+
+/// The dot on the point a chart's hover marks, ringed in the card's colour like the map's dots so that it stands out
+/// from the line or band under it.
+struct ChartHoverDot: View {
+	let color: Color
+
+	var body: some View {
+		Circle()
+			.fill(color)
+			.padding(2)
+			.background(.gpCard, in: .circle)
+			.frame(width: 10, height: 10)
+	}
+}
+
+/// Places a chart's hover card at the top of the plot beside what it describes: on the right, or on the left where
+/// the plot has no room on the right, and always within the plot.
+private struct ChartHoverCardLayout: Layout {
+	/// The plot, in the overlay's coordinates.
+	let plot: CGRect
+	/// What the card describes, in the plot's coordinates.
+	let span: ClosedRange<CGFloat>
+
+	/// Wide enough for a probe's place and network on a route's chart.
+	static let maximumWidth: CGFloat = 280
+
+	func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+		proposal.replacingUnspecifiedDimensions()
+	}
+
+	func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+		for subview in subviews {
+			let width = min(subview.sizeThatFits(.unspecified).width, Self.maximumWidth, plot.width)
+			let size = subview.sizeThatFits(ProposedViewSize(width: width, height: nil))
+			let right = plot.minX + span.upperBound + Spacing.small
+			let left = plot.minX + span.lowerBound - Spacing.small - size.width
+			let x = right + size.width <= plot.maxX ? right : max(left, plot.minX)
+
+			subview.place(
+				at: CGPoint(x: bounds.minX + x, y: bounds.minY + plot.minY + Spacing.xSmall),
+				anchor: .topLeading,
+				proposal: ProposedViewSize(size)
+			)
+		}
+	}
+}
+
 /// The average latency at each hop of every probe's path, one line per probe in the latency colour of its
-/// destination, so slow segments stand out where lines climb.
+/// destination, so slow segments stand out where lines climb. The pointer at a line's dot, or above or below it at the
+/// nearest hop, brings the line forward and shows its probe, the hop and its latency.
 struct HopLatencyChart: View {
 	struct Series: Identifiable {
 		let id: Int
-		/// Where the probe is, which names its line for VoiceOver.
-		let name: String
+		/// Where the probe is: its network and its place.
+		let network: String
+		let place: String
 		let hops: [RouteHop]
 		let color: Color
+
+		/// The probe's place and network, which name its line for VoiceOver.
+		var name: String {
+			"\(place), \(network)"
+		}
+	}
+
+	/// A hop of one probe's line.
+	struct HopID: Equatable {
+		let series: Int
+		let hop: Int
 	}
 
 	let series: [Series]
 	/// Whether more paths may still come.
 	var isRunning = false
+
+	/// The hop under the pointer.
+	@State private var hoveredHop: HopID?
+
+	/// How far above or below a line's dot at the hop nearest the pointer the pointer still picks the line.
+	static let hoverReach: CGFloat = 12
 
 	var body: some View {
 		let hopCount = max(series.map { $0.hops.count }.max() ?? 1, 2)
@@ -316,6 +537,37 @@ struct HopLatencyChart: View {
 				}
 			}
 		}
+		.chartOverlay { proxy in
+			ChartHover(proxy: proxy, hovered: $hoveredHop) { location in
+				Self.hop(at: location, in: series, proxy: proxy)
+			} span: { id in
+				hop(id).flatMap { proxy.position(forX: $0.hop.number) }.map { $0...$0 }
+			} marker: { id in
+				if let line = hop(id), let average = line.hop.average, let x = proxy.position(forX: line.hop.number), let y = proxy.position(forY: average) {
+					let path = Path { path in
+						path.addLines(line.series.hops.compactMap { hop in
+							hop.average.flatMap { average in
+								proxy.position(forX: hop.number).flatMap { x in proxy.position(forY: average).map { CGPoint(x: x, y: $0) } }
+							}
+						})
+					}
+
+					// Over the other lines, with an edge in the card's colour that parts it from those of its colour.
+					path.stroke(.gpCard, style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round))
+					path.stroke(line.series.color, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
+
+					ChartHoverDot(color: line.series.color)
+						.position(x: x, y: y)
+				}
+			} card: { id in
+				if let line = hop(id), let average = line.hop.average {
+					ChartHoverCard(title: line.series.network, subtitle: line.series.place) {
+						ChartHoverFigure(name: "Hop", value: "\(line.hop.number)")
+						ChartHoverFigure(name: "Average", value: "\(average.formattedLatency) ms")
+					}
+				}
+			}
+		}
 		.overlay {
 			if series.allSatisfy({ $0.hops.isEmpty }) {
 				ChartAxis.emptyLabel(isRunning ? "No hops yet" : "No hops")
@@ -323,6 +575,33 @@ struct HopLatencyChart: View {
 		}
 		.accessibilityLabel("Latency by hop")
 		.accessibilityChartDescriptor(Descriptor(series: series, hopCount: hopCount, upper: y.upper))
+	}
+
+	/// The line and hop of an ID, if the chart still has them.
+	private func hop(_ id: HopID) -> (series: Series, hop: RouteHop)? {
+		guard let series = series.first(where: { $0.id == id.series }), let hop = series.hops.first(where: { $0.number == id.hop }) else {
+			return nil
+		}
+
+		return (series, hop)
+	}
+
+	/// The line whose dot at the hop nearest the pointer is closest to it vertically, within `hoverReach`.
+	private static func hop(at location: CGPoint, in series: [Series], proxy: ChartProxy) -> HopID? {
+		guard let number = proxy.value(atX: location.x, as: Double.self).map({ Int($0.rounded()) }) else {
+			return nil
+		}
+
+		let nearest = series.compactMap { series -> (id: HopID, distance: CGFloat)? in
+			guard let average = series.hops.first(where: { $0.number == number })?.average, let y = proxy.position(forY: average) else {
+				return nil
+			}
+
+			return (HopID(series: series.id, hop: number), abs(y - location.y))
+		}
+		.min { $0.distance < $1.distance }
+
+		return nearest.flatMap { $0.distance <= hoverReach ? $0.id : nil }
 	}
 
 	/// The audio graph and data table: a line per probe, named after where it is.

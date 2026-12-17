@@ -89,7 +89,8 @@ struct ResultOverview: View {
 
 					return HopLatencyChart.Series(
 						id: index,
-						name: "\(probeResult.probe.location.placeName), \(probeResult.probe.location.networkName)",
+						network: probeResult.probe.location.networkName,
+						place: probeResult.probe.location.placeName,
 						hops: hops,
 						color: Color(tone: tone)
 					)

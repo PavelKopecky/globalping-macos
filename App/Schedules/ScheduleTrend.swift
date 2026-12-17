@@ -33,8 +33,9 @@ enum ScheduleTrendRange: String, CaseIterable, Identifiable {
 /// below it on the same time scale. The line, band and loss break where the schedule didn't run, such as while the
 /// Mac slept. Each chart has a caption with its unit, like the results' charts, that names the first target of a
 /// comparison, the only one whose figures a run records. Only runs of the schedule's current type are drawn, so an
-/// edited schedule's earlier runs don't appear under its new labels. Choosing another period slides the control's
-/// pill and cross-fades the charts.
+/// edited schedule's earlier runs don't appear under its new labels. The pointer over either chart marks the run
+/// under it on both and shows its figures on a card. Choosing another period slides the control's pill and
+/// cross-fades the charts.
 struct ScheduleTrendCard: View {
 	let schedule: Schedule
 	@Binding var range: ScheduleTrendRange
@@ -73,6 +74,9 @@ private struct ScheduleTrendCharts: View {
 
 	/// The schedule's runs of its current type since a time at or before the period's start.
 	@Query private var runs: [MeasurementRecord]
+	/// The point under the pointer, which both charts mark; read only by their hover overlays, so that hovering
+	/// doesn't redraw the charts.
+	@State private var hoveredPoint: UUID?
 
 	init(schedule: Schedule, range: ScheduleTrendRange, since: Date) {
 		let template = schedule.template
@@ -110,7 +114,8 @@ private struct ScheduleTrendCharts: View {
 					problemCount: runPoints.count(where: \.hasProblems),
 					title: "\(type.latencyName.capitalizedFirst)\(whose) over time",
 					threshold: schedule.alertRules.latencyAbove,
-					domain: start...end
+					domain: start...end,
+					hoveredPoint: $hoveredPoint
 				)
 				.frame(height: 220)
 			}
@@ -124,7 +129,8 @@ private struct ScheduleTrendCharts: View {
 						points: points,
 						title: "Packet loss\(whose) over time",
 						threshold: schedule.alertRules.lossAbove,
-						domain: start...end
+						domain: start...end,
+						hoveredPoint: $hoveredPoint
 					)
 					.frame(height: 80)
 				}
@@ -141,20 +147,36 @@ private struct ScheduleTrendPoint: Identifiable {
 	let median: Double?
 	let slowest: Double?
 	let loss: Double?
-	/// Probes failed, or the run did not finish.
-	let hasProblems: Bool
+	/// The runs the point stands for, one unless `bucketed` merged several, and how many of them had problems: probes
+	/// failed, or the run did not finish.
+	let runCount: Int
+	let problemCount: Int
+	/// The stretch of time a point of `bucketed` covers; `nil` for a single run.
+	let period: Range<Date>?
 	/// The continuous stretch of runs the point is in, set by `segmented`: the charts draw each stretch as its own
 	/// line, band and area, so they don't bridge a time the schedule didn't run.
 	var segment = 0
 
-	init(id: UUID, date: Date, fastest: Double?, median: Double?, slowest: Double?, loss: Double?, hasProblems: Bool) {
+	init(
+		id: UUID,
+		date: Date,
+		fastest: Double?,
+		median: Double?,
+		slowest: Double?,
+		loss: Double?,
+		runCount: Int = 1,
+		problemCount: Int,
+		period: Range<Date>? = nil
+	) {
 		self.id = id
 		self.date = date
 		self.fastest = fastest
 		self.median = median
 		self.slowest = slowest
 		self.loss = loss
-		self.hasProblems = hasProblems
+		self.runCount = runCount
+		self.problemCount = problemCount
+		self.period = period
 	}
 
 	@MainActor
@@ -166,8 +188,12 @@ private struct ScheduleTrendPoint: Identifiable {
 			median: record.median,
 			slowest: record.slowest,
 			loss: record.packetLoss,
-			hasProblems: record.failureCount > 0 || record.status == .incomplete || record.status == .stopped
+			problemCount: record.failureCount > 0 || record.status == .incomplete || record.status == .stopped ? 1 : 0
 		)
+	}
+
+	var hasProblems: Bool {
+		problemCount > 0
 	}
 
 	/// The most points the charts draw; a month of a five-minute schedule has over 8,000 runs.
@@ -175,7 +201,7 @@ private struct ScheduleTrendPoint: Identifiable {
 
 	/// The points as the charts draw them: as they are when there are few, otherwise merged into at most `maximumCount`
 	/// equal stretches of `domain`, each with the fastest and slowest of its runs, the median of their medians, the
-	/// worst loss, and a problem if any run had one, so no alert-worthy run disappears.
+	/// worst loss, and how many of its runs had problems, so no alert-worthy run disappears.
 	static func bucketed(_ points: [ScheduleTrendPoint], domain: ClosedRange<Date>) -> [ScheduleTrendPoint] {
 		guard points.count > maximumCount else {
 			return points
@@ -192,15 +218,18 @@ private struct ScheduleTrendPoint: Identifiable {
 			}
 
 			let medians = points.compactMap(\.median).sorted()
+			let start = domain.lowerBound.addingTimeInterval(Double(index) * width)
 
 			return ScheduleTrendPoint(
 				id: first.id,
-				date: domain.lowerBound.addingTimeInterval((Double(index) + 0.5) * width),
+				date: start.addingTimeInterval(width / 2),
 				fastest: points.compactMap(\.fastest).min(),
 				median: medians.isEmpty ? nil : medians[medians.count / 2],
 				slowest: points.compactMap(\.slowest).max(),
 				loss: points.compactMap(\.loss).max(),
-				hasProblems: points.contains(where: \.hasProblems)
+				runCount: points.count,
+				problemCount: points.reduce(0) { $0 + $1.problemCount },
+				period: start..<start.addingTimeInterval(width)
 			)
 		}
 	}
@@ -233,6 +262,22 @@ private struct ScheduleTrendPoint: Identifiable {
 
 		return segmented
 	}
+
+	/// The point the pointer at `date` is over: the nearest, as long as the pointer is within that point's stretch or
+	/// `reach` of it, so that over a time the schedule didn't run, away from the runs around it, there is none.
+	static func nearest(to date: Date, reach: TimeInterval, in points: [ScheduleTrendPoint]) -> ScheduleTrendPoint? {
+		guard let nearest = points.min(by: { abs($0.date.timeIntervalSince(date)) < abs($1.date.timeIntervalSince(date)) }) else {
+			return nil
+		}
+
+		let stretch = points.filter { $0.segment == nearest.segment }
+
+		if let first = stretch.first, let last = stretch.last, first.date <= date, date <= last.date {
+			return nearest
+		}
+
+		return abs(nearest.date.timeIntervalSince(date)) <= reach ? nearest : nil
+	}
 }
 
 /// The median line in its fastest-to-slowest band, with the alert threshold and problem runs in red.
@@ -245,6 +290,7 @@ private struct ScheduleTrendChart: View {
 	let title: String
 	let threshold: Double?
 	let domain: ClosedRange<Date>
+	@Binding var hoveredPoint: UUID?
 
 	var body: some View {
 		let maximum = max(points.compactMap(\.slowest).max() ?? 0, threshold ?? 0)
@@ -322,6 +368,9 @@ private struct ScheduleTrendChart: View {
 				}
 			}
 		}
+		.chartOverlay { proxy in
+			ScheduleTrendHover(proxy: proxy, points: points, figure: .latency, hovered: $hoveredPoint)
+		}
 		.overlay {
 			if points.allSatisfy({ $0.median == nil }) {
 				ChartAxis.emptyLabel("No runs with figures in this period")
@@ -389,6 +438,7 @@ private struct ScheduleLossChart: View {
 	let title: String
 	let threshold: Double?
 	let domain: ClosedRange<Date>
+	@Binding var hoveredPoint: UUID?
 
 	var body: some View {
 		let upper = max(points.compactMap(\.loss).max() ?? 0, threshold ?? 0, 5)
@@ -446,6 +496,9 @@ private struct ScheduleLossChart: View {
 				}
 			}
 		}
+		.chartOverlay { proxy in
+			ScheduleTrendHover(proxy: proxy, points: points, figure: .loss, hovered: $hoveredPoint)
+		}
 		.accessibilityLabel(title)
 		.accessibilityChartDescriptor(Descriptor(chart: self, upper: y.upper))
 	}
@@ -476,6 +529,115 @@ private struct ScheduleLossChart: View {
 					}),
 				]
 			)
+		}
+	}
+}
+
+/// The point under the pointer on one of a trend's charts, which marks it on both: a rule at its time, a dot on the
+/// chart's figure, and on the latency chart, the card with all of its figures.
+private struct ScheduleTrendHover: View {
+	enum Figure {
+		case latency
+		case loss
+	}
+
+	let proxy: ChartProxy
+	let points: [ScheduleTrendPoint]
+	let figure: Figure
+	@Binding var hovered: UUID?
+
+	/// How far from a run the pointer still picks it, beyond the stretch of runs it is in.
+	static let reach: CGFloat = 8
+
+	var body: some View {
+		ChartHover(proxy: proxy, hovered: $hovered) { location in
+			guard let date = proxy.value(atX: location.x, as: Date.self), let reached = proxy.value(atX: location.x + Self.reach, as: Date.self) else {
+				return nil
+			}
+
+			return ScheduleTrendPoint.nearest(to: date, reach: reached.timeIntervalSince(date), in: points)?.id
+		} span: { id in
+			point(id).flatMap { proxy.position(forX: $0.date) }.map { $0...$0 }
+		} marker: { id in
+			if let point = point(id), let x = proxy.position(forX: point.date) {
+				Rectangle()
+					.fill(.gpTextTertiary.opacity(0.6))
+					.frame(width: 1, height: proxy.plotSize.height)
+					.position(x: x, y: proxy.plotSize.height / 2)
+
+				if let value = value(of: point), let y = proxy.position(forY: value) {
+					ChartHoverDot(color: color(of: point))
+						.position(x: x, y: y)
+				}
+			}
+		} card: { id in
+			if figure == .latency, let point = point(id) {
+				ScheduleTrendHoverCard(point: point)
+			}
+		}
+	}
+
+	private func point(_ id: UUID) -> ScheduleTrendPoint? {
+		points.first { $0.id == id }
+	}
+
+	/// The figure the chart plots, where its line or dot is: a problem run without a median sits on the axis.
+	private func value(of point: ScheduleTrendPoint) -> Double? {
+		switch figure {
+			case .latency: point.median ?? (point.hasProblems ? 0 : nil)
+			case .loss: point.loss
+		}
+	}
+
+	private func color(of point: ScheduleTrendPoint) -> Color {
+		figure == .loss || point.hasProblems ? .gpFailure : .gpBrand
+	}
+}
+
+/// A trend point's figures: when it ran, or the time a merged point covers and how many runs it merged, its median,
+/// fastest to slowest and packet loss, and its problems.
+private struct ScheduleTrendHoverCard: View {
+	let point: ScheduleTrendPoint
+
+	var body: some View {
+		ChartHoverCard(title: title) {
+			if let median = point.median {
+				ChartHoverFigure(name: "Median", value: "\(median.formattedLatency) ms")
+			}
+
+			if let fastest = point.fastest, let slowest = point.slowest {
+				ChartHoverFigure(name: "Fastest to slowest", value: "\(fastest.formattedLatency)–\(slowest.formattedLatency) ms")
+			}
+
+			if let loss = point.loss {
+				ChartHoverFigure(name: "Packet loss", value: "\(loss.formattedPercent) %")
+			}
+
+			if point.median == nil, point.fastest == nil, point.loss == nil {
+				Text("No figures")
+			}
+
+			if point.period != nil {
+				ChartHoverFigure(name: "Runs", value: "\(point.runCount)")
+
+				if point.hasProblems {
+					ChartHoverFigure(name: "With problems", value: "\(point.problemCount)", isProblem: true)
+				}
+			} else if point.hasProblems {
+				HStack(spacing: Spacing.iconGap) {
+					FailureDot()
+
+					Text("Run with problems")
+				}
+			}
+		}
+	}
+
+	private var title: String {
+		if let period = point.period {
+			period.formatted(.interval.month(.abbreviated).day().hour().minute())
+		} else {
+			point.date.formatted(.dateTime.month(.abbreviated).day().hour().minute())
 		}
 	}
 }

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Schedules.** Pointing at a schedule's trend now marks the run under the pointer on both charts and shows a card
+  with its time, median, fastest to slowest, packet loss and whether it had problems; where the trend merges runs, it
+  shows the time they cover and how many runs had problems. Over a time the schedule didn't run, it shows nothing.
+- **Results.** Pointing at a bar of the latency distribution now shows its range and how many probes it counts, and
+  pointing at a line of the latency by hop chart brings it forward with its probe, the hop and its latency. The HTTP
+  phase bar in the probe table now shows the time of each phase in its tooltip, which it never did.
 - **History.** Opening another run from "Runs of this measurement" now keeps the page where it was scrolled and
   fades only the results to the other run's, instead of jumping to the top and briefly emptying the page. The open run
   is checked, without separator lines around it, and the list sits evenly in its card.

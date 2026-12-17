@@ -78,8 +78,9 @@ struct ProbeResultRow: View {
 	// MARK: - Summary line
 
 	/// The line the row's button shows. Its rectangle takes the clicks, the context menu's included, so the parts that
-	/// show a figure without a tooltip are left out of hit testing: SwiftUI tests the pointer against every view on
-	/// screen on each frame of a scroll, and a screen of rows has hundreds.
+	/// show a figure without a tooltip, such as the packet bars, are left out of hit testing: SwiftUI tests the pointer
+	/// against every view on screen on each frame of a scroll, and a screen of rows has hundreds. Those with one, such
+	/// as an HTTP request's phases, stay in so that it shows.
 	private var summaryLine: some View {
 		HStack(spacing: 0) {
 			Image(systemName: "chevron.right")
@@ -281,11 +282,11 @@ struct ProbeResultRow: View {
 				headlineNumber(value)
 			}
 			.frame(width: ProbeTableColumns.headlineValueWidth, alignment: .trailing)
+			.allowsHitTesting(false)
 
 			chart()
 		}
 		.frame(maxWidth: .infinity, alignment: .leading)
-		.allowsHitTesting(false)
 	}
 
 	/// The headline value, or a dash, on the trailing edge.
@@ -303,13 +304,13 @@ struct ProbeResultRow: View {
 	private func packetBars(_ packets: [Double?]) -> some View {
 		PacketBars(packets: packets, scale: scale.maximum, type: type)
 			.opacity(packets.isEmpty ? 0 : 1)
+			.allowsHitTesting(false)
 	}
 
 	/// The graph column's packet bars, on its trailing edge.
 	private func packetGraph(_ packets: [Double?]) -> some View {
 		packetBars(packets)
 			.frame(maxWidth: .infinity, alignment: .trailing)
-			.allowsHitTesting(false)
 	}
 
 	private func phaseBar(_ timings: HttpResult.Timings) -> some View {
@@ -320,6 +321,7 @@ struct ProbeResultRow: View {
 	private func valueBar(_ value: Double?) -> some View {
 		RangeBar(start: 0, end: scale.share(value), fill: value.map { Color(latency: $0, type: type) } ?? .clear)
 			.opacity(value == nil ? 0 : 1)
+			.allowsHitTesting(false)
 	}
 
 	/// The headline of one compared target, which has no other column to say why a test has none.

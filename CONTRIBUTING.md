@@ -50,9 +50,10 @@ Set `GLOBALPING_TOKEN` to run it signed in.
   values produced by running the website's function in Node on the same fixture.
 - Colours come from `App/Resources/Assets.xcassets` through `App/DesignSystem/Palette.swift` only. Content sits on
   solid cards over a flat page; floating panels such as the dropdowns and the location suggestions are cards with a
-  stronger outline and a shadow (`gpFloatingPanel` in `Surfaces.swift`). Every select and button menu opens the app's
-  own dropdown (`gpDropdown` in `Components/Dropdown.swift`), never a system `Menu`, `Picker` or popover; right-click
-  context menus stay the system's.
+  stronger outline and a shadow (`gpFloatingPanel` in `Surfaces.swift`); the details of what the pointer is over,
+  such as a map's dot or a chart's point, show on a smaller card beside it (`gpHoverCard`). Every select and button
+  menu opens the app's own dropdown (`gpDropdown` in `Components/Dropdown.swift`), never a system `Menu`, `Picker` or
+  popover; right-click context menus stay the system's.
 - Every third-party work that ships in the app gets an `Acknowledgement` (the About window) and its licence text in
   `App/Resources/Licenses/`.
 - Commit messages follow [Conventional Commits](https://www.conventionalcommits.org) (`feat:`, `fix:`, `chore:`, …).
@@ -67,7 +68,7 @@ Set `GLOBALPING_TOKEN` to run it signed in.
 | `App/` | The `Globalping` app target: SwiftUI entry point, main window, menu bar panel and design system. |
 | `App/Lifecycle/` | `AppDelegate`, the composition root (account, service, history, session, the status item, the global shortcut), and `DockIconPolicy`. |
 | `App/Lifecycle/Updater.swift` | Sparkle's updater behind Check for Updates (CONTRIBUTING › Release › Sparkle). |
-| `App/DesignSystem/` | Colours (`Palette.swift`, backed by `Resources/Assets.xcassets`), typography, surfaces (`Surfaces.swift`: cards, insets and floating panels), motion (`Motion.swift`), hover feedback and list-row parts (`Hover.swift`), expanding and collapsing (`Reveal.swift`), components. |
+| `App/DesignSystem/` | Colours (`Palette.swift`, backed by `Resources/Assets.xcassets`), typography, surfaces (`Surfaces.swift`: cards, insets, floating panels and hover cards), motion (`Motion.swift`), hover feedback and list-row parts (`Hover.swift`), expanding and collapsing (`Reveal.swift`), components. |
 | `App/Resources/AppIcon.icon` | The app icon; edit it in Icon Composer. It is light in every appearance: the dark appearance repeats the light fill, so macOS 26 doesn't generate a dark icon. Xcode builds the icon for macOS 15–25 from it too. |
 | `App/Navigation/` | The main window: the sidebar with its screens, the sidebar's selection style, `MainWindowRouter`, which other windows use to open a screen in it, and the opening animation the window plays when it first appears after a launch by the user (`OpeningAnimation.swift`). |
 | `App/MenuBar/` | The menu bar: the status item and its panel window (`MenuBarStatusItem.swift`), the panel with the quick measure, its results and the recent runs, and the quick measure's remembered type, location and probe count (`QuickMeasureDefaults.swift`). |
@@ -239,7 +240,8 @@ authentication session catches the redirect itself.
   through `gpHover` (`Motion.hover`); symbol effects check `accessibilityReduceMotion` themselves.
 - Colour sets have Increase Contrast variants, and status never relies on colour alone: chips and notes say it in words,
   and figures marked with a red dot say "problem" to VoiceOver.
-- Charts provide `AXChartDescriptor`s for audio graphs. Failures that answer an action (`gpAnnouncesFailure(_:)`),
+- Charts provide `AXChartDescriptor`s for audio graphs; what they show under the pointer (`ChartHover` in
+  `ResultCharts.swift`) is for the pointer only. Failures that answer an action (`gpAnnouncesFailure(_:)`),
   finished runs (`gpAnnouncesRun`) and the highlighted location suggestion are announced. A form refused by a field
   announces the first field's message after the field's name (`RunFailure.formAnnouncement`), and each control labels
   itself with its message (`gpFieldLabel(_:message:)`, which `FormField` applies, and `NumberField` to its text field).
