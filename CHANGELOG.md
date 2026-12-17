@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.0
 
 - **Results.** The Probes card has a search field, which ⌘F focuses: it narrows the table and the raw output to the
   probes whose place, network, ASN, country, continent or output contains every word you type, shows how many of them
