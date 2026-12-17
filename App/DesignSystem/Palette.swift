@@ -52,7 +52,7 @@ extension ShapeStyle where Self == Color {
 	static var gpHover: Color { Color("Hover") }
 	/// The unfilled part of bars and meters.
 	static var gpBarTrack: Color { Color("BarTrack") }
-	/// Land on the probe map; its water is `gpWash`.
+	/// Land on the probe map; its water is `gpInsetFill`.
 	static var gpMapLand: Color { Color("MapLand") }
 
 	/// The shadow under raised surfaces, drawn at a low opacity.

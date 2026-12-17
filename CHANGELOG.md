@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Results.** The probe map's sea is deep navy again in dark mode, so the continents stand out from it instead of
+  blending into a grey sea, and both appearances have a stronger land colour with Increase Contrast.
 - **Appearance.** Dropdowns, such as the Appearance setting itself, now draw their choices in the app's appearance when
   it differs from the Mac's, instead of light text on a light panel or dark text on a dark one.
 - **Schedules and tags.** Clicking outside a field in the schedule editor or the Tags sheet now ends editing, as it

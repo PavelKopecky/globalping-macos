@@ -206,7 +206,7 @@ private struct MapLand: View, Equatable {
 
 	var body: some View {
 		Canvas { context, size in
-			context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(.gpWash))
+			context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(.gpInsetFill))
 
 			// A view over the map's west edge shows the end of one copy of the world and the start of the next.
 			for offset in viewport.worldOffsets {
