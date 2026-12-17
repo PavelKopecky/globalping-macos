@@ -108,6 +108,24 @@ final class Account {
 		return nil
 	}
 
+	/// Why schedules wait for the user to sign in again or sign out, in one sentence, while they do: the credential
+	/// stopped working, or the one saved could not be read from the keychain. Run without it, they would spend the
+	/// anonymous allowance and fail over its probe limit.
+	var schedulesSignInProblem: String? {
+		if let signInRequired {
+			Self.signInRequiredProblem(signInRequired, kind: kind)
+		} else if tokens.loadFailure != nil {
+			"Globalping couldn’t read your saved sign-in from the keychain."
+		} else {
+			nil
+		}
+	}
+
+	/// Whether there is a credential to sign out of: one in use, working or not, or one saved that could not be read.
+	var canSignOut: Bool {
+		isSignedIn || tokens.loadFailure != nil
+	}
+
 	/// Checks a token from the dashboard and signs in with it. The current credential stays until the new one is
 	/// accepted.
 	///

@@ -142,7 +142,8 @@ or launch agent, so Open at Login keeps them going. Each run is an ordinary hist
   schedules run right away when due. `ScheduleRunner` waits for the earliest due time with one timer, runs due
   schedules one after another, and recomputes after every edit, on `NSWorkspace.didWakeNotification` (then waits 10 s
   for the network) and on clock changes. Nothing runs while offline (`GlobalpingService.isOnline`, from
-  `NWPathMonitor`) or while the account needs signing in again (one notification); the schedules show Offline meanwhile.
+  `NWPathMonitor`) or while the account needs signing in again, which includes a saved sign-in the keychain would not
+  give (one notification); the schedules show Offline or Waiting for sign-in meanwhile.
   Runs are created through `GlobalpingService.createRun`, as in `MeasurementSession`.
 - **App Nap.** While any schedule is enabled the app holds a `ProcessInfo` activity
   (`.userInitiatedAllowingIdleSystemSleep`), so timers and polling are not throttled but the Mac still sleeps.
@@ -194,7 +195,10 @@ The credential is a generic password in the login keychain (service `io.globalpi
 Ad-hoc signed builds change their code signature on every build, so macOS may ask once per build to let Globalping read
 it. `TokenStore` gives the client its token. A credential that stops working (a 401 from the API, or a refresh token
 that expired) is never dropped for anonymous requests: every request fails, the window asks to sign in again, and the
-Account screen offers signing in again or signing out.
+Account screen offers signing in again or signing out. When the keychain does not give the saved credential at launch
+(such as when the user denies access after an update), the app starts signed out and measurements run without an
+account, but schedules wait as for an expired credential until the user signs in again or signs out; the next launch
+reads it again.
 
 ### OAuth client registration
 

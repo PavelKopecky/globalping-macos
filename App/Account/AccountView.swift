@@ -22,11 +22,11 @@ struct AccountView: View {
 					.gpSecondaryButtonStyle()
 					.help("Open your Globalping dashboard in the browser: \(Account.dashboardURL.absoluteString)")
 
-					if account.isSignedIn {
+					if account.canSignOut {
 						Button("Sign Out", systemImage: "rectangle.portrait.and.arrow.right", action: signOut)
 							.gpSecondaryButtonStyle()
 							.disabled(isSigningOut)
-							.help(account.kind == .oauth ? "Sign out and revoke this Mac’s access" : "Sign out; the token stays on the dashboard")
+							.help(signOutHelp)
 					}
 				}
 			}
@@ -54,16 +54,18 @@ struct AccountView: View {
 								UsageCard(allowance: service.allowance)
 								DashboardCard()
 							}
+						} else if let loadFailure = account.tokens.loadFailure {
+							VStack(alignment: .leading, spacing: Spacing.card) {
+								FailureBanner(content: .init(
+									title: "Couldn’t read your sign-in from the keychain",
+									message: "\(loadFailure.localizedDescription) Schedules wait until you sign in again, or sign out to run them without an account.",
+									systemImage: "key.slash"
+								))
+								SignInCard()
+								BenefitsCard()
+							}
 						} else {
 							VStack(alignment: .leading, spacing: Spacing.card) {
-								if let loadFailure = account.tokens.loadFailure {
-									FailureBanner(content: .init(
-										title: "Couldn’t read your sign-in from the keychain",
-										message: "\(loadFailure.localizedDescription) Sign in again to save it anew.",
-										systemImage: "key.slash"
-									))
-								}
-
 								SignInCard()
 								BenefitsCard()
 							}
@@ -74,6 +76,14 @@ struct AccountView: View {
 			}
 		}
 		.refreshesAllowance(service)
+	}
+
+	private var signOutHelp: String {
+		switch account.kind {
+			case .oauth: "Sign out and revoke this Mac’s access"
+			case .apiToken: "Sign out; the token stays on the dashboard"
+			case nil: "Forget the saved sign-in and measure without an account"
+		}
 	}
 
 	private func signOut() {

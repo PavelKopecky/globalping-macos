@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Schedules.** When Globalping can't read your saved sign-in from the keychain, such as after denying it access,
+  schedules wait for you to sign in again or sign out, with one notification, instead of running without your account
+  and pausing those over its probe limit. The Account screen now offers Sign Out in that state.
 - **Schedules.** A run whose probes could not measure packet loss, latency or HTTP status (for example every probe
   failed, or a ping lost every packet so there is no latency), or whose compared second target could not be measured,
   no longer announces that the schedule is back to normal: those alerts stay as they were.

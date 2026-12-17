@@ -39,7 +39,8 @@ public final class TokenStore: AccessTokenProvider {
 	public static let refreshMargin: TimeInterval = 60
 
 	public private(set) var state: State
-	/// Why the stored credential could not be read at launch; the store then starts signed out.
+	/// Why the stored credential could not be read at launch, until the user signs in or out; the store starts signed
+	/// out meanwhile.
 	public private(set) var loadFailure: (any Error)?
 
 	@ObservationIgnored private let storage: any CredentialStorage
@@ -118,6 +119,7 @@ public final class TokenStore: AccessTokenProvider {
 		let credential = state.credential
 
 		refresh = nil
+		loadFailure = nil
 		state = .signedOut
 
 		let deletion = Result { try storage.delete() }

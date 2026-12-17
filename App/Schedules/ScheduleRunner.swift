@@ -12,7 +12,8 @@ import SwiftData
 ///   from throttling the timer and the polling. `NSBackgroundActivityScheduler` was not used: it is meant for
 ///   deferrable maintenance, and the system may postpone it far beyond a five-minute interval.
 /// - No schedule runs while the Mac is offline, for a few seconds after it wakes while the network comes back, or while
-///   the account's credential needs signing in again (like every request then, they would fail). A run that cannot
+///   the account needs signing in again: its credential stopped working, so every request would fail, or the saved one
+///   could not be read, so runs would go out without it (`Account.schedulesSignInProblem`). A run that cannot
 ///   reach the API is tried again a minute later, and every other run waits with it; a run the API answers with a
 ///   server error is tried again a minute later on its own, so the other schedules keep their turn. Neither alerts:
 ///   an outage says nothing about the schedule's target, and neither does one on a compared second target.
@@ -23,7 +24,7 @@ import SwiftData
 final class ScheduleRunner {
 	/// What holds every schedule.
 	enum Hold {
-		/// The account's credential stopped working.
+		/// The account needs signing in again.
 		case signIn
 		/// The Mac is offline.
 		case network
@@ -129,7 +130,7 @@ final class ScheduleRunner {
 	/// What holds every schedule, if anything. The network counts only once it is known to be down, so a launch does
 	/// not show the schedules held while it waits for the first word on the network.
 	var hold: Hold? {
-		if service.account.signInRequired != nil {
+		if service.account.schedulesSignInProblem != nil {
 			.signIn
 		} else if service.isOnline == false {
 			.network
@@ -152,7 +153,7 @@ final class ScheduleRunner {
 		setKeepsTimersPrecise(schedules.contains(where: \.isEnabled))
 		maintainHistoryIfDue(now: now)
 
-		if service.account.signInRequired == nil {
+		if service.account.schedulesSignInProblem == nil {
 			hasNotifiedSignIn = false
 		}
 
@@ -174,10 +175,10 @@ final class ScheduleRunner {
 		manualQueue.removeAll { id in !schedules.contains { $0.id == id } }
 
 		// The account, the network or a wake holds every run; the account and the network report when they change.
-		if let reason = service.account.signInRequired {
+		if let problem = service.account.schedulesSignInProblem {
 			if !hasNotifiedSignIn, schedules.contains(where: \.isEnabled) {
 				hasNotifiedSignIn = true
-				notifier.notifySignInRequired(Account.signInRequiredProblem(reason, kind: service.account.kind))
+				notifier.notifySignInRequired(problem)
 			}
 
 			return
@@ -224,7 +225,7 @@ final class ScheduleRunner {
 
 	private func observeAccountAndNetwork() {
 		withObservationTracking {
-			_ = service.account.signInRequired
+			_ = service.account.schedulesSignInProblem
 			_ = service.isOnline
 		} onChange: { [weak self] in
 			Task { @MainActor in
