@@ -52,8 +52,7 @@ struct GeneralSettings: View {
 			Hairline(.row)
 
 			SettingsRow(title: "Quick measure shortcut") {
-				KeyboardShortcuts.Recorder(for: .openQuickMeasure)
-					.accessibilityLabel("Quick measure shortcut")
+				ShortcutField(name: .openQuickMeasure, title: "Quick measure shortcut")
 			}
 		}
 		// Approval may have been given in System Settings meanwhile.
