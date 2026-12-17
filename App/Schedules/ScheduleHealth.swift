@@ -93,7 +93,7 @@ extension Schedule {
 			return "Due now"
 		}
 
-		return nextDueAt.formatted(.relative(presentation: .named, unitsStyle: .abbreviated))
+		return nextDueAt.relativeText(from: now)
 	}
 
 	/// `Ping · Europe · 3 probes · Every 15 min`.
@@ -165,7 +165,7 @@ struct SchedulesGlance: Equatable {
 			return "\(running) · waiting for the network"
 		}
 
-		let next = nextRun.map { $0 > now ? "next \($0.formatted(.relative(presentation: .named, unitsStyle: .abbreviated)))" : "next due now" }
+		let next = nextRun.map { $0 > now ? "next \($0.relativeText(from: now))" : "next due now" }
 
 		return [running, next].compactMap(\.self).joined(separator: " · ")
 	}
@@ -182,5 +182,16 @@ struct SchedulesGlance: Equatable {
 	/// The one schedule that needs attention, to open it directly.
 	var attentionID: UUID? {
 		needingAttention.count == 1 ? needingAttention[0].id : nil
+	}
+}
+
+private extension Date {
+	/// `in 4 min`, counted from `now` rather than the clock, as `formatted(.relative(…))` counts.
+	func relativeText(from now: Date) -> String {
+		let formatter = RelativeDateTimeFormatter()
+		formatter.dateTimeStyle = .named
+		formatter.unitsStyle = .abbreviated
+
+		return formatter.localizedString(for: self, relativeTo: now)
 	}
 }
