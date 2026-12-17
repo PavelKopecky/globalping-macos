@@ -1,16 +1,66 @@
 import SwiftUI
 
-/// The Settings window (⌘,): the appearance, opening at login, the global shortcut and the history.
+/// The Settings window (⌘,): the appearance, opening at login, the global shortcut and the history, on the app's own
+/// page and cards like its other windows.
 struct SettingsView: View {
 	var body: some View {
-		Form {
+		VStack(alignment: .leading, spacing: Spacing.xLarge) {
 			GeneralSettings()
 
 			HistorySettings()
 		}
-		.formStyle(.grouped)
-		.frame(width: 460)
+		.padding(Spacing.xLarge)
+		.frame(width: 480)
 		.fixedSize(horizontal: false, vertical: true)
+		.background {
+			Color.gpPage
+				.ignoresSafeArea()
+		}
+		.gpEndsEditingOnClick()
+	}
+}
+
+/// A group of settings: a card with its title and rows, and a note under the card.
+struct SettingsSection<Rows: View>: View {
+	let title: String
+	let note: String
+	@ViewBuilder var rows: Rows
+
+	var body: some View {
+		VStack(alignment: .leading, spacing: Spacing.small) {
+			SectionCard(title) {
+				VStack(alignment: .leading, spacing: 0) {
+					rows
+				}
+			}
+
+			Text(note)
+				.font(.gpSubLabel)
+				.foregroundStyle(.gpTextSecondary)
+				.fixedSize(horizontal: false, vertical: true)
+				.padding(.horizontal, Spacing.card)
+		}
+	}
+}
+
+/// One setting: its name, and its control at the trailing edge.
+struct SettingsRow<Control: View>: View {
+	static var minHeight: CGFloat { 40 }
+
+	let title: String
+	@ViewBuilder var control: Control
+
+	var body: some View {
+		HStack(spacing: Spacing.medium) {
+			Text(title)
+				.font(.gpBody)
+				.foregroundStyle(.gpTextPrimary)
+
+			Spacer(minLength: Spacing.medium)
+
+			control
+		}
+		.frame(minHeight: Self.minHeight)
 	}
 }
 
@@ -20,16 +70,10 @@ private struct HistorySettings: View {
 	@AppStorage(HistoryRetention.storageKey) private var retention = HistoryRetention.forever
 
 	var body: some View {
-		Section {
-			LabeledContent("Keep measurements") {
+		SettingsSection(title: "History", note: "Pinned measurements are always kept. Older ones are deleted from this Mac; their links work while globalping.io keeps the results.") {
+			SettingsRow(title: "Keep measurements") {
 				MenuField(title: "Keep measurements", selection: $retention, options: HistoryRetention.allCases.map { .init(value: $0, title: $0.title) })
 			}
-		} header: {
-			Text("History")
-		} footer: {
-			Text("Pinned measurements are always kept. Older ones are deleted from this Mac; their links work while globalping.io keeps the results.")
-				.font(.gpSubLabel)
-				.foregroundStyle(.gpTextSecondary)
 		}
 		.onChange(of: retention) {
 			history.prune(keeping: retention, now: .now)

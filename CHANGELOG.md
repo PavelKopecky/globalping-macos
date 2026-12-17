@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Settings.** The Settings window now uses Globalping's own page, cards and colours, like its other windows, instead
+  of the system's grey sections, which its dropdowns didn't match.
 - **Results.** The probe map's sea is deep navy again in dark mode, so the continents stand out from it instead of
   blending into a grey sea, and both appearances have a stronger land colour with Increase Contrast.
 - **Appearance.** Dropdowns, such as the Appearance setting itself, now draw their choices in the app's appearance when
