@@ -146,8 +146,11 @@ private struct MenuBarStatus: View {
 	/// Opens a schedule's page, or the list for `nil`.
 	var onOpenSchedules: (UUID?) -> Void
 
+	/// The height of the small buttons some rows have, so every row is as tall, with a button or without.
+	private static let rowHeight = ControlMetrics.height(for: .small)
+
 	var body: some View {
-		Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: Spacing.medium, verticalSpacing: Spacing.small) {
+		Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: Spacing.medium, verticalSpacing: Spacing.xSmall) {
 			GridRow {
 				label("Tests")
 
@@ -168,6 +171,7 @@ private struct MenuBarStatus: View {
 							.controlSize(.small)
 					}
 				}
+				.frame(minHeight: Self.rowHeight)
 			}
 
 			if let credits = tests.allowance?.credits {
@@ -178,6 +182,7 @@ private struct MenuBarStatus: View {
 						.font(.gpCaption)
 						.monospacedDigit()
 						.foregroundStyle(.gpTextSecondary)
+						.frame(minHeight: Self.rowHeight)
 				}
 			}
 
@@ -196,6 +201,7 @@ private struct MenuBarStatus: View {
 			Text("None")
 				.font(.gpCaption)
 				.foregroundStyle(.gpTextTertiary)
+				.frame(minHeight: Self.rowHeight)
 		} else {
 			VStack(alignment: .leading, spacing: Spacing.xxSmall) {
 				// Centred like the Tests row.
@@ -214,6 +220,7 @@ private struct MenuBarStatus: View {
 					.controlSize(.small)
 					.help(schedules.attentionID == nil ? "Open the schedules" : "Open the schedule that needs attention")
 				}
+				.frame(minHeight: Self.rowHeight)
 
 				if let attention = schedules.attention {
 					HStack(spacing: Spacing.xSmall) {
