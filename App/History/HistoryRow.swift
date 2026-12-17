@@ -254,6 +254,6 @@ struct RunAgainActions: View {
 		Button("Run Again on the Same Probes") {
 			onRunAgain(true)
 		}
-		.disabled(record.measurementIDs.isEmpty)
+		.disabled(!record.canRerunOnSameProbes)
 	}
 }

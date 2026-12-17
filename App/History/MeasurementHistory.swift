@@ -492,9 +492,18 @@ extension MeasurementRecord {
 		sentRun?.rerunRequests(onSameProbes: onSameProbes) ?? (onSameProbes ? nil : run?.rerunRequests(onSameProbes: false))
 	}
 
-	/// Whether `rerunRequests(onSameProbes: false)` has what it needs, told without loading the results.
+	/// Whether `rerunRequests(onSameProbes: false)` has what it needs, told without loading the results: the saved
+	/// first measurement, which names the locations of a run that reused probes, or the requests, which name them
+	/// otherwise. Saving results records the first measurement's probe count with it, and trimming a schedule run
+	/// deletes them.
 	var canRerunFromSameLocations: Bool {
-		!isSummaryOnly || sentRun?.rerunRequests(onSameProbes: false) != nil
+		(!isSummaryOnly && probeCount != nil) || sentRun?.rerunRequests(onSameProbes: false) != nil
+	}
+
+	/// Whether `rerunRequests(onSameProbes: true)` has what it needs: the first target's measurement, whose probes it
+	/// reuses. A comparison target's measurement is only created on those probes, so any ID is the first's.
+	var canRerunOnSameProbes: Bool {
+		!measurementIDs.isEmpty
 	}
 
 	/// The run as it was saved, with each target's last results; `nil` if the record cannot be read.

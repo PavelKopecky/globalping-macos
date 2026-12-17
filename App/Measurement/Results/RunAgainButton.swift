@@ -54,7 +54,7 @@ extension RunAgainButton {
 	init(record: MeasurementRecord, isIconOnly: Bool = false, onRunAgain: @escaping (_ onSameProbes: Bool) -> Void) {
 		self.init(
 			onRunFromSameLocations: record.canRerunFromSameLocations ? { onRunAgain(false) } : nil,
-			onRunOnSameProbes: record.measurementIDs.isEmpty ? nil : { onRunAgain(true) },
+			onRunOnSameProbes: record.canRerunOnSameProbes ? { onRunAgain(true) } : nil,
 			isIconOnly: isIconOnly
 		)
 	}

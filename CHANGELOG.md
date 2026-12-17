@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Run Again.** "From the Same Locations" is now unavailable for a run on the same probes as an earlier one that was
+  stopped or failed before any results came in, whose locations aren't known, instead of doing nothing.
 - **Sharing.** Save JSON of a comparison now always writes an array with each target in order and `null` for a target
   without results, instead of only the first target's measurement, and Copy CLI Command waits until every target has
   results. A JSON file that could not be saved now shows a message instead of failing silently.
