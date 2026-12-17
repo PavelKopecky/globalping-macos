@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Schedules.** A schedule's trend now draws only runs of its current measurement type, so after changing a ping
+  schedule to HTTP its earlier ping figures no longer appear under HTTP labels. For a comparison, the trend's captions
+  and VoiceOver now name the first target, whose figures are the ones it shows.
 - **Locations.** Location suggestions now load again when they are more than three hours old, so they follow the
   probes that come and go while Globalping stays open, and a failed load keeps the current suggestions instead of
   removing them.

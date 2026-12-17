@@ -138,11 +138,22 @@ enum ScheduleRetention {
 }
 
 extension FetchDescriptor where T == MeasurementRecord {
-	/// The runs of a schedule since `start`, oldest first, for its chart; the latest `limit` of them when given.
-	static func runs(of scheduleID: UUID, since start: Date? = nil, newestFirst: Bool = false, limit: Int? = nil) -> Self {
+	/// The runs of a schedule since `start`, oldest first, for its chart; only those of `type` when given, and the
+	/// latest `limit` of them when given.
+	static func runs(
+		of scheduleID: UUID,
+		type: MeasurementType? = nil,
+		since start: Date? = nil,
+		newestFirst: Bool = false,
+		limit: Int? = nil
+	) -> Self {
 		let start = start ?? .distantPast
+		let anyType = type == nil
+		let typeValue = type?.rawValue ?? ""
 		var descriptor = Self(
-			predicate: #Predicate { $0.schedule?.id == scheduleID && $0.createdAt >= start },
+			predicate: #Predicate {
+				$0.schedule?.id == scheduleID && $0.createdAt >= start && (anyType || $0.typeRawValue == typeValue)
+			},
 			sortBy: [SortDescriptor(\.createdAt, order: newestFirst ? .reverse : .forward)]
 		)
 		descriptor.fetchLimit = limit

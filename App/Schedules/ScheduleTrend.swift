@@ -30,8 +30,10 @@ enum ScheduleTrendRange: String, CaseIterable, Identifiable {
 
 /// The schedule's headline figure over the chosen period: the median latency as a line in a band from the fastest
 /// to the slowest probe, the alert threshold, and runs with problems marked; for ping and MTR also the packet loss
-/// below it on the same time scale. Each chart has a caption with its unit, like the results' charts. Choosing another
-/// period slides the control's pill and cross-fades the charts.
+/// below it on the same time scale. Each chart has a caption with its unit, like the results' charts, that names the
+/// first target of a comparison, the only one whose figures a run records. Only runs of the schedule's current type
+/// are drawn, so an edited schedule's earlier runs don't appear under its new labels. Choosing another period slides
+/// the control's pill and cross-fades the charts.
 struct ScheduleTrendCard: View {
 	let schedule: Schedule
 	@Binding var range: ScheduleTrendRange
@@ -64,20 +66,29 @@ struct ScheduleTrendCard: View {
 private struct ScheduleTrendCharts: View {
 	let schedule: Schedule
 	let range: ScheduleTrendRange
+	let type: MeasurementType
+	/// The comparison's first target, whose figures are the only ones a run records; `nil` for a single target.
+	let comparedTarget: String?
 
-	/// The schedule's runs since a time at or before the period's start.
+	/// The schedule's runs of its current type since a time at or before the period's start.
 	@Query private var runs: [MeasurementRecord]
 
 	init(schedule: Schedule, range: ScheduleTrendRange, since: Date) {
+		let template = schedule.template
+
 		self.schedule = schedule
 		self.range = range
-		_runs = Query(.runs(of: schedule.id, since: since))
+		type = template?.type ?? .ping
+		comparedTarget = template.flatMap { $0.isComparison ? $0.targets.first : nil }
+		_runs = Query(.runs(of: schedule.id, type: type, since: since))
 	}
 
 	var body: some View {
 		let end = Date.now
 		let start = end.addingTimeInterval(-range.duration)
-		let type = schedule.type ?? .ping
+		// Whose figures these are, after the figure's name in the captions and VoiceOver titles.
+		let whose = comparedTarget.map { " of \($0)" } ?? ""
+		let comparisonHelp = comparedTarget.map { "; the figures are \($0)’s, the first of the compared targets" } ?? ""
 		let runPoints = runs.filter { $0.createdAt >= start }.map(ScheduleTrendPoint.init)
 		let points = ScheduleTrendPoint.bucketed(runPoints, domain: start...end)
 		// An empty strip under the trend's empty state adds nothing; a run whose probes all failed still has a loss.
@@ -85,14 +96,14 @@ private struct ScheduleTrendCharts: View {
 
 		VStack(alignment: .leading, spacing: Spacing.card) {
 			VStack(alignment: .leading, spacing: Spacing.medium) {
-				ChartAxis.caption("Median \(type.latencyName) · fastest to slowest · ms")
-					.help("The line is each run’s median, the band its fastest to slowest probe; red dots mark runs with problems, the dashed line the alert threshold")
+				ChartAxis.caption("Median \(type.latencyName)\(whose) · fastest to slowest · ms")
+					.help("The line is each run’s median, the band its fastest to slowest probe; red dots mark runs with problems, the dashed line the alert threshold\(comparisonHelp)")
 
 				ScheduleTrendChart(
 					points: points,
 					latestMedian: runPoints.last?.median,
 					problemCount: runPoints.count(where: \.hasProblems),
-					type: type,
+					title: "\(type.latencyName.capitalizedFirst)\(whose) over time",
 					threshold: schedule.alertRules.latencyAbove,
 					domain: start...end
 				)
@@ -101,11 +112,16 @@ private struct ScheduleTrendCharts: View {
 
 			if showsLoss {
 				VStack(alignment: .leading, spacing: Spacing.medium) {
-					ChartAxis.caption("Packet loss · %")
-						.help("Each run’s packet loss across its probes; the dashed line is the alert threshold")
+					ChartAxis.caption("Packet loss\(whose) · %")
+						.help("Each run’s packet loss across its probes; the dashed line is the alert threshold\(comparisonHelp)")
 
-					ScheduleLossChart(points: points, threshold: schedule.alertRules.lossAbove, domain: start...end)
-						.frame(height: 80)
+					ScheduleLossChart(
+						points: points,
+						title: "Packet loss\(whose) over time",
+						threshold: schedule.alertRules.lossAbove,
+						domain: start...end
+					)
+					.frame(height: 80)
 				}
 			}
 		}
@@ -188,7 +204,8 @@ private struct ScheduleTrendChart: View {
 	/// The newest run's median and how many runs had problems, which bucketed points no longer tell, for VoiceOver.
 	let latestMedian: Double?
 	let problemCount: Int
-	let type: MeasurementType
+	/// What the chart shows, for VoiceOver: the figure and, for a comparison, whose it is.
+	let title: String
 	let threshold: Double?
 	let domain: ClosedRange<Date>
 
@@ -262,7 +279,7 @@ private struct ScheduleTrendChart: View {
 				ChartAxis.emptyLabel("No runs with figures in this period")
 			}
 		}
-		.accessibilityLabel("\(type.latencyName.capitalizedFirst) over time")
+		.accessibilityLabel(title)
 		.accessibilityValue(latestMedian.map { "Latest median \($0.formattedLatency) ms" } ?? "No figures")
 		.accessibilityChartDescriptor(Descriptor(chart: self, upper: y.upper))
 	}
@@ -287,7 +304,7 @@ private struct ScheduleTrendChart: View {
 			}
 
 			return AXChartDescriptor(
-				title: "\(chart.type.latencyName.capitalizedFirst) over time",
+				title: chart.title,
 				summary: summary.compactMap(\.self).joined(separator: ", "),
 				xAxis: AXNumericDataAxisDescriptor.scheduleTime(chart.domain),
 				yAxis: AXNumericDataAxisDescriptor(title: "Latency", range: 0...upper, gridlinePositions: []) { "\($0.formattedLatency) ms" },
@@ -315,6 +332,8 @@ private struct ScheduleTrendChart: View {
 /// to the trend chart above.
 private struct ScheduleLossChart: View {
 	let points: [ScheduleTrendPoint]
+	/// What the chart shows, for VoiceOver: the figure and, for a comparison, whose it is.
+	let title: String
 	let threshold: Double?
 	let domain: ClosedRange<Date>
 
@@ -363,7 +382,7 @@ private struct ScheduleLossChart: View {
 				}
 			}
 		}
-		.accessibilityLabel("Packet loss over time")
+		.accessibilityLabel(title)
 		.accessibilityChartDescriptor(Descriptor(chart: self, upper: y.upper))
 	}
 
@@ -380,7 +399,7 @@ private struct ScheduleLossChart: View {
 			]
 
 			return AXChartDescriptor(
-				title: "Packet loss over time",
+				title: chart.title,
 				summary: summary.compactMap(\.self).joined(separator: ", "),
 				xAxis: AXNumericDataAxisDescriptor.scheduleTime(chart.domain),
 				yAxis: AXNumericDataAxisDescriptor(title: "Packet loss", range: 0...upper, gridlinePositions: []) {
