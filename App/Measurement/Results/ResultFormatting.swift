@@ -10,24 +10,6 @@ extension ProbeLocation {
 			.map(String.init)
 			.joined()
 	}
-
-	var countryName: String {
-		LocationCatalog.countryName(code: country) ?? country
-	}
-
-	/// `City, Country`, or `City, State` in the US.
-	var placeName: String {
-		if let state, country == "US" {
-			return "\(city), \(LocationCatalog.stateName(code: state) ?? state)"
-		}
-
-		return "\(city), \(countryName)"
-	}
-
-	/// `Network · AS123`.
-	var networkName: String {
-		"\(network) · AS\(asn)"
-	}
 }
 
 extension Optional where Wrapped == Double {

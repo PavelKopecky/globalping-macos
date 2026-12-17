@@ -584,6 +584,8 @@ private enum ProbeFigure {
 private struct ProbeLocationLabel: View {
 	let location: ProbeLocation
 
+	@Environment(\.gpProbeSearch) private var search
+
 	var body: some View {
 		HStack(spacing: Spacing.medium - Spacing.xxSmall) {
 			// It keeps its width: a long place name truncates rather than squeezing it away.
@@ -593,12 +595,12 @@ private struct ProbeLocationLabel: View {
 				.accessibilityHidden(true)
 
 			VStack(alignment: .leading, spacing: 1) {
-				Text(location.placeName)
+				Text(search.highlighting(location.placeName))
 					.font(.gpBody)
 					.foregroundStyle(.gpTextPrimary)
 					.lineLimit(1)
 
-				Text(location.networkName)
+				Text(search.highlighting(location.networkName))
 					.font(.gpSubLabel)
 					.foregroundStyle(.gpTextTertiary)
 					.lineLimit(1)
@@ -697,18 +699,27 @@ private struct ComparisonDifference: View {
 	}
 }
 
-/// Raw probe output in monospaced, selectable text as wide as its container; lines too long for it wrap. It draws
-/// no surface: raw mode puts it on an inset, and a row's detail is on the open row's fill.
+/// Raw probe output in monospaced, selectable text as wide as its container; lines too long for it wrap. The words of
+/// the probe table's search are marked. It draws no surface: raw mode puts it on an inset, and a row's detail is on
+/// the open row's fill.
 struct RawOutputText: View {
 	let text: String
 
+	@Environment(\.gpProbeSearch) private var search
+
 	var body: some View {
-		Text(text.isEmpty ? " " : text)
-			.font(.gpRawOutput)
-			.foregroundStyle(.gpTextPrimary)
-			.textSelection(.enabled)
-			.fixedSize(horizontal: false, vertical: true)
-			.frame(maxWidth: .infinity, alignment: .leading)
+		Group {
+			if search.isEmpty {
+				Text(text.isEmpty ? " " : text)
+			} else {
+				Text(search.highlighting(text.isEmpty ? " " : text))
+			}
+		}
+		.font(.gpRawOutput)
+		.foregroundStyle(.gpTextPrimary)
+		.textSelection(.enabled)
+		.fixedSize(horizontal: false, vertical: true)
+		.frame(maxWidth: .infinity, alignment: .leading)
 	}
 }
 

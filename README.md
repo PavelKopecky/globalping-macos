@@ -11,8 +11,9 @@ probes around the world, from the menu bar or a full window.
 ## Features
 
 - **New Measurement.** Run any of the five measurement types with the website's location field (continents, countries,
-  cities, networks, tags) and follow the results live: a map of the probes, a per-location breakdown, a probe table and
-  each probe's details and raw output. Compare two targets on the same probes, or run again on the latest run's probes.
+  cities, networks, tags) and follow the results live: a map of the probes, a per-location breakdown, a searchable probe
+  table and each probe's details and raw output. Compare two targets on the same probes, or run again on the latest
+  run's probes.
 - **Menu bar.** A quick measure in the menu bar, opened from any app with a global shortcut.
 - **History.** Every run is kept on your Mac, with search, filters, pinning and export.
 - **Schedules.** Run a measurement every 5 minutes to 24 hours, with alerts for packet loss, latency, HTTP status,

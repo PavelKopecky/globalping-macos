@@ -2,8 +2,8 @@ import GlobalpingKit
 import SwiftUI
 
 /// A run's results: the header with the run's status and actions, and the tags and note of its record, the headline figures, the probes on a map next to
-/// the type's chart, the location breakdown, and the sortable probe table, which shows each probe's figures or its
-/// raw output. Everything fills in live as the run's snapshots arrive. When every probe failed or went offline, a
+/// the type's chart, the location breakdown, and the sortable, searchable probe table, which shows each probe's
+/// figures or its raw output. Everything fills in live as the run's snapshots arrive. When every probe failed or went offline, a
 /// summary of why replaces the figures, the overview and the breakdown. The views that arrive with the run's end,
 /// such as the breakdown, open in place and move the table below them, rather than pushing it down at once.
 ///

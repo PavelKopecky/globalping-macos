@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Results.** The Probes card has a search field, which ⌘F focuses: it narrows the table and the raw output to the
+  probes whose place, network, ASN, country, continent or output contains every word you type, shows how many of them
+  match, and marks the words it found.
 - **Results.** An HTTP probe that could not resolve the target's name now says "Could not resolve" with the name, as
   ping, traceroute and MTR probes do, instead of Node's "queryA ENOTFOUND" message.
 - **Results.** A comparison's figures that read the same, such as 12 ms for both targets, no longer show a difference

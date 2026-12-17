@@ -50,6 +50,8 @@ extension ShapeStyle where Self == Color {
 	/// Rows and borderless controls under the pointer: fainter than `gpWash` in both appearances, so a pressed control
 	/// still deepens past it. Apply rows' with `gpRowHighlight(isHovered:isSelected:)`.
 	static var gpHover: Color { Color("Hover") }
+	/// Behind the words a search found in a text, as Find marks them: a pale amber, translucent in dark mode.
+	static var gpSearchMatch: Color { Color("SearchMatch") }
 	/// The unfilled part of bars and meters.
 	static var gpBarTrack: Color { Color("BarTrack") }
 	/// Land on the probe map; its water is `gpInsetFill`.

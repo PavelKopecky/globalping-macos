@@ -188,7 +188,8 @@ private struct HistoryList: View {
 		ScrollViewReader { proxy in
 			PageScrollView {
 				PageHeader(title: "History") {
-					HistorySearchField(searchText: $filter.searchText)
+					SearchField("Search targets, locations, notes, tags", text: $filter.searchText)
+						.frame(width: 280)
 				}
 
 				if history.couldNotOpenStore {
@@ -486,70 +487,6 @@ private struct DayCardSlice: ViewModifier {
 							.padding(.bottom, isLast ? -Self.shadowRoom : 0)
 					}
 			}
-	}
-}
-
-/// The search field in the History header, which ⌘F focuses. It applies the text to `searchText` once typing pauses,
-/// so the store is not searched on every keystroke, and at once when the field is cleared.
-private struct HistorySearchField: View {
-	@Binding var searchText: String
-	@State private var text: String
-	@FocusState private var isFocused: Bool
-
-	init(searchText: Binding<String>) {
-		_searchText = searchText
-		_text = State(initialValue: searchText.wrappedValue)
-	}
-
-	var body: some View {
-		HStack(spacing: Spacing.iconGap) {
-			Image(systemName: "magnifyingglass")
-				.font(.system(size: 12))
-				.foregroundStyle(.gpTextTertiary)
-				.accessibilityHidden(true)
-
-			TextField("Search targets, locations, notes, tags", text: $text)
-				.focused($isFocused)
-				.onKeyPress(.escape) {
-					guard !text.isEmpty else {
-						return .ignored
-					}
-
-					text = ""
-
-					return .handled
-				}
-
-			if !text.isEmpty {
-				Button("Clear Search", systemImage: "xmark.circle.fill") {
-					text = ""
-				}
-				.gpIconButtonStyle()
-			}
-		}
-		.gpFieldWell()
-		.frame(width: 280)
-		.background {
-			// ⌘F focuses the field.
-			Button("Find") {
-				isFocused = true
-			}
-			.keyboardShortcut("f")
-			.hidden()
-		}
-		.task(id: text) {
-			if !text.isEmpty {
-				guard (try? await Task.sleep(for: .milliseconds(200))) != nil else {
-					return
-				}
-			}
-
-			searchText = text
-		}
-		.onChange(of: searchText) {
-			// Cleared from outside, such as by Clear Filters.
-			text = searchText
-		}
 	}
 }
 
