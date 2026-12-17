@@ -8,6 +8,12 @@
 - **Schedules.** "DNS answers changed" no longer alerts when a schedule moves to new probes after some were offline,
   or when the compared second target could not be measured: new probes start a new baseline, and a run that missed a
   target keeps the previous verdict.
+- **Schedules.** A schedule made from an HTTP comparison keeps each target's own URL, so both targets no longer run
+  with the first one's protocol, port, path and query.
+- **Sharing.** The CLI command of an HTTP comparison gives each target its own URL, and the Markdown keeps both targets
+  of a comparison even on the same host, titling each with its URL.
+- **New Measurement.** An HTTP target given as a URL with an IP address no longer offers an IP version, which the API
+  rejects for IP targets.
 
 ## 1.0.0
 

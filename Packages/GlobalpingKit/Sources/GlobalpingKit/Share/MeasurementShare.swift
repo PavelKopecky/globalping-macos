@@ -11,7 +11,10 @@ import Foundation
 /// rather than written as `undefined: `undefinedundefined``, a DNS status code name is titled `Status` rather than
 /// left with an empty title, and a measurement without locations is titled `from World` rather than not exported.
 /// The link has a slash before its query and keeps the comma between two IDs, so it reads
-/// `https://globalping.io/?measurement=<id1>,<id2>`.
+/// `https://globalping.io/?measurement=<id1>,<id2>`. In a comparison, the Markdown has a section for each target
+/// rather than one for each target name, titled for HTTP with the target's URL when both are on the same host, and the
+/// CLI command builds each HTTP target's URL from that target's protocol, port, path and query rather than the second
+/// target's.
 public struct MeasurementShare: Sendable {
 	/// One target's measurement.
 	private struct Target: Sendable {
@@ -90,15 +93,6 @@ public struct MeasurementShare: Sendable {
 		targets.first?.measurement.type
 	}
 
-	/// Unique targets, in order.
-	private var targetNames: [String] {
-		targets.map(\.measurement.target).reduce(into: []) { names, name in
-			if !names.contains(name) {
-				names.append(name)
-			}
-		}
-	}
-
 	// MARK: - CLI command
 
 	/// The `globalping` CLI command that runs the same measurement, such as
@@ -109,8 +103,8 @@ public struct MeasurementShare: Sendable {
 		}
 
 		let isHttp = type == .http
-		let targets = targets.map(\.measurement.target)
-		let cliTargets = targets.map { isHttp ? Self.quotedShellArgument(httpTargetURL(target: $0)) : $0 }
+		let names = targets.map(\.measurement.target)
+		let cliTargets = isHttp ? targets.map { Self.quotedShellArgument(Self.httpTargetURL($0)) } : names
 		var command = "globalping \(type.rawValue) \(cliTargets.joined(separator: ", "))"
 
 		if let locations, !locations.isEmpty {
@@ -136,7 +130,7 @@ public struct MeasurementShare: Sendable {
 					// The CLI rejects --ipv4 and --ipv6 with IP targets or resolvers.
 					let resolver = option("resolver")?.stringValue ?? ""
 
-					if !targets.contains(where: IPAddressPattern.matchesAddress) && !IPAddressPattern.matchesAddress(resolver) {
+					if !names.contains(where: IPAddressPattern.matchesAddress) && !IPAddressPattern.matchesAddress(resolver) {
 						command += " --ipv\(value.javaScriptString)"
 					}
 				case "trace":
@@ -168,12 +162,14 @@ public struct MeasurementShare: Sendable {
 		return command
 	}
 
-	/// The URL an HTTP target is requested at, from the protocol, port, path and query of the options.
-	private func httpTargetURL(target: String) -> String {
-		let request = option("request")
-		let scheme = (option("protocol")?.stringValue ?? "HTTPS").lowercased()
-		let host = IPAddressPattern.matchesIPv6(target) ? "[\(target)]" : target
-		let port = option("port").flatMap { $0.isTruthy ? ":\($0.javaScriptString)" : nil } ?? ""
+	/// The URL an HTTP target is requested at, from the protocol, port, path and query of its options.
+	private static func httpTargetURL(_ target: Target) -> String {
+		let options = target.json["measurementOptions"]
+		let request = options?["request"]
+		let scheme = (options?["protocol"]?.stringValue ?? "HTTPS").lowercased()
+		let name = target.measurement.target
+		let host = IPAddressPattern.matchesIPv6(name) ? "[\(name)]" : name
+		let port = options?["port"].flatMap { $0.isTruthy ? ":\($0.javaScriptString)" : nil } ?? ""
 
 		var query = request?["query"]?.stringValue ?? ""
 
@@ -231,12 +227,12 @@ public struct MeasurementShare: Sendable {
 
 		let order = ResultSorting.sortedIndices(of: targets[0].measurement.results, type: type, by: .location, order: .ascending)
 		let isDnsTrace = option("trace")?.boolValue == true
+		let names = targets.map(\.measurement.target)
 
-		let sections = targetNames.compactMap { name -> String? in
-			guard let target = targets.first(where: { $0.measurement.target == name }) else {
-				return nil
-			}
-
+		let sections = targets.compactMap { target -> String? in
+			let name = target.measurement.target
+			// HTTP targets on the same host differ in their URLs.
+			let title = type == .http && names.filter({ $0 == name }).count > 1 ? Self.httpTargetURL(target) : name
 			let results = target.json["results"]?.arrayValue ?? []
 			let probes = order.compactMap { index -> String? in
 				guard index < results.count else {
@@ -246,7 +242,7 @@ public struct MeasurementShare: Sendable {
 				return ProbeMarkdown(probeResult: results[index], type: type, isDnsTrace: isDnsTrace).text
 			}
 
-			return probes.isEmpty ? nil : "### Target: \(name)\n\n" + probes.joined(separator: "\n\n")
+			return probes.isEmpty ? nil : "### Target: \(title)\n\n" + probes.joined(separator: "\n\n")
 		}
 
 		let footer = link.map { "\n\nYou can also view the results at \($0.absoluteString)\n" } ?? ""

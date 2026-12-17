@@ -11,6 +11,11 @@
 // - A DNS status with a code name has an empty title, so the website writes `: `NOERROR``; it is titled `Status`.
 // - Markdown throws for a measurement without locations (the API's default, anywhere); its title then reads `from World`.
 //
+// The port also differs in comparisons of the same target name and in HTTP comparisons, which no fixture covers: the
+// Markdown has a section for each target rather than one for each target name, titled for HTTP with the target's URL
+// when both are on the same host, and the CLI command builds each HTTP target's URL from its own measurement's options
+// rather than the second's.
+//
 // Usage: node Scripts/generate-share-expectations.cjs <path to globalping.io repo> <fixtures dir> <output dir>
 
 const fs = require('fs');

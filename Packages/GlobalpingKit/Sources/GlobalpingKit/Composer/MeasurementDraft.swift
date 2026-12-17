@@ -111,8 +111,11 @@ public struct MeasurementDraft: Sendable, Hashable, Codable {
 				let resolver = dns.resolver?.trimmingCharacters(in: .whitespaces) ?? ""
 
 				return !resolver.isEmpty && TargetKind(resolver) == .hostname
-			case .ping, .traceroute, .mtr, .http:
+			case .ping, .traceroute, .mtr:
 				return targets.allSatisfy { TargetKind($0) == .hostname }
+			case .http:
+				// A URL target sends its host.
+				return targets.allSatisfy { TargetKind(Self.httpURL(from: $0)?.host ?? $0) == .hostname }
 		}
 	}
 
@@ -278,12 +281,39 @@ public struct MeasurementDraft: Sendable, Hashable, Codable {
 		}
 
 		return HTTPURL(
-			host: host,
+			// The target is the address itself, without the URL's brackets, so it is recognised as one.
+			host: host.hasPrefix("[") && host.hasSuffix("]") ? String(host.dropFirst().dropLast()) : host,
 			protocol: scheme == "http" ? .http : .https,
 			port: components.port,
 			path: components.percentEncodedPath.isEmpty ? nil : components.percentEncodedPath,
 			query: components.percentEncodedQuery
 		)
+	}
+}
+
+extension MeasurementDraft.HTTPURL {
+	/// The URL `target` is requested at with `options`; `nil` over HTTP/2, which has no URL scheme.
+	init?(target: String, options: HttpOptions) {
+		let `protocol` = options.protocol ?? .https
+
+		guard `protocol` != .http2 else {
+			return nil
+		}
+
+		self.init(host: target, protocol: `protocol`, port: options.port, path: options.request?.path, query: options.request?.query)
+	}
+
+	/// The URL as the target field takes it, which `MeasurementDraft.httpURL(from:)` reads back to a request the
+	/// probe sends to the same URL, except that commas are encoded so they don't separate targets. The path and query
+	/// are joined as the probe joins them.
+	var text: String {
+		let scheme = `protocol` == .http ? "http" : "https"
+		let host = TargetKind(host) == .ipv6 ? "[\(host)]" : host
+		let port = port.map { ":\($0)" } ?? ""
+		let path = path.map { $0.hasPrefix("/") ? $0 : "/\($0)" } ?? ""
+		let query = query.map { $0.hasPrefix("?") ? $0 : "?\($0)" } ?? ""
+
+		return "\(scheme)://\(host)\(port)\(path)\(query)".replacing(",", with: "%2C")
 	}
 }
 

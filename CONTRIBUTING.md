@@ -260,7 +260,7 @@ authentication session catches the redirect itself.
   running the website's functions on the same fixtures.
 - `MeasurementShare` ports the website's share menu (`src/views/components/results-share.html`): the share link, the
   CLI command and Markdown, from the measurements' JSON as the API sent it (`JSONValue` keeps its key order). It fixes
-  three website bugs, listed in `Scripts/generate-share-expectations.cjs`.
+  three website bugs and keeps the targets of a comparison apart, as listed in `Scripts/generate-share-expectations.cjs`.
 
 ## Fixtures
 
