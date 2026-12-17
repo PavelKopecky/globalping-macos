@@ -175,10 +175,10 @@ enum FigureFormat {
 		value.formatted(.number.precision(.fractionLength(fractionLength(value))))
 	}
 
-	/// The value as its text shows it.
+	/// The value as its text shows it. Number formatting rounds a half to the even digit, so this does too.
 	func rounded(_ value: Double) -> Double {
 		let scale = pow(10, Double(fractionLength(value).upperBound))
 
-		return (value * scale).rounded() / scale
+		return (value * scale).rounded(.toNearestOrEven) / scale
 	}
 }

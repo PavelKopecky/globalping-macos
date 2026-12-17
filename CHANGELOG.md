@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Results.** A comparison's figures that read the same, such as 12 ms for both targets, no longer show a difference
+  of 1 ms between them when one of them was exactly halfway, such as 12.5 ms.
 - **Menu bar.** When this hour's tests are used up, the panel no longer grows wider than its window and cuts off its
   edges: the Tests line leaves the credits to their own row and wraps when it is long.
 - **Settings.** The Settings window now uses Globalping's own page, cards and colours, like its other windows, instead
