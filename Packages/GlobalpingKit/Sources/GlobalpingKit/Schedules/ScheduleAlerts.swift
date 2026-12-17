@@ -70,13 +70,15 @@ public struct ScheduleAlertRules: Sendable, Hashable, Codable {
 	/// The loss, latency and HTTP status rules are decided only on evidence: one is met when any target's samples
 	/// breach it, and not met only when every target has samples and none does. Otherwise, such as when every probe of
 	/// a target failed or the comparison target could not be created, the rule keeps its verdict from
-	/// `previousConditions`, so a run without samples never reads as back to normal.
+	/// `previousConditions`, so a run without samples never reads as back to normal. The DNS answers rule is likewise
+	/// decided only on a run that observed everything (`dnsAnswers(of:targetCount:)`) and otherwise keeps its verdict.
 	///
 	/// - Parameters:
 	///   - targetCount: How many targets the schedule measures; the run may lack one it could not create.
 	///   - previousConditions: The conditions the schedule is alerting on.
-	///   - previousDnsAnswers: The DNS answers of the schedule's previous run (`ScheduleAlertRules.dnsAnswers(of:)`);
-	///     `nil` when there was none to compare with, which never counts as a change.
+	///   - previousDnsAnswers: The DNS answers to compare with: those of the last run on the same probes that observed
+	///     everything (`dnsAnswers(of:targetCount:)`). `nil` when the run is on new probes or there is none, which
+	///     starts a new baseline and never alerts.
 	public func conditions(
 		for run: MeasurementRun,
 		targetCount: Int,
@@ -124,8 +126,12 @@ public struct ScheduleAlertRules: Sendable, Hashable, Codable {
 			}
 		}
 
-		if applying.contains(.dnsAnswers), let previousDnsAnswers, Self.dnsAnswers(of: run) != previousDnsAnswers {
-			met.insert(.dnsAnswers)
+		if applying.contains(.dnsAnswers), let previousDnsAnswers {
+			let changed = Self.dnsAnswers(of: run, targetCount: targetCount).map { $0 != previousDnsAnswers }
+
+			if changed ?? previousConditions.contains(.dnsAnswers) {
+				met.insert(.dnsAnswers)
+			}
 		}
 
 		if applying.contains(.runFailed) {
@@ -147,7 +153,19 @@ public struct ScheduleAlertRules: Sendable, Hashable, Codable {
 	/// The distinct answers of a DNS run's probes, as `TYPE value` sorted, each target's prefixed with its index
 	/// when comparing. TTLs are left out, since they count down between runs. Probes in different places can get
 	/// different answers, such as from a CDN, so the set is what all the probes got together.
-	public static func dnsAnswers(of run: MeasurementRun) -> [String] {
+	///
+	/// `nil` unless the run observed everything: all `targetCount` targets were measured and every probe answered.
+	/// A probe that failed or was offline leaves its answers out, and a missing comparison target leaves the others
+	/// unprefixed, so such a run can't be compared.
+	public static func dnsAnswers(of run: MeasurementRun, targetCount: Int) -> [String]? {
+		let allAnswered = run.targets.indices.allSatisfy { index in
+			run.results(forTarget: index).allSatisfy { $0.result.status == .finished }
+		}
+
+		guard run.targets.count == targetCount, allAnswered else {
+			return nil
+		}
+
 		var answers: Set<String> = []
 
 		for index in run.targets.indices {

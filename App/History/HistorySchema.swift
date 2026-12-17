@@ -221,7 +221,7 @@ enum HistorySchemaV2: VersionedSchema {
 		var alertRulesJSON: Data = Data()
 		/// The `ScheduleAlertCondition`s the latest run met, by raw value; empty while fine.
 		var alertingConditions: [String] = []
-		/// The latest run's DNS answers (`ScheduleAlertRules.dnsAnswers(of:)`), to tell when they change.
+		/// The latest run's DNS answers (`ScheduleAlertRules.dnsAnswers(of:targetCount:)`), to tell when they change.
 		var lastDnsAnswers: [String]? = nil
 		/// The record of the latest run that the API accepted.
 		var lastRunID: UUID? = nil
@@ -362,7 +362,7 @@ enum HistorySchemaV3: VersionedSchema {
 		var alertRulesJSON: Data = Data()
 		/// The `ScheduleAlertCondition`s the latest run met, by raw value; empty while fine.
 		var alertingConditions: [String] = []
-		/// The latest run's DNS answers (`ScheduleAlertRules.dnsAnswers(of:)`), to tell when they change.
+		/// The latest run's DNS answers (`ScheduleAlertRules.dnsAnswers(of:targetCount:)`), to tell when they change.
 		var lastDnsAnswers: [String]? = nil
 		/// The record of the latest run that the API accepted.
 		var lastRunID: UUID? = nil
@@ -502,7 +502,7 @@ enum HistorySchemaV4: VersionedSchema {
 		var alertRulesJSON: Data = Data()
 		/// The `ScheduleAlertCondition`s the latest run met, by raw value; empty while fine.
 		var alertingConditions: [String] = []
-		/// The latest run's DNS answers (`ScheduleAlertRules.dnsAnswers(of:)`), to tell when they change.
+		/// The latest run's DNS answers (`ScheduleAlertRules.dnsAnswers(of:targetCount:)`), to tell when they change.
 		var lastDnsAnswers: [String]? = nil
 		/// The record of the latest run that the API accepted.
 		var lastRunID: UUID? = nil
@@ -658,7 +658,7 @@ enum HistorySchemaV5: VersionedSchema {
 		var alertRulesJSON: Data = Data()
 		/// The `ScheduleAlertCondition`s the latest run met, by raw value; empty while fine.
 		var alertingConditions: [String] = []
-		/// The latest run's DNS answers (`ScheduleAlertRules.dnsAnswers(of:)`), to tell when they change.
+		/// The latest run's DNS answers (`ScheduleAlertRules.dnsAnswers(of:targetCount:)`), to tell when they change.
 		var lastDnsAnswers: [String]? = nil
 		/// The record of the latest run that the API accepted.
 		var lastRunID: UUID? = nil

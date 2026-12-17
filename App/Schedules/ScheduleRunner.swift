@@ -326,7 +326,9 @@ final class ScheduleRunner {
 			return
 		}
 
-		if setup.matches(schedule), schedule.reusesProbes, anchor == nil || renewal != nil {
+		let isOnNewProbes = anchor == nil || renewal != nil
+
+		if setup.matches(schedule), schedule.reusesProbes, isOnNewProbes {
 			schedule.anchorMeasurementID = run.probeSourceID
 		}
 
@@ -361,16 +363,26 @@ final class ScheduleRunner {
 		if let pollingFailure {
 			schedule.lastFailure = pollingFailure.sentences(after: RunFailure.pollingTitle)
 			applyFailedRun(of: type, to: schedule, recordID: run.id)
+
+			// The old probes' DNS answers say nothing about the new ones, which the next run reuses.
+			if isOnNewProbes {
+				schedule.lastDnsAnswers = nil
+			}
 		} else {
 			var conditions = rules.conditions(
 				for: run,
 				targetCount: fresh.count,
 				previousConditions: schedule.alerting,
-				previousDnsAnswers: schedule.lastDnsAnswers
+				previousDnsAnswers: isOnNewProbes ? nil : schedule.lastDnsAnswers
 			)
 
+			// New probes start a new baseline; on the same probes only a run that observed everything replaces it.
 			if type == .dns {
-				updateDnsAnswers(of: run, renewed: renewal != nil, conditions: &conditions, schedule: schedule)
+				let answers = ScheduleAlertRules.dnsAnswers(of: run, targetCount: fresh.count)
+
+				if isOnNewProbes || answers != nil {
+					schedule.lastDnsAnswers = answers
+				}
 			}
 
 			if let comparisonError, let comparisonFailure {
@@ -400,33 +412,6 @@ final class ScheduleRunner {
 		}
 
 		history.save()
-	}
-
-	/// Keeps the DNS answers to compare the next run with. They are compared only between runs on the same probes,
-	/// and only when every probe answered: a probe that failed leaves its answers out, which is no change, so the
-	/// previous verdict stands; other probes start a new baseline without alerting.
-	private func updateDnsAnswers(of run: MeasurementRun, renewed: Bool, conditions: inout Set<ScheduleAlertCondition>, schedule: Schedule) {
-		let allAnswered = run.targets.indices.allSatisfy { index in
-			run.results(forTarget: index).allSatisfy { if case .finished = $0.result { true } else { false } }
-		}
-
-		guard schedule.reusesProbes, !renewed else {
-			conditions.remove(.dnsAnswers)
-			schedule.lastDnsAnswers = allAnswered ? ScheduleAlertRules.dnsAnswers(of: run) : nil
-			return
-		}
-
-		guard allAnswered else {
-			conditions.remove(.dnsAnswers)
-
-			if schedule.alerting.contains(.dnsAnswers) {
-				conditions.insert(.dnsAnswers)
-			}
-
-			return
-		}
-
-		schedule.lastDnsAnswers = ScheduleAlertRules.dnsAnswers(of: run)
 	}
 
 	/// What a run was made from, to tell whether the schedule was edited while it ran.

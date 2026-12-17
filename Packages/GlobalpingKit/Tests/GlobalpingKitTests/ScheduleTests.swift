@@ -209,7 +209,7 @@ struct ScheduleAlertTests {
 	@Test func dnsAnswersComparedAsASet() throws {
 		let rules = ScheduleAlertRules(dnsAnswersChanged: true)
 		let run = try fixtureRun("live/dns", type: .dns)
-		let answers = ScheduleAlertRules.dnsAnswers(of: run)
+		let answers = ScheduleAlertRules.dnsAnswers(of: run, targetCount: 1)
 
 		// The two probes got the same two addresses in different orders.
 		#expect(answers == ["A 104.21.8.91", "A 172.67.130.104"])

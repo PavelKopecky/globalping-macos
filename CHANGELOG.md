@@ -5,6 +5,9 @@
 - **Schedules.** A run whose probes could not measure packet loss, latency or HTTP status (for example every probe
   failed, or a ping lost every packet so there is no latency), or whose compared second target could not be measured,
   no longer announces that the schedule is back to normal: those alerts stay as they were.
+- **Schedules.** "DNS answers changed" no longer alerts when a schedule moves to new probes after some were offline,
+  or when the compared second target could not be measured: new probes start a new baseline, and a run that missed a
+  target keeps the previous verdict.
 
 ## 1.0.0
 

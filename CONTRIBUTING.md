@@ -161,8 +161,10 @@ or launch agent, so Open at Login keeps them going. Each run is an ordinary hist
   200–299, DNS answers changed and failed runs or offline probes. Loss, latency and HTTP status are decided only when
   every target has a sample of them; a run in which a target has none (every probe failed, a ping lost every packet, or
   the compared second target could not be created) keeps that rule's previous verdict unless another target breaches it.
-  DNS answers (all probes' answers together, without TTLs) are compared only between runs on the same probes in which
-  every probe answered, so the rule needs "Run on the same probes each time"; new probes start a new baseline. A
+  DNS answers (all probes' answers together, without TTLs) are compared only between runs on the same probes that
+  measured every target and in which every probe answered, so the rule needs "Run on the same probes each time". A run
+  on new probes (the first, or after the anchor expired or probes were offline) starts a new baseline without alerting;
+  a run on the same probes that missed a target or an answer keeps the previous verdict and baseline. A
   notification goes out only when a schedule starts or stops alerting; clicking it opens that run. Permission is asked
   when a schedule is first saved, not at launch.
 - **Cost.** The editor shows the tests a schedule uses per hour and per day next to the other enabled schedules and the
