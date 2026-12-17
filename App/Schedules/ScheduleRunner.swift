@@ -362,7 +362,12 @@ final class ScheduleRunner {
 			schedule.lastFailure = pollingFailure.sentences(after: RunFailure.pollingTitle)
 			applyFailedRun(of: type, to: schedule, recordID: run.id)
 		} else {
-			var conditions = rules.conditions(for: run, previousDnsAnswers: schedule.lastDnsAnswers)
+			var conditions = rules.conditions(
+				for: run,
+				targetCount: fresh.count,
+				previousConditions: schedule.alerting,
+				previousDnsAnswers: schedule.lastDnsAnswers
+			)
 
 			if type == .dns {
 				updateDnsAnswers(of: run, renewed: renewal != nil, conditions: &conditions, schedule: schedule)

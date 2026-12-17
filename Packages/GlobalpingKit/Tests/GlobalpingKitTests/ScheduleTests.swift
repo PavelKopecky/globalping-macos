@@ -167,7 +167,7 @@ struct ScheduleAlertTests {
 	@Test func noRulesNeverAlert() throws {
 		let run = try run(pingMeasurementJSON(results: [finishedPingJSON(avg: 900, drop: 4)]))
 
-		#expect(ScheduleAlertRules().conditions(for: run, previousDnsAnswers: nil).isEmpty)
+		#expect(ScheduleAlertRules().conditions(for: run, targetCount: 1, previousConditions: [], previousDnsAnswers: nil).isEmpty)
 	}
 
 	@Test func lossAboveTheThreshold() throws {
@@ -176,23 +176,23 @@ struct ScheduleAlertTests {
 		let lossy = try run(pingMeasurementJSON(results: [finishedPingJSON(avg: 20, drop: 1), finishedPingJSON(avg: 20, drop: 0)]))
 		let clean = try run(pingMeasurementJSON(results: [finishedPingJSON(avg: 20), finishedPingJSON(avg: 20)]))
 
-		#expect(rules.conditions(for: lossy, previousDnsAnswers: nil) == [.loss])
-		#expect(rules.conditions(for: clean, previousDnsAnswers: nil).isEmpty)
+		#expect(rules.conditions(for: lossy, targetCount: 1, previousConditions: [], previousDnsAnswers: nil) == [.loss])
+		#expect(rules.conditions(for: clean, targetCount: 1, previousConditions: [], previousDnsAnswers: nil).isEmpty)
 	}
 
 	@Test func lossDoesNotApplyToHTTP() throws {
 		let rules = ScheduleAlertRules(lossAbove: 0)
 
 		#expect(rules.conditions(applyingTo: .http).isEmpty)
-		#expect(rules.conditions(for: try fixtureRun("live/http", type: .http), previousDnsAnswers: nil).isEmpty)
+		#expect(rules.conditions(for: try fixtureRun("live/http", type: .http), targetCount: 1, previousConditions: [], previousDnsAnswers: nil).isEmpty)
 	}
 
 	@Test func latencyByMedianOrAnyProbe() throws {
 		let run = try run(pingMeasurementJSON(results: [10, 20, 300].map { finishedPingJSON(avg: $0) }))
 
-		#expect(ScheduleAlertRules(latencyAbove: 100, latencyScope: .median).conditions(for: run, previousDnsAnswers: nil).isEmpty)
-		#expect(ScheduleAlertRules(latencyAbove: 100, latencyScope: .anyProbe).conditions(for: run, previousDnsAnswers: nil) == [.latency])
-		#expect(ScheduleAlertRules(latencyAbove: 15, latencyScope: .median).conditions(for: run, previousDnsAnswers: nil) == [.latency])
+		#expect(ScheduleAlertRules(latencyAbove: 100, latencyScope: .median).conditions(for: run, targetCount: 1, previousConditions: [], previousDnsAnswers: nil).isEmpty)
+		#expect(ScheduleAlertRules(latencyAbove: 100, latencyScope: .anyProbe).conditions(for: run, targetCount: 1, previousConditions: [], previousDnsAnswers: nil) == [.latency])
+		#expect(ScheduleAlertRules(latencyAbove: 15, latencyScope: .median).conditions(for: run, targetCount: 1, previousConditions: [], previousDnsAnswers: nil) == [.latency])
 	}
 
 	@Test func httpStatusOutside2xx() throws {
@@ -202,8 +202,8 @@ struct ScheduleAlertTests {
 		json = json.replacingOccurrences(of: "\"statusCode\": 200", with: "\"statusCode\": 503")
 		let failing = try run(json, type: .http)
 
-		#expect(rules.conditions(for: ok, previousDnsAnswers: nil).isEmpty)
-		#expect(rules.conditions(for: failing, previousDnsAnswers: nil) == [.httpStatus])
+		#expect(rules.conditions(for: ok, targetCount: 1, previousConditions: [], previousDnsAnswers: nil).isEmpty)
+		#expect(rules.conditions(for: failing, targetCount: 1, previousConditions: [], previousDnsAnswers: nil) == [.httpStatus])
 	}
 
 	@Test func dnsAnswersComparedAsASet() throws {
@@ -213,9 +213,9 @@ struct ScheduleAlertTests {
 
 		// The two probes got the same two addresses in different orders.
 		#expect(answers == ["A 104.21.8.91", "A 172.67.130.104"])
-		#expect(rules.conditions(for: run, previousDnsAnswers: nil).isEmpty)
-		#expect(rules.conditions(for: run, previousDnsAnswers: answers).isEmpty)
-		#expect(rules.conditions(for: run, previousDnsAnswers: ["A 104.21.8.91"]) == [.dnsAnswers])
+		#expect(rules.conditions(for: run, targetCount: 1, previousConditions: [], previousDnsAnswers: nil).isEmpty)
+		#expect(rules.conditions(for: run, targetCount: 1, previousConditions: [], previousDnsAnswers: answers).isEmpty)
+		#expect(rules.conditions(for: run, targetCount: 1, previousConditions: [], previousDnsAnswers: ["A 104.21.8.91"]) == [.dnsAnswers])
 	}
 
 	@Test func failedOrOfflineProbesAndUnfinishedRuns() throws {
@@ -225,10 +225,10 @@ struct ScheduleAlertTests {
 		let unfinished = try run(pingMeasurementJSON(status: "in-progress", results: [finishedPingJSON(avg: 20)]))
 		let fine = try run(pingMeasurementJSON(results: [finishedPingJSON(avg: 20)]))
 
-		#expect(rules.conditions(for: offline, previousDnsAnswers: nil) == [.runFailed])
-		#expect(rules.conditions(for: failed, previousDnsAnswers: nil) == [.runFailed])
-		#expect(rules.conditions(for: unfinished, previousDnsAnswers: nil) == [.runFailed])
-		#expect(rules.conditions(for: fine, previousDnsAnswers: nil).isEmpty)
+		#expect(rules.conditions(for: offline, targetCount: 1, previousConditions: [], previousDnsAnswers: nil) == [.runFailed])
+		#expect(rules.conditions(for: failed, targetCount: 1, previousConditions: [], previousDnsAnswers: nil) == [.runFailed])
+		#expect(rules.conditions(for: unfinished, targetCount: 1, previousConditions: [], previousDnsAnswers: nil) == [.runFailed])
+		#expect(rules.conditions(for: fine, targetCount: 1, previousConditions: [], previousDnsAnswers: nil).isEmpty)
 		#expect(rules.conditionsForFailedRun(of: .ping) == [.runFailed])
 		#expect(ScheduleAlertRules(latencyAbove: 10).conditionsForFailedRun(of: .ping).isEmpty)
 	}

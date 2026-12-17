@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **Schedules.** A run whose probes could not measure packet loss, latency or HTTP status (for example every probe
+  failed, or a ping lost every packet so there is no latency), or whose compared second target could not be measured,
+  no longer announces that the schedule is back to normal: those alerts stay as they were.
+
 ## 1.0.0
 
 The first release of Globalping for Mac.

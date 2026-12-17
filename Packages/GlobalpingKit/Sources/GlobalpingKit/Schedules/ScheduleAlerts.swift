@@ -67,45 +67,60 @@ public struct ScheduleAlertRules: Sendable, Hashable, Codable {
 
 	/// The conditions a finished run meets. A comparison meets a condition when either target does.
 	///
-	/// - Parameter previousDnsAnswers: The DNS answers of the schedule's previous run (`ScheduleAlertRules.dnsAnswers(of:)`);
-	///   `nil` when there was none to compare with, which never counts as a change.
-	public func conditions(for run: MeasurementRun, previousDnsAnswers: [String]?) -> Set<ScheduleAlertCondition> {
+	/// The loss, latency and HTTP status rules are decided only on evidence: one is met when any target's samples
+	/// breach it, and not met only when every target has samples and none does. Otherwise, such as when every probe of
+	/// a target failed or the comparison target could not be created, the rule keeps its verdict from
+	/// `previousConditions`, so a run without samples never reads as back to normal.
+	///
+	/// - Parameters:
+	///   - targetCount: How many targets the schedule measures; the run may lack one it could not create.
+	///   - previousConditions: The conditions the schedule is alerting on.
+	///   - previousDnsAnswers: The DNS answers of the schedule's previous run (`ScheduleAlertRules.dnsAnswers(of:)`);
+	///     `nil` when there was none to compare with, which never counts as a change.
+	public func conditions(
+		for run: MeasurementRun,
+		targetCount: Int,
+		previousConditions: Set<ScheduleAlertCondition>,
+		previousDnsAnswers: [String]?
+	) -> Set<ScheduleAlertCondition> {
 		let applying = conditions(applyingTo: run.type)
 		let targets = run.targets.indices.map { run.results(forTarget: $0) }
 		var met: Set<ScheduleAlertCondition> = []
 
-		if applying.contains(.loss), let lossAbove {
-			let exceeds = targets.contains { results in
-				ResultStatistics(results: results).averageLoss.map { $0 > lossAbove } ?? false
-			}
+		// Whether `condition` is met: `breaches` tells it for one target's results, or `nil` when they have no sample.
+		func decide(_ condition: ScheduleAlertCondition, breaches: ([ProbeResult]) -> Bool?) {
+			let verdicts = targets.map(breaches)
+			let undecided = verdicts.contains(nil) || targets.count < targetCount
 
-			if exceeds {
-				met.insert(.loss)
+			if verdicts.contains(true) || (undecided && previousConditions.contains(condition)) {
+				met.insert(condition)
+			}
+		}
+
+		if applying.contains(.loss), let lossAbove {
+			decide(.loss) { results in
+				ResultStatistics(results: results).averageLoss.map { $0 > lossAbove }
 			}
 		}
 
 		if applying.contains(.latency), let latencyAbove {
-			let exceeds = targets.contains { results in
+			decide(.latency) { results in
 				switch latencyScope {
 					case .median:
-						ResultStatistics(results: results).median.map { $0 > latencyAbove } ?? false
+						return ResultStatistics(results: results).median.map { $0 > latencyAbove }
 					case .anyProbe:
-						results.contains { ResultSummary(result: $0.result).latency.map { $0 > latencyAbove } ?? false }
-				}
-			}
+						let latencies = results.compactMap { ResultSummary(result: $0.result).latency }
 
-			if exceeds {
-				met.insert(.latency)
+						return latencies.isEmpty ? nil : latencies.contains { $0 > latencyAbove }
+				}
 			}
 		}
 
 		if applying.contains(.httpStatus) {
-			let notOK = targets.joined().contains { probe in
-				ResultSummary(result: probe.result).httpStatusCode.map { !(200...299).contains($0) } ?? false
-			}
+			decide(.httpStatus) { results in
+				let statusCodes = results.compactMap { ResultSummary(result: $0.result).httpStatusCode }
 
-			if notOK {
-				met.insert(.httpStatus)
+				return statusCodes.isEmpty ? nil : statusCodes.contains { !(200...299).contains($0) }
 			}
 		}
 
