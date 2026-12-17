@@ -92,6 +92,7 @@ struct ScheduleEditor: View {
 		}
 		.frame(width: 760, height: min(720, maximumHeight))
 		.background(.gpPage)
+		.gpEndsEditingOnClick()
 		.onAppear(perform: load)
 		.gpAnnouncesFailure(spokenText: saveAnnouncement)
 		.onChange(of: lossThreshold) {

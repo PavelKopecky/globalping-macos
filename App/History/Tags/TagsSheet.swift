@@ -78,6 +78,7 @@ struct TagsSheet: View {
 		}
 		.frame(width: 440)
 		.background(.gpCard)
+		.gpEndsEditingOnClick()
 		.environment(\.gpIsOnCard, true)
 		.onChange(of: tags.map(\.name), initial: true) {
 			usage = history.tagUsage()

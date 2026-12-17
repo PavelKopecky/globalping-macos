@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Schedules and tags.** Clicking outside a field in the schedule editor or the Tags sheet now ends editing, as it
+  does on every page.
 - **Schedules.** Pointing at a schedule's trend now marks the run under the pointer on both charts and shows a card
   with its time, median, fastest to slowest, packet loss and whether it had problems; where the trend merges runs, it
   shows the time they cover and how many runs had problems. Over a time the schedule didn't run, it shows nothing.
