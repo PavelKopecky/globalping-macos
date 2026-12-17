@@ -5,6 +5,9 @@ import SwiftUI
 /// A recorded run opened from the history or a schedule's page: the other runs of its Run Again chain or the schedule
 /// that ran it, and its stored results in the result views, whose header has its tags, note and actions. While the run is still the latest
 /// one of New Measurement, its live results show instead.
+///
+/// Keep the view for every run of one chain, as the history does by keying it with the record's `groupID`: another
+/// run opened from the chain then keeps the page where it was scrolled, and only the results change.
 struct HistoryRecordView: View {
 	let record: MeasurementRecord
 	/// The page's title: the screen it was opened from.
@@ -20,16 +23,14 @@ struct HistoryRecordView: View {
 
 	@Environment(MeasurementSession.self) private var session
 	@Environment(MainWindowRouter.self) private var router
-	/// The stored run, decoded off the main actor once per saved state of the record.
-	@State private var storedRun = StoredRunState.loading
+	/// The stored run last decoded, off the main actor once per record and saved state.
+	@State private var decoded: DecodedRun?
 
 	var body: some View {
-		// Only the record of the latest run reads the run, which changes with every snapshot.
-		let isLive = session.runID == record.id
-		let run: StoredRunState = isLive ? session.run.map(StoredRunState.loaded) ?? .loading : storedRun
+		let shown = shownRun
 
 		PageScrollView {
-			header(showsRecordActions: lacksResults(run, isLive: isLive))
+			header(showsRecordActions: lacksResults(shown.run, of: shown.record))
 
 			if record.isScheduled {
 				if linksSchedule, let schedule = record.schedule {
@@ -47,16 +48,13 @@ struct HistoryRecordView: View {
 				RecordChainCard(record: record, onOpen: onOpen)
 			}
 
-			if record.status == .incomplete {
-				FailureBanner(content: FailureBanner.Content(
-					title: "Some results are missing",
-					message: "Globalping no longer had the rest when the app came back to this measurement, or a compared target was never measured.",
-					systemImage: "exclamationmark.circle.fill"
-				))
-				.padding(.bottom, Spacing.card)
+			// Keyed by the run, so its results start with their own sort and open rows. Another run's replace them in a
+			// stack of their own, so the two share their place rather than the page holding both, one below the other.
+			ZStack(alignment: .top) {
+				results(shown.run, of: shown.record)
+					.id(shown.record.id)
+					.gpReplacementTransition()
 			}
-
-			results(run, isLive: isLive)
 		}
 		.gpBackOnEscape(perform: onBack)
 		.task(id: savedState) {
@@ -67,17 +65,35 @@ struct HistoryRecordView: View {
 				return
 			}
 
-			storedRun = run.map(StoredRunState.loaded) ?? .unreadable
+			decoded = DecodedRun(record: record, run: run)
 		}
+	}
+
+	/// The run the results show, with its record: the live run while the record is New Measurement's latest, else the
+	/// stored run as last decoded. Until another run of the chain opened here is decoded, the results of the one open
+	/// before stay, with that run's own record, so the page neither empties nor shows one run's results as another's.
+	private var shownRun: (record: MeasurementRecord, run: StoredRunState) {
+		let shownRecord = session.runID == record.id ? record : decoded?.record ?? record
+
+		// Only the record of the latest run reads the run, which changes with every snapshot.
+		if session.runID == shownRecord.id {
+			return (shownRecord, session.run.map(StoredRunState.loaded) ?? .loading)
+		}
+
+		guard let decoded else {
+			return (shownRecord, .loading)
+		}
+
+		return (shownRecord, decoded.run.map(StoredRunState.loaded) ?? .unreadable)
 	}
 
 	/// Whether the result views can't show, whose header has the record's tags, note and More menu: only the run's
 	/// figures are kept, or its results can't be read.
-	private func lacksResults(_ run: StoredRunState, isLive: Bool) -> Bool {
+	private func lacksResults(_ run: StoredRunState, of shownRecord: MeasurementRecord) -> Bool {
 		if case .unreadable = run {
 			true
 		} else {
-			record.isSummaryOnly && !isLive
+			shownRecord.isSummaryOnly && session.runID != shownRecord.id
 		}
 	}
 
@@ -95,62 +111,80 @@ struct HistoryRecordView: View {
 		}
 	}
 
-	@ViewBuilder
-	private func results(_ run: StoredRunState, isLive: Bool) -> some View {
+	/// The run's results, with what is missing from them, by the record they belong to.
+	private func results(_ run: StoredRunState, of shownRecord: MeasurementRecord) -> some View {
+		let isLive = session.runID == shownRecord.id
 		let stop: (() -> Void)? = isLive ? { session.stop() } : nil
 
-		if record.isSummaryOnly, !isLive {
-			// Its results were dropped; `run` holds only the requests as sent.
-			VStack(alignment: .leading, spacing: Spacing.medium) {
-				AnnotationLine(item: record)
+		return VStack(alignment: .leading, spacing: 0) {
+			if shownRecord.status == .incomplete {
+				FailureBanner(content: FailureBanner.Content(
+					title: "Some results are missing",
+					message: "Globalping no longer had the rest when the app came back to this measurement, or a compared target was never measured.",
+					systemImage: "exclamationmark.circle.fill"
+				))
+				.padding(.bottom, Spacing.card)
+			}
 
-				HStack(spacing: Spacing.medium) {
-					HistoryFigures(record: record)
+			if shownRecord.isSummaryOnly, !isLive {
+				// Its results were dropped; `run` holds only the requests as sent.
+				VStack(alignment: .leading, spacing: Spacing.medium) {
+					AnnotationLine(item: shownRecord)
 
-					HistoryLoss(record: record)
+					HStack(spacing: Spacing.medium) {
+						HistoryFigures(record: shownRecord)
+
+						HistoryLoss(record: shownRecord)
+					}
+
+					Text("Only this run’s figures are kept: scheduled runs keep their full results for \(ScheduleRetention.fullResultsDays) days. Pin a run to keep all of it.")
+						.font(.gpBody)
+						.foregroundStyle(.gpTextSecondary)
 				}
+				.padding(.top, Spacing.large)
+			} else if case .loaded(let run) = run {
+				MeasurementResultsView(
+					run: run,
+					isRunning: isLive && session.isRunning,
+					comparisonFailure: isLive ? session.comparisonFailure : nil,
+					pollingFailure: isLive ? session.pollingFailure : nil,
+					record: shownRecord,
+					onRunAgain: { onRunAgain(shownRecord, $0) },
+					onStop: stop,
+					onDelete: onDelete
+				)
+				.padding(.top, Spacing.large)
+			} else if case .unreadable = run {
+				VStack(alignment: .leading, spacing: Spacing.medium) {
+					AnnotationLine(item: shownRecord)
 
-				Text("Only this run’s figures are kept: scheduled runs keep their full results for \(ScheduleRetention.fullResultsDays) days. Pin a run to keep all of it.")
-					.font(.gpBody)
-					.foregroundStyle(.gpTextSecondary)
+					Text("These results can’t be read.")
+						.font(.gpBody)
+						.foregroundStyle(.gpTextSecondary)
+				}
+				.padding(.top, Spacing.large)
 			}
-			.padding(.top, Spacing.large)
-		} else if case .loaded(let run) = run {
-			MeasurementResultsView(
-				run: run,
-				isRunning: isLive && session.isRunning,
-				comparisonFailure: isLive ? session.comparisonFailure : nil,
-				pollingFailure: isLive ? session.pollingFailure : nil,
-				record: record,
-				onRunAgain: { onRunAgain(record, $0) },
-				onStop: stop,
-				onDelete: onDelete
-			)
-			.id(run.id)
-			.padding(.top, Spacing.large)
-		} else if case .unreadable = run {
-			VStack(alignment: .leading, spacing: Spacing.medium) {
-				AnnotationLine(item: record)
-
-				Text("These results can’t be read.")
-					.font(.gpBody)
-					.foregroundStyle(.gpTextSecondary)
-			}
-			.padding(.top, Spacing.large)
 		}
 	}
 
-	/// Changes whenever the record's results are saved again, such as when a resumed run finishes.
+	/// Changes when another run opens here and whenever the record's results are saved again, such as when a resumed
+	/// or finished run gets the rest of its results.
 	private var savedState: String {
-		"\(record.statusRawValue) \(record.results?.json.count ?? 0) \(record.measurementIDs.count)"
+		"\(record.id) \(record.statusRawValue) \(record.results?.json.count ?? 0) \(record.measurementIDs.count)"
 	}
 }
 
-/// A record's stored run: decoding until it has been read, then the run, or that it can't be read.
+/// What the results show: decoding until the run has been read, then the run, or that it can't be read.
 private enum StoredRunState {
 	case loading
 	case loaded(MeasurementRun)
 	case unreadable
+}
+
+/// A record's stored run once decoded: the run, or `nil` when it can't be read.
+private struct DecodedRun {
+	let record: MeasurementRecord
+	let run: MeasurementRun?
 }
 
 /// The More menu of a recorded run: pinning it, and deleting it where `onDelete` is given.
@@ -207,7 +241,7 @@ private struct RecordScheduleCard: View {
 }
 
 /// The runs of the record's Run Again chain, oldest first, when there is more than this one; the open run is
-/// marked and the others open on click.
+/// checked and the others open on click.
 private struct RecordChainCard: View {
 	let record: MeasurementRecord
 	let onOpen: (UUID) -> Void
@@ -227,18 +261,25 @@ private struct RecordChainCard: View {
 			SectionCard("Runs of this measurement") {
 				VStack(spacing: 0) {
 					ForEach(Array(runs.enumerated()), id: \.element.id) { index, run in
-						ChainRow(run: run, number: index + 1, isCurrent: run.id == record.id) {
+						let isCurrent = run.id == record.id
+
+						ChainRow(run: run, number: index + 1, isCurrent: isCurrent) {
 							onOpen(run.id)
 						}
-						.gpRowSeparator(isFirst: index == 0)
+						// The open run's fill draws its edges, so neither it nor the row after it has a hairline.
+						.gpRowSeparator(isFirst: index == 0 || isCurrent || runs[index - 1].id == record.id)
 					}
 				}
+				// The rows' own padding stands in for part of the card's.
+				.padding(.vertical, -Spacing.small)
 			}
 			.padding(.bottom, Spacing.card)
 		}
 	}
 }
 
+/// A run of the chain: its number, when it ran and its figures, with a checkmark in a column of its own on the open
+/// run, so the rows line up whichever is open.
 private struct ChainRow: View {
 	let run: MeasurementRecord
 	let number: Int
@@ -248,22 +289,25 @@ private struct ChainRow: View {
 	var body: some View {
 		Button(action: action) {
 			HStack(spacing: Spacing.medium) {
-				Text("#\(number)")
-					.font(.gpBodyMedium)
-					.monospacedDigit()
-					.foregroundStyle(isCurrent ? .gpTextPrimary : .gpTextSecondary)
-					.frame(width: 32, alignment: .leading)
+				HStack(spacing: Spacing.small) {
+					Image(systemName: "checkmark")
+						.font(.system(size: 10, weight: .semibold))
+						.foregroundStyle(.gpTextPrimary)
+						.frame(width: 14)
+						.opacity(isCurrent ? 1 : 0)
+						.accessibilityHidden(true)
+
+					Text("#\(number)")
+						.font(.gpBodyMedium)
+						.monospacedDigit()
+						.foregroundStyle(isCurrent ? .gpTextPrimary : .gpTextSecondary)
+						.frame(width: 32, alignment: .leading)
+				}
 
 				Text(run.createdAt.formatted(date: .abbreviated, time: .shortened))
 					.font(.gpBody)
 					.monospacedDigit()
 					.foregroundStyle(.gpTextPrimary)
-
-				if isCurrent {
-					Text("Open")
-						.font(.gpSubLabel)
-						.foregroundStyle(.gpTextTertiary)
-				}
 
 				Spacer(minLength: Spacing.medium)
 

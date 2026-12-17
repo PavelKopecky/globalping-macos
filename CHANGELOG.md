@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **History.** Opening another run from "Runs of this measurement" now keeps the page where it was scrolled and
+  fades only the results to the other run's, instead of jumping to the top and briefly emptying the page. The open run
+  is checked, without separator lines around it, and the list sits evenly in its card.
 - **Results.** Probes at the same place on the map, such as several in one city, now share a card that lists each
   probe's network and result, worst first, instead of showing only one of them, and clicking their dot pins a card
   that scrolls through all of them. Their dot takes the colour of the worst result.

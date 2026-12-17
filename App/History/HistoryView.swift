@@ -28,8 +28,10 @@ struct HistoryView: View {
 			// Back to the list once the run is gone, such as deleted by the history's retention or from another window.
 			RecordLookup(id: openedID, onMissing: close) { record in
 				HistoryRecordView(record: record, onBack: close, onOpen: open, onRunAgain: runAgain, onDelete: { delete([record]) })
+					// Another run of the same Run Again chain opens in the same page, which keeps its scroll position;
+					// any other run opens a page of its own.
+					.id(record.groupID)
 			}
-			.id(openedID)
 		} else if latest.isEmpty {
 			EmptyState(
 				title: "No measurements yet",
