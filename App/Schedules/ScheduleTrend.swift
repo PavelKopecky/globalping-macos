@@ -30,10 +30,11 @@ enum ScheduleTrendRange: String, CaseIterable, Identifiable {
 
 /// The schedule's headline figure over the chosen period: the median latency as a line in a band from the fastest
 /// to the slowest probe, the alert threshold, and runs with problems marked; for ping and MTR also the packet loss
-/// below it on the same time scale. Each chart has a caption with its unit, like the results' charts, that names the
-/// first target of a comparison, the only one whose figures a run records. Only runs of the schedule's current type
-/// are drawn, so an edited schedule's earlier runs don't appear under its new labels. Choosing another period slides
-/// the control's pill and cross-fades the charts.
+/// below it on the same time scale. The line, band and loss break where the schedule didn't run, such as while the
+/// Mac slept. Each chart has a caption with its unit, like the results' charts, that names the first target of a
+/// comparison, the only one whose figures a run records. Only runs of the schedule's current type are drawn, so an
+/// edited schedule's earlier runs don't appear under its new labels. Choosing another period slides the control's
+/// pill and cross-fades the charts.
 struct ScheduleTrendCard: View {
 	let schedule: Schedule
 	@Binding var range: ScheduleTrendRange
@@ -90,7 +91,11 @@ private struct ScheduleTrendCharts: View {
 		let whose = comparedTarget.map { " of \($0)" } ?? ""
 		let comparisonHelp = comparedTarget.map { "; the figures are \($0)’s, the first of the compared targets" } ?? ""
 		let runPoints = runs.filter { $0.createdAt >= start }.map(ScheduleTrendPoint.init)
-		let points = ScheduleTrendPoint.bucketed(runPoints, domain: start...end)
+		let points = ScheduleTrendPoint.segmented(
+			ScheduleTrendPoint.bucketed(runPoints, domain: start...end),
+			interval: schedule.interval,
+			domain: start...end
+		)
 		// An empty strip under the trend's empty state adds nothing; a run whose probes all failed still has a loss.
 		let showsLoss = type.measuresPacketLoss && points.contains { $0.loss != nil }
 
@@ -138,6 +143,9 @@ private struct ScheduleTrendPoint: Identifiable {
 	let loss: Double?
 	/// Probes failed, or the run did not finish.
 	let hasProblems: Bool
+	/// The continuous stretch of runs the point is in, set by `segmented`: the charts draw each stretch as its own
+	/// line, band and area, so they don't bridge a time the schedule didn't run.
+	var segment = 0
 
 	init(id: UUID, date: Date, fastest: Double?, median: Double?, slowest: Double?, loss: Double?, hasProblems: Bool) {
 		self.id = id
@@ -173,7 +181,7 @@ private struct ScheduleTrendPoint: Identifiable {
 			return points
 		}
 
-		let width = domain.upperBound.timeIntervalSince(domain.lowerBound) / Double(maximumCount)
+		let width = bucketWidth(domain)
 		let buckets = Dictionary(grouping: points) { point in
 			min(max(Int(point.date.timeIntervalSince(domain.lowerBound) / width), 0), maximumCount - 1)
 		}
@@ -196,6 +204,35 @@ private struct ScheduleTrendPoint: Identifiable {
 			)
 		}
 	}
+
+	/// The time each of `bucketed`'s stretches of `domain` covers.
+	static func bucketWidth(_ domain: ClosedRange<Date>) -> TimeInterval {
+		domain.upperBound.timeIntervalSince(domain.lowerBound) / Double(maximumCount)
+	}
+
+	/// The points, in time order, numbered by continuous stretch. A stretch ends at a gap of more than two and a half
+	/// times the schedule's interval, or the width of a bucket if that is longer, since a shorter gap is too narrow to
+	/// see: one missed run doesn't break the line, but a night asleep does. Runs from before the interval was
+	/// shortened are further apart than that, so they show as dots until they leave the period.
+	static func segmented(
+		_ points: [ScheduleTrendPoint],
+		interval: ScheduleInterval,
+		domain: ClosedRange<Date>
+	) -> [ScheduleTrendPoint] {
+		let longestGap = 2.5 * max(interval.seconds, bucketWidth(domain))
+		var segmented = points
+		var segment = 0
+
+		for index in segmented.indices.dropFirst() {
+			if segmented[index].date.timeIntervalSince(segmented[index - 1].date) > longestGap {
+				segment += 1
+			}
+
+			segmented[index].segment = segment
+		}
+
+		return segmented
+	}
 }
 
 /// The median line in its fastest-to-slowest band, with the alert threshold and problem runs in red.
@@ -216,26 +253,37 @@ private struct ScheduleTrendChart: View {
 		Chart {
 			ForEach(points) { point in
 				if let fastest = point.fastest, let slowest = point.slowest {
-					AreaMark(x: .value("Time", point.date), yStart: .value("Fastest", fastest), yEnd: .value("Slowest", slowest))
-						.foregroundStyle(Color.gpBrand.opacity(0.16))
-						// The descriptor's fastest and slowest series stand in for the band.
-						.accessibilityHidden(true)
+					AreaMark(
+						x: .value("Time", point.date),
+						yStart: .value("Fastest", fastest),
+						yEnd: .value("Slowest", slowest),
+						series: .value("Stretch", point.segment)
+					)
+					.foregroundStyle(Color.gpBrand.opacity(0.16))
+					// The descriptor's fastest and slowest series stand in for the band.
+					.accessibilityHidden(true)
 				}
 			}
 
 			ForEach(points) { point in
 				if let median = point.median {
-					LineMark(x: .value("Time", point.date), y: .value("Median", median))
-						.foregroundStyle(Color.gpBrand)
-						.lineStyle(StrokeStyle(lineWidth: 1.5))
+					LineMark(
+						x: .value("Time", point.date),
+						y: .value("Median", median),
+						series: .value("Stretch", point.segment)
+					)
+					.foregroundStyle(Color.gpBrand)
+					.lineStyle(StrokeStyle(lineWidth: 1.5))
 				}
 			}
 
-			// A line needs two runs, so a lone run is a dot.
-			if let point = Self.lone(points, \.median), !point.hasProblems, let median = point.median {
-				PointMark(x: .value("Time", point.date), y: .value("Median", median))
-					.foregroundStyle(Color.gpBrand)
-					.symbolSize(24)
+			// A line needs two runs, so a stretch of one run is a dot.
+			ForEach(Self.lone(points, \.median).filter { !$0.hasProblems }) { point in
+				if let median = point.median {
+					PointMark(x: .value("Time", point.date), y: .value("Median", median))
+						.foregroundStyle(Color.gpBrand)
+						.symbolSize(24)
+				}
 			}
 
 			ForEach(points.filter(\.hasProblems)) { point in
@@ -314,10 +362,15 @@ private struct ScheduleTrendChart: View {
 		}
 	}
 
-	/// The only point with a value at `value`, when there is just one.
-	static func lone(_ points: [ScheduleTrendPoint], _ value: KeyPath<ScheduleTrendPoint, Double?>) -> ScheduleTrendPoint? {
+	/// The points that are the only one in their stretch with a value at `value`, which no line can draw.
+	static func lone(
+		_ points: [ScheduleTrendPoint],
+		_ value: KeyPath<ScheduleTrendPoint, Double?>
+	) -> [ScheduleTrendPoint] {
 		let valued = points.filter { $0[keyPath: value] != nil }
-		return valued.count == 1 ? valued.first : nil
+		let counts = Dictionary(valued.map { ($0.segment, 1) }, uniquingKeysWith: +)
+
+		return valued.filter { counts[$0.segment] == 1 }
 	}
 
 	/// Times for a day, dates for longer.
@@ -345,19 +398,30 @@ private struct ScheduleLossChart: View {
 		Chart {
 			ForEach(points) { point in
 				if let loss = point.loss {
-					AreaMark(x: .value("Time", point.date), y: .value("Loss", loss))
-						.foregroundStyle(Color.gpFailure.opacity(0.18))
+					AreaMark(
+						x: .value("Time", point.date),
+						y: .value("Loss", loss),
+						series: .value("Stretch", point.segment),
+						stacking: .unstacked
+					)
+					.foregroundStyle(Color.gpFailure.opacity(0.18))
 
-					LineMark(x: .value("Time", point.date), y: .value("Loss", loss))
-						.foregroundStyle(Color.gpFailure.opacity(0.8))
-						.lineStyle(StrokeStyle(lineWidth: 1))
+					LineMark(
+						x: .value("Time", point.date),
+						y: .value("Loss", loss),
+						series: .value("Stretch", point.segment)
+					)
+					.foregroundStyle(Color.gpFailure.opacity(0.8))
+					.lineStyle(StrokeStyle(lineWidth: 1))
 				}
 			}
 
-			if let point = ScheduleTrendChart.lone(points, \.loss), let loss = point.loss {
-				PointMark(x: .value("Time", point.date), y: .value("Loss", loss))
-					.foregroundStyle(Color.gpFailure.opacity(0.8))
-					.symbolSize(16)
+			ForEach(ScheduleTrendChart.lone(points, \.loss)) { point in
+				if let loss = point.loss {
+					PointMark(x: .value("Time", point.date), y: .value("Loss", loss))
+						.foregroundStyle(Color.gpFailure.opacity(0.8))
+						.symbolSize(16)
+				}
 			}
 
 			if let threshold {

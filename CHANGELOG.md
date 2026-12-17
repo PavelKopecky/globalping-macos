@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Schedules.** A schedule's trend now breaks its line, band and packet loss where the schedule didn't run, such as
+  while the Mac slept or Globalping was closed, instead of drawing a straight line across the gap as if it had data.
 - **Schedules.** A schedule's trend now draws only runs of its current measurement type, so after changing a ping
   schedule to HTTP its earlier ping figures no longer appear under HTTP labels. For a comparison, the trend's captions
   and VoiceOver now name the first target, whose figures are the ones it shows.

@@ -144,12 +144,13 @@ or launch agent, so Open at Login keeps them going. Each run is an ordinary hist
 
 - **Timing** (`ScheduleTiming`, unit-tested with explicit times). Due times stay on the schedule's grid, so runs do not
   drift. After sleep, a late launch or a long run, each overdue schedule runs once and the missed times are skipped,
-  never made up. A clock set back is clamped to one interval. Run Now starts the interval over. New and resumed
-  schedules run right away when due. `ScheduleRunner` waits for the earliest due time with one timer, runs due
-  schedules one after another, and recomputes after every edit, on `NSWorkspace.didWakeNotification` (then waits 10 s
-  for the network) and on clock changes. Nothing runs while offline (`GlobalpingService.isOnline`, from
-  `NWPathMonitor`) or while the account needs signing in again, which includes a saved sign-in the keychain would not
-  give (one notification); the schedules show Offline or Waiting for sign-in meanwhile.
+  never made up; the trend breaks its line across such gaps (`ScheduleTrendPoint.segmented`). A clock set back is
+  clamped to one interval. Run Now starts the interval over. New and resumed schedules run right away when due.
+  `ScheduleRunner` waits for the earliest due time with one timer, runs due schedules one after another, and
+  recomputes after every edit, on `NSWorkspace.didWakeNotification` (then waits 10 s for the network) and on clock
+  changes. Nothing runs while offline (`GlobalpingService.isOnline`, from `NWPathMonitor`) or while the account needs
+  signing in again, which includes a saved sign-in the keychain would not give (one notification); the schedules show
+  Offline or Waiting for sign-in meanwhile.
   Runs are created through `GlobalpingService.createRun`, as in `MeasurementSession`.
 - **App Nap.** While any schedule is enabled the app holds a `ProcessInfo` activity
   (`.userInitiatedAllowingIdleSystemSleep`), so timers and polling are not throttled but the Mac still sleeps.
