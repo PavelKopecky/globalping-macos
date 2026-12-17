@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Sharing.** Save JSON of a comparison now always writes an array with each target in order and `null` for a target
+  without results, instead of only the first target's measurement, and Copy CLI Command waits until every target has
+  results. A JSON file that could not be saved now shows a message instead of failing silently.
 - **Schedules.** The editor now warns when one run of a schedule needs more tests than the hourly allowance, such as a
   daily run on 500 probes and two targets, which spends credits or is refused even though the hourly average fits.
 - **History.** When Globalping can't open the history on this Mac, History and Schedules now say so, and that

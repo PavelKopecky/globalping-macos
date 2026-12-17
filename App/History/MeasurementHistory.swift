@@ -534,12 +534,7 @@ extension MeasurementRecord {
 			packetLoss = statistics.averageLoss
 			failureCount = run.targets.indices.reduce(0) { $0 + ResultStatistics(results: run.results(forTarget: $1)).problemCount }
 
-			// A target without results yet keeps its place as `null`.
-			let bodies = run.targets.map { $0.snapshot?.rawJSON ?? Data("null".utf8) }
-
-			if bodies.contains(where: { $0 != Data("null".utf8) }) {
-				let json = JSONValue.array(joining: bodies)
-
+			if let json = run.resultsJSON {
 				if let results {
 					results.json = json
 				} else {

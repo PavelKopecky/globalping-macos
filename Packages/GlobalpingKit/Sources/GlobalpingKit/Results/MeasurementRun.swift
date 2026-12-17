@@ -81,6 +81,17 @@ public struct MeasurementRun: Sendable, Equatable, Identifiable {
 		targets.allSatisfy { $0.measurement?.status == .finished }
 	}
 
+	/// Each target's last response body as the API sent it, in target order and joined into one JSON array, with
+	/// `null` in the place of a target that has none yet; `nil` while no target has one. `JSONValue.elements(ofArray:)`
+	/// splits it again.
+	public var resultsJSON: Data? {
+		guard targets.contains(where: { $0.snapshot != nil }) else {
+			return nil
+		}
+
+		return JSONValue.array(joining: targets.map { $0.snapshot?.rawJSON ?? Data("null".utf8) })
+	}
+
 	/// The number of probes the first measurement runs on, once known.
 	public var probesCount: Int? {
 		targets.first?.measurement?.probesCount

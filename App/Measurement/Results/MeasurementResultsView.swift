@@ -24,6 +24,7 @@ struct MeasurementResultsView: View {
 
 	@State private var sortKey = ResultSorting.Key.location
 	@State private var sortOrder = ResultSorting.Order.ascending
+	@State private var saveFailure: FailureBanner.Content?
 	@Environment(\.scheduleRun) private var scheduleRun
 
 	var body: some View {
@@ -42,6 +43,12 @@ struct MeasurementResultsView: View {
 
 			ForEach(RunProblems(comparisonFailure: comparisonFailure, pollingFailure: pollingFailure).all, id: \.title) { content in
 				FailureBanner(content: content)
+			}
+
+			if let saveFailure {
+				FailureBanner(content: saveFailure) {
+					self.saveFailure = nil
+				}
 			}
 
 			if let failures {
@@ -68,12 +75,13 @@ struct MeasurementResultsView: View {
 		.gpAnimation(Motion.reveal, value: run.isFinished)
 		.gpAnimation(Motion.reveal, value: failures == nil)
 		.gpAnnouncesRun(run, isRunning: isRunning, comparisonFailure: comparisonFailure, pollingFailure: pollingFailure)
+		.gpAnnouncesFailure(saveFailure)
 	}
 
 	/// What can be done with the results, for the header.
 	@ViewBuilder
 	private func runActions(_ rows: [MeasurementRun.ProbeRow], isCompact: Bool) -> some View {
-		ResultShareMenu(run: run, rows: rows, isIconOnly: isCompact)
+		ResultShareMenu(run: run, rows: rows, isIconOnly: isCompact, saveFailure: $saveFailure)
 
 		if let url = ResultText.websiteURL(of: run) {
 			Link(destination: url) {

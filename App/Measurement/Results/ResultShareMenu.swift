@@ -10,6 +10,8 @@ struct ResultShareMenu: View {
 	/// The probe rows in the table's order, for the raw output.
 	let rows: [MeasurementRun.ProbeRow]
 	var isIconOnly = false
+	/// Why the JSON could not be saved, for the results to show; cleared by the next save.
+	@Binding var saveFailure: FailureBanner.Content?
 
 	@State private var exportedFile: JSONFile?
 	@State private var copies = 0
@@ -19,6 +21,8 @@ struct ResultShareMenu: View {
 		let link = ResultText.websiteURL(of: run)
 		let measurementIDs = run.targets.compactMap(\.id)
 		let hasResults = run.targets.contains { $0.snapshot != nil }
+		// The command runs every target, so it waits for each one's results.
+		let hasAllResults = run.targets.allSatisfy { $0.snapshot != nil }
 
 		GhostMenu(title: "Share", systemImage: "square.and.arrow.up", isIconOnly: isIconOnly, isCopied: isCopied, entries: [
 			.action("Copy Link", systemImage: "link", isEnabled: link != nil) {
@@ -28,7 +32,7 @@ struct ResultShareMenu: View {
 			.action(measurementIDs.count > 1 ? "Copy Measurement IDs" : "Copy Measurement ID", systemImage: "number", isEnabled: !measurementIDs.isEmpty) {
 				copy(measurementIDs.joined(separator: "\n"))
 			},
-			.action("Copy CLI Command", systemImage: "terminal", isEnabled: hasResults) {
+			.action("Copy CLI Command", systemImage: "terminal", isEnabled: hasAllResults) {
 				share.flatMap(\.cliCommand).map(copy)
 			},
 			.action("Copy Markdown", systemImage: "text.document", isEnabled: run.isFinished) {
@@ -54,8 +58,17 @@ struct ResultShareMenu: View {
 			document: exportedFile,
 			contentType: .json,
 			defaultFilename: exportedFile?.filename
-		) { _ in
+		) { result in
 			exportedFile = nil
+
+			switch result {
+				case .success:
+					saveFailure = nil
+				case .failure(let error as CocoaError) where error.code == .userCancelled:
+					break
+				case .failure(let error):
+					saveFailure = FailureBanner.Content(title: "Couldn’t save the JSON", message: error.localizedDescription, systemImage: "exclamationmark.triangle.fill")
+			}
 		}
 	}
 
@@ -80,7 +93,8 @@ struct ResultShareMenu: View {
 	}
 }
 
-/// A run's measurements as the API sent them: the response body, or for a comparison an array with one per target.
+/// A run's measurements as the API sent them: the response body, or for a comparison an array with one per target in
+/// target order, `null` for a target without results, as the history keeps them.
 private struct JSONFile: FileDocument {
 	static let readableContentTypes: [UTType] = [.json]
 
@@ -89,13 +103,11 @@ private struct JSONFile: FileDocument {
 	let filename: String
 
 	init?(run: MeasurementRun) {
-		let bodies = run.targets.compactMap { $0.snapshot?.rawJSON }
-
-		guard !bodies.isEmpty else {
+		guard let data = run.isComparison ? run.resultsJSON : run.targets[0].snapshot?.rawJSON else {
 			return nil
 		}
 
-		data = bodies.count == 1 ? bodies[0] : JSONValue.array(joining: bodies)
+		self.data = data
 
 		let time = run.startedAt.formatted(.verbatim("\(year: .defaultDigits)-\(month: .twoDigits)-\(day: .twoDigits)-\(hour: .twoDigits(clock: .twentyFourHour, hourCycle: .zeroBased))\(minute: .twoDigits)", timeZone: .current, calendar: .current))
 		let targets = run.targets.map(\.target).joined(separator: "-vs-")
