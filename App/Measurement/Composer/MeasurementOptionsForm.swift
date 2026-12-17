@@ -74,12 +74,12 @@ struct MeasurementOptionsForm: View {
 					port($draft.traceroute.port, default: 80)
 				}
 			case .dns:
-				FormField(title: "Query", message: messages[.queryType]) {
-					MenuField("Query", selection: $draft.dnsQueryType, isInvalid: messages[.queryType] != nil)
+				FormField(title: MeasurementDraft.Field.queryType.title, message: messages[.queryType]) {
+					MenuField(MeasurementDraft.Field.queryType.title, selection: $draft.dnsQueryType, isInvalid: messages[.queryType] != nil)
 				}
 				.help("The record type to look up")
 
-				textField("Resolver", .resolver, text: $draft.dns.resolver.orEmpty, prompt: "Probe default", width: 160)
+				textField(.resolver, text: $draft.dns.resolver.orEmpty, prompt: "Probe default", width: 160)
 					.help("A resolver to ask instead of each probe’s own, by IP address or hostname")
 
 				traceToggle
@@ -91,13 +91,13 @@ struct MeasurementOptionsForm: View {
 					port($draft.mtr.port, default: 80)
 				}
 			case .http:
-				FormField(title: "Method", message: messages[.method]) {
-					MenuField("Method", selection: $draft.httpRequest.method[default: .get], isInvalid: messages[.method] != nil)
+				FormField(title: MeasurementDraft.Field.method.title, message: messages[.method]) {
+					MenuField(MeasurementDraft.Field.method.title, selection: $draft.httpRequest.method[default: .get], isInvalid: messages[.method] != nil)
 				}
 				.help("GET downloads the body; HEAD asks for the headers only; OPTIONS asks what the server allows")
 
 				protocolPicker($draft.http.protocol, default: .https, help: "HTTP, HTTPS, or HTTP/2 over TLS")
-				textField("Path", .path, text: $draft.httpRequest.path.orEmpty, prompt: "/", width: 200)
+				textField(.path, text: $draft.httpRequest.path.orEmpty, prompt: "/", width: 200)
 					.help("The path to request, such as /index.html")
 		}
 	}
@@ -127,7 +127,7 @@ struct MeasurementOptionsForm: View {
 
 	/// A checkbox under a caption, like the fields beside it.
 	private var traceToggle: some View {
-		FormField(title: "Trace", message: messages[.trace]) {
+		FormField(title: MeasurementDraft.Field.trace.title, message: messages[.trace]) {
 			Toggle("Delegation path", isOn: $draft.dns.trace[default: false])
 				.toggleStyle(.gpCheckbox)
 				.help("Follow the delegation from the root servers down to the target")
@@ -157,12 +157,12 @@ struct MeasurementOptionsForm: View {
 				}
 			case .http:
 				HStack(alignment: .top, spacing: Spacing.medium) {
-					textField("Host header", .host, text: $draft.httpRequest.host.orEmpty, prompt: "Target", width: 200)
+					textField(.host, text: $draft.httpRequest.host.orEmpty, prompt: "Target", width: 200)
 						.help("The Host header to send, when it differs from the target")
-					textField("Query", .query, text: $draft.httpRequest.query.orEmpty, prompt: "a=1&b=2", width: 180)
+					textField(.query, text: $draft.httpRequest.query.orEmpty, prompt: "a=1&b=2", width: 180)
 						.help("The query string, without the leading “?”")
 					port($draft.http.port, default: draft.http.protocol == .http ? 80 : 443)
-					textField("Resolver", .resolver, text: $draft.http.resolver.orEmpty, prompt: "Probe default", width: 160)
+					textField(.resolver, text: $draft.http.resolver.orEmpty, prompt: "Probe default", width: 160)
 						.help("A DNS resolver to look the target up with, by IP address")
 				}
 
@@ -174,7 +174,7 @@ struct MeasurementOptionsForm: View {
 	}
 
 	private var headers: some View {
-		FormField(title: "Headers", message: messages[.headers]) {
+		FormField(title: MeasurementDraft.Field.headers.title, message: messages[.headers]) {
 			TextEditor(text: $draft.httpHeaders)
 				.scrollContentBackground(.hidden)
 				.frame(height: 56)
@@ -200,16 +200,16 @@ struct MeasurementOptionsForm: View {
 	// MARK: - Controls
 
 	private func packets(_ value: Binding<Int?>) -> some View {
-		FormField(title: "Packets", message: messages[.packets]) {
-			NumberField(title: "Packets", value: value[default: 3], range: 1...16, isInvalid: messages[.packets] != nil)
+		FormField(title: MeasurementDraft.Field.packets.title, message: messages[.packets]) {
+			NumberField(title: MeasurementDraft.Field.packets.title, value: value[default: 3], range: 1...16, message: messages[.packets])
 		}
 		.help("How many packets each probe sends, 1 to 16")
 	}
 
 	private func protocolPicker<Option: RawRepresentable & CaseIterable & Hashable & Sendable>(_ value: Binding<Option?>, default fallback: Option, help: String) -> some View
 	where Option.RawValue == String, Option.AllCases: RandomAccessCollection {
-		FormField(title: "Protocol", message: messages[.protocol]) {
-			MenuField("Protocol", selection: value[default: fallback], isInvalid: messages[.protocol] != nil) { option in
+		FormField(title: MeasurementDraft.Field.protocol.title, message: messages[.protocol]) {
+			MenuField(MeasurementDraft.Field.protocol.title, selection: value[default: fallback], isInvalid: messages[.protocol] != nil) { option in
 				option.rawValue == "HTTP2" ? "HTTP/2" : option.rawValue
 			}
 		}
@@ -217,8 +217,8 @@ struct MeasurementOptionsForm: View {
 	}
 
 	private func port(_ value: Binding<Int?>, default fallback: Int) -> some View {
-		FormField(title: "Port", message: messages[.port]) {
-			TextField("Port", value: value, format: .number.grouping(.never), prompt: Text(String(fallback)).foregroundStyle(.gpTextTertiary))
+		FormField(title: MeasurementDraft.Field.port.title, message: messages[.port]) {
+			TextField(MeasurementDraft.Field.port.title, value: value, format: .number.grouping(.never), prompt: Text(String(fallback)).foregroundStyle(.gpTextTertiary))
 				.labelsHidden()
 				.frame(width: 64)
 				.gpFieldWell(isInvalid: messages[.port] != nil)
@@ -228,9 +228,9 @@ struct MeasurementOptionsForm: View {
 
 	/// - Parameter reason: Why the IP version does not apply, shown while it does not.
 	private func ipVersion(reason: String) -> some View {
-		FormField(title: "IP version", message: messages[.ipVersion]) {
+		FormField(title: MeasurementDraft.Field.ipVersion.title, message: messages[.ipVersion]) {
 			SegmentedControl(
-				title: "IP version",
+				title: MeasurementDraft.Field.ipVersion.title,
 				selection: Binding(get: { draft.ipVersion ?? .v4 }, set: { draft.ipVersion = $0 == .v4 ? nil : $0 }),
 				options: [.init(value: IPVersion.v4, title: "IPv4"), .init(value: .v6, title: "IPv6")]
 			)
@@ -239,9 +239,9 @@ struct MeasurementOptionsForm: View {
 		}
 	}
 
-	private func textField(_ title: String, _ field: MeasurementDraft.Field, text: Binding<String>, prompt: String, width: CGFloat) -> some View {
-		FormField(title: title, message: messages[field]) {
-			TextField(title, text: text, prompt: Text(prompt).foregroundStyle(.gpTextTertiary))
+	private func textField(_ field: MeasurementDraft.Field, text: Binding<String>, prompt: String, width: CGFloat) -> some View {
+		FormField(title: field.title, message: messages[field]) {
+			TextField(field.title, text: text, prompt: Text(prompt).foregroundStyle(.gpTextTertiary))
 				.labelsHidden()
 				.frame(width: width)
 				.gpFieldWell(isInvalid: messages[field] != nil)

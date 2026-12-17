@@ -6,7 +6,9 @@ struct NumberField: View {
 	let title: String
 	@Binding var value: Int
 	let range: ClosedRange<Int>
-	var isInvalid = false
+	/// Why the value is invalid; the well turns red, and the text field's VoiceOver label carries it, since the field
+	/// is what takes focus inside the group.
+	var message: String?
 	var width: CGFloat = 88
 
 	/// What is typed. A whole number goes to `value` as it is typed, so an action clicked straight after typing, such
@@ -39,7 +41,7 @@ struct NumberField: View {
 						text = String(value)
 					}
 				}
-				.accessibilityLabel(title)
+				.gpFieldLabel(title, message: message)
 				.accessibilityAdjustableAction { direction in
 					if let stepped = stepped(direction) {
 						value = stepped
@@ -56,7 +58,7 @@ struct NumberField: View {
 		}
 		// A label for the field, such as a form field's, names the group, not each chevron.
 		.accessibilityElement(children: .contain)
-		.gpFieldWell(isInvalid: isInvalid)
+		.gpFieldWell(isInvalid: message != nil)
 		.frame(width: width)
 	}
 

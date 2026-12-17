@@ -78,9 +78,24 @@ enum RunFailure: Error, Equatable {
 	/// hour’s tests…`. For places without a banner, such as a schedule's last failure.
 	func sentences(after title: String?) -> String {
 		let content = FailureBanner.Content(standalone: self)
-		let parts = [title, content.title, content.message].compactMap(\.self)
 
-		return parts.map { $0.hasSuffix(".") ? $0 : $0 + "." }.joined(separator: " ")
+		return Self.sentences([title, content.title, content.message])
+	}
+
+	/// What a form reads out when the failure comes up: the message of its first field with one, after the field's
+	/// name, and the banner beside the fields, if any.
+	var formAnnouncement: String {
+		let messages = fieldMessages
+		let firstField = MeasurementDraft.Field.allCases.lazy
+			.compactMap { field in messages[field].map { FieldMessage.spokenText($0, of: field.title) } }
+			.first
+
+		return Self.sentences([firstField, FailureBanner.Content(self)?.spokenText])
+	}
+
+	/// The parts given, each ending with a full stop.
+	private static func sentences(_ parts: [String?]) -> String {
+		parts.compactMap(\.self).map { $0.hasSuffix(".") ? $0 : $0 + "." }.joined(separator: " ")
 	}
 }
 

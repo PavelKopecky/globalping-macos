@@ -46,6 +46,9 @@
 - **Number fields.** Pasting a huge number into a number field, such as the probe count, no longer crashes Globalping.
 - **History.** Choosing a shorter "Keep measurements" period on a large history no longer freezes Globalping while the
   older measurements are deleted.
+- **Accessibility.** When Run or saving a schedule is refused because of a field, VoiceOver now reads out the first
+  field's problem with the field's name, and each field reads its problem along with its name, instead of saying
+  nothing.
 
 ## 1.0.0
 

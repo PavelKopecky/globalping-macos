@@ -46,7 +46,7 @@ struct MeasurementComposer: View {
 		.padding(.bottom, Spacing.card - FormFieldMetrics.messageSlotHeight)
 		.frame(maxWidth: .infinity, alignment: .leading)
 		.gpCard()
-		.gpAnnouncesFailure(failure.flatMap(FailureBanner.Content.init))
+		.gpAnnouncesFailure(spokenText: failure?.formAnnouncement)
 	}
 
 	private var typePicker: some View {
@@ -61,7 +61,7 @@ struct MeasurementComposer: View {
 
 	private func mainFields(messages: [MeasurementDraft.Field: String]) -> some View {
 		WeightedRow(spacing: Spacing.medium) {
-			FormField(title: draft.isComparison ? "Targets · compared on the same probes" : "Target", message: messages[.target]) {
+			FormField(title: draft.isComparison ? "Targets · compared on the same probes" : MeasurementDraft.Field.target.title, message: messages[.target]) {
 				TextField("Target", text: $draft.target, prompt: Text("Hostname or IP — add a second after a comma to compare").foregroundStyle(.gpTextTertiary))
 					.labelsHidden()
 					.gpFieldWell(isInvalid: messages[.target] != nil)
@@ -70,14 +70,14 @@ struct MeasurementComposer: View {
 			}
 			.layoutValue(key: WeightedRow.Weight.self, value: 5)
 
-			FormField(title: "Location", message: messages[.location]) {
+			FormField(title: MeasurementDraft.Field.location.title, message: messages[.location]) {
 				LocationField(text: $draft.location, index: suggestionIndex, isInvalid: messages[.location] != nil, onSubmit: onRun)
 					.help(MeasurementFieldHelp.location)
 			}
 			.layoutValue(key: WeightedRow.Weight.self, value: 4)
 
-			FormField(title: "Probes", message: messages[.limit]) {
-				NumberField(title: "Probes", value: $draft.limit, range: 1...maximumProbes, isInvalid: messages[.limit] != nil)
+			FormField(title: MeasurementDraft.Field.limit.title, message: messages[.limit]) {
+				NumberField(title: MeasurementDraft.Field.limit.title, value: $draft.limit, range: 1...maximumProbes, message: messages[.limit])
 					.onSubmit(onRun)
 			}
 			.help(MeasurementFieldHelp.probes(upTo: maximumProbes))
@@ -133,5 +133,28 @@ enum MeasurementFieldHelp {
 
 	static func probes(upTo maximum: Int) -> String {
 		"How many probes to measure from, up to \(maximum)"
+	}
+}
+
+extension MeasurementDraft.Field {
+	/// The field's name, as the forms label it and VoiceOver reads it with the field's message.
+	var title: String {
+		switch self {
+			case .target: "Target"
+			case .location: "Location"
+			case .limit: "Probes"
+			case .packets: "Packets"
+			case .protocol: "Protocol"
+			case .port: "Port"
+			case .ipVersion: "IP version"
+			case .queryType: "Query"
+			case .resolver: "Resolver"
+			case .trace: "Trace"
+			case .method: "Method"
+			case .host: "Host header"
+			case .path: "Path"
+			case .query: "Query"
+			case .headers: "Headers"
+		}
 	}
 }

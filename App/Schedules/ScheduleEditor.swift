@@ -6,8 +6,8 @@ import SwiftUI
 /// which probes, its alert rules, and what it costs against the hourly allowance. Saving asks for permission to
 /// notify, the first time.
 struct ScheduleEditor: View {
-	/// The editor's own typed settings, for the message of a value out of range.
-	private enum Setting {
+	/// The editor's own typed settings, for the message of a value out of range; in the order the editor shows them.
+	private enum Setting: CaseIterable {
 		case interval
 		case lossThreshold
 		case latencyThreshold
@@ -93,6 +93,7 @@ struct ScheduleEditor: View {
 		.frame(width: 760, height: min(720, maximumHeight))
 		.background(.gpPage)
 		.onAppear(perform: load)
+		.gpAnnouncesFailure(spokenText: saveAnnouncement)
 		.onChange(of: lossThreshold) {
 			if rules.lossAbove != nil {
 				rules.lossAbove = Double(lossThreshold)
@@ -124,19 +125,19 @@ struct ScheduleEditor: View {
 			.padding(.bottom, Spacing.card - FormFieldMetrics.rowSpacing)
 
 			HStack(alignment: .top, spacing: Spacing.medium) {
-				FormField(title: draft.isComparison ? "Targets · compared on the same probes" : "Target", message: messages[.target]) {
+				FormField(title: draft.isComparison ? "Targets · compared on the same probes" : MeasurementDraft.Field.target.title, message: messages[.target]) {
 					TextField("Target", text: $draft.target, prompt: Text("Hostname or IP").foregroundStyle(.gpTextTertiary))
 						.labelsHidden()
 						.gpFieldWell(isInvalid: messages[.target] != nil)
 						.onSubmit(save)
 				}
 
-				FormField(title: "Location", message: messages[.location]) {
+				FormField(title: MeasurementDraft.Field.location.title, message: messages[.location]) {
 					LocationField(text: $draft.location, index: service.suggestionIndex, isInvalid: messages[.location] != nil, onSubmit: save)
 				}
 
-				FormField(title: "Probes", message: messages[.limit]) {
-					NumberField(title: "Probes", value: $draft.limit, range: 1...service.maximumProbeLimit, isInvalid: messages[.limit] != nil)
+				FormField(title: MeasurementDraft.Field.limit.title, message: messages[.limit]) {
+					NumberField(title: MeasurementDraft.Field.limit.title, value: $draft.limit, range: 1...service.maximumProbeLimit, message: messages[.limit])
 				}
 			}
 			.zIndex(1)
@@ -173,7 +174,7 @@ struct ScheduleEditor: View {
 					withMessage(of: .interval) {
 						HStack(spacing: Spacing.small) {
 							MenuField(
-								title: "Interval",
+								title: title(of: .interval),
 								selection: intervalSelection,
 								options: ScheduleInterval.presets.map { .init(value: $0.minutes, title: $0.title) } + [.init(value: 0, title: "Custom…")]
 							)
@@ -183,7 +184,7 @@ struct ScheduleEditor: View {
 									.font(.gpBody)
 									.foregroundStyle(.gpTextSecondary)
 
-								NumberField(title: "Minutes", value: $intervalMinutes, range: Self.intervalRange, isInvalid: settingMessages[.interval] != nil)
+								NumberField(title: title(of: .interval), value: $intervalMinutes, range: Self.intervalRange, message: settingMessages[.interval])
 
 								Text("min")
 									.font(.gpBody)
@@ -215,20 +216,13 @@ struct ScheduleEditor: View {
 			VStack(alignment: .leading, spacing: Spacing.medium) {
 				if draft.type.measuresPacketLoss {
 					withMessage(of: .lossThreshold) {
-						thresholdRule("Packet loss above", isOn: lossBinding, value: $lossThreshold, range: Self.lossRange, unit: "%", setting: .lossThreshold)
+						thresholdRule(.lossThreshold, isOn: lossBinding, value: $lossThreshold, range: Self.lossRange, unit: "%")
 					}
 				}
 
 				withMessage(of: .latencyThreshold) {
 					HStack(spacing: Spacing.small) {
-						thresholdRule(
-							"\(draft.type.latencyName.capitalizedFirst) above",
-							isOn: latencyBinding,
-							value: $latencyThreshold,
-							range: Self.latencyRange,
-							unit: "ms",
-							setting: .latencyThreshold
-						)
+						thresholdRule(.latencyThreshold, isOn: latencyBinding, value: $latencyThreshold, range: Self.latencyRange, unit: "ms")
 
 						MenuField(
 							title: "Which latency",
@@ -319,12 +313,14 @@ struct ScheduleEditor: View {
 			.gridColumnAlignment(.trailing)
 	}
 
-	private func thresholdRule(_ title: String, isOn: Binding<Bool>, value: Binding<Int>, range: ClosedRange<Int>, unit: String, setting: Setting) -> some View {
-		HStack(spacing: Spacing.small) {
+	private func thresholdRule(_ setting: Setting, isOn: Binding<Bool>, value: Binding<Int>, range: ClosedRange<Int>, unit: String) -> some View {
+		let title = self.title(of: setting)
+
+		return HStack(spacing: Spacing.small) {
 			Toggle(title, isOn: isOn)
 				.toggleStyle(.gpCheckbox)
 
-			NumberField(title: title, value: value, range: range, isInvalid: settingMessages[setting] != nil, width: 80)
+			NumberField(title: title, value: value, range: range, message: settingMessages[setting], width: 80)
 				.disabled(!isOn.wrappedValue)
 
 			Text(unit)
@@ -333,7 +329,17 @@ struct ScheduleEditor: View {
 		}
 	}
 
-	/// `content` with the message of `setting` below it, while saving refuses the setting.
+	/// The setting's name, as its control is labelled.
+	private func title(of setting: Setting) -> String {
+		switch setting {
+			case .interval: "Interval"
+			case .lossThreshold: "Packet loss above"
+			case .latencyThreshold: "\(draft.type.latencyName.capitalizedFirst) above"
+		}
+	}
+
+	/// `content` with the message of `setting` below it, while saving refuses the setting; the setting's number field
+	/// reads the message to VoiceOver.
 	private func withMessage(of setting: Setting, @ViewBuilder content: () -> some View) -> some View {
 		VStack(alignment: .leading, spacing: FormFieldMetrics.messageSpacing) {
 			content()
@@ -431,6 +437,19 @@ struct ScheduleEditor: View {
 		}
 
 		return issues
+	}
+
+	/// What saving reads out when it is refused: the measurement's problem, or else the first setting's message after the
+	/// setting's name.
+	private var saveAnnouncement: String? {
+		if let failure {
+			return failure.formAnnouncement
+		}
+
+		return Setting.allCases.lazy.compactMap { setting in
+			settingMessages[setting].map { FieldMessage.spokenText($0, of: title(of: setting)) }
+		}
+		.first
 	}
 
 	private func save() {

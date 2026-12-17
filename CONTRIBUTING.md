@@ -240,7 +240,9 @@ authentication session catches the redirect itself.
 - Colour sets have Increase Contrast variants, and status never relies on colour alone: chips and notes say it in words,
   and figures marked with a red dot say "problem" to VoiceOver.
 - Charts provide `AXChartDescriptor`s for audio graphs. Failures that answer an action (`gpAnnouncesFailure(_:)`),
-  finished runs (`gpAnnouncesRun`) and the highlighted location suggestion are announced.
+  finished runs (`gpAnnouncesRun`) and the highlighted location suggestion are announced. A form refused by a field
+  announces the first field's message after the field's name (`RunFailure.formAnnouncement`), and each control labels
+  itself with its message (`gpFieldLabel(_:message:)`, which `FormField` applies, and `NumberField` to its text field).
 
 ## GlobalpingKit
 

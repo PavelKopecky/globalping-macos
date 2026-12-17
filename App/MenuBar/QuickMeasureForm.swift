@@ -3,7 +3,7 @@ import SwiftUI
 
 /// The menu bar panel's measurement form: the type, the target with the Run button, and the location with the
 /// composer's suggestions beside the probe count. Return in any field runs it, as does ⌘↩. Problems with a field show
-/// in one line beneath the fields; others in a banner.
+/// in one line beneath the fields, and VoiceOver reads each with its field; others show in a banner.
 struct QuickMeasureForm: View {
 	@Binding var draft: MeasurementDraft
 	let failure: RunFailure?
@@ -30,10 +30,11 @@ struct QuickMeasureForm: View {
 			.padding(.bottom, Spacing.xSmall)
 
 			HStack(spacing: Spacing.small) {
-				TextField("Target", text: $draft.target, prompt: Text("Hostname or IP").foregroundStyle(.gpTextTertiary))
+				TextField(MeasurementDraft.Field.target.title, text: $draft.target, prompt: Text("Hostname or IP").foregroundStyle(.gpTextTertiary))
 					.labelsHidden()
 					.focused($isTargetFocused)
 					.gpFieldWell(isInvalid: messages[.target] != nil)
+					.gpFieldLabel(MeasurementDraft.Field.target.title, message: messages[.target])
 					.onSubmit(onRun)
 					.help(MeasurementFieldHelp.target)
 
@@ -42,14 +43,15 @@ struct QuickMeasureForm: View {
 
 			HStack(spacing: Spacing.small) {
 				LocationField(text: $draft.location, index: suggestionIndex, isInvalid: messages[.location] != nil, suggestionsMaxHeight: 240, onSubmit: onRun)
+					.gpFieldLabel(MeasurementDraft.Field.location.title, message: messages[.location])
 					.help(MeasurementFieldHelp.location)
 
-				Text("Probes")
+				Text(MeasurementDraft.Field.limit.title)
 					.font(.gpFieldLabel)
 					.foregroundStyle(.gpTextSecondary)
 					.accessibilityHidden(true)
 
-				NumberField(title: "Probes", value: $draft.limit, range: 1...maximumProbes, isInvalid: messages[.limit] != nil, width: 64)
+				NumberField(title: MeasurementDraft.Field.limit.title, value: $draft.limit, range: 1...maximumProbes, message: messages[.limit], width: 64)
 					.onSubmit(onRun)
 					.help(MeasurementFieldHelp.probes(upTo: maximumProbes))
 			}
@@ -75,7 +77,7 @@ struct QuickMeasureForm: View {
 			}
 		}
 		.controlSize(.regular)
-		.gpAnnouncesFailure(failure.flatMap(FailureBanner.Content.init))
+		.gpAnnouncesFailure(spokenText: failure?.formAnnouncement)
 		.onChange(of: focusTrigger, initial: true) {
 			isTargetFocused = true
 		}

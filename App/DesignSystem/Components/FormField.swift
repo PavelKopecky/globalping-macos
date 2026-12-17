@@ -3,7 +3,8 @@ import SwiftUI
 /// A labelled control in a form: a caption above the control and a slot below it for the message of an invalid
 /// value. The slot is always there, so a message never moves the rows around; rows of fields stack with
 /// `FormFieldMetrics.rowSpacing` between them. Without a title the caption's space stays, so a button or checkbox lines up
-/// with the fields beside it. Text fields inside go on a well with `gpFieldWell(isInvalid:)`.
+/// with the fields beside it. Text fields inside go on a well with `gpFieldWell(isInvalid:)`. VoiceOver reads the
+/// message as part of the control's label (`gpFieldLabel(_:message:)`).
 struct FormField<Content: View>: View {
 	var title: String?
 	/// An error to show below the control, on one line; its tooltip has it in full.
@@ -22,7 +23,7 @@ struct FormField<Content: View>: View {
 
 			if let title {
 				content
-					.accessibilityLabel(title)
+					.gpFieldLabel(title, message: message)
 			} else {
 				content
 			}
@@ -42,9 +43,15 @@ struct FormField<Content: View>: View {
 	}
 }
 
-/// An error below a control, on one line; its tooltip has it in full.
+/// An error below a control, on one line; its tooltip has it in full. VoiceOver reads it with the control instead,
+/// which `gpFieldLabel(_:message:)` labels with it.
 struct FieldMessage: View {
 	let message: String
+
+	/// The message after the name of the field it belongs to, as VoiceOver reads it.
+	nonisolated static func spokenText(_ message: String, of title: String) -> String {
+		"\(title): \(message)"
+	}
 
 	var body: some View {
 		HStack(spacing: Spacing.xSmall) {
@@ -57,6 +64,15 @@ struct FieldMessage: View {
 		}
 		.fixedSize()
 		.help(message)
+		.accessibilityHidden(true)
+	}
+}
+
+extension View {
+	/// Names a form control for VoiceOver, followed by the message of its invalid value, if any, so that moving to the
+	/// control reads the problem.
+	func gpFieldLabel(_ title: String, message: String?) -> some View {
+		accessibilityLabel(message.map { FieldMessage.spokenText($0, of: title) } ?? title)
 	}
 }
 

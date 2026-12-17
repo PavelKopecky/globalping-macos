@@ -74,9 +74,14 @@ extension View {
 	/// Reads a failure out to VoiceOver when it comes up or changes while the view is shown, as an answer to what the
 	/// user just did; one the view already shows when it appears, such as on opening a page, stays part of the page.
 	func gpAnnouncesFailure(_ content: FailureBanner.Content?) -> some View {
-		onChange(of: content) { _, content in
-			if let content {
-				AccessibilityNotification.Announcement(content.spokenText).post()
+		gpAnnouncesFailure(spokenText: content?.spokenText)
+	}
+
+	/// Reads out a failure worded for speech, such as a form's (`RunFailure.formAnnouncement`), in the same way.
+	func gpAnnouncesFailure(spokenText: String?) -> some View {
+		onChange(of: spokenText) { _, text in
+			if let text {
+				AccessibilityNotification.Announcement(text).post()
 			}
 		}
 	}
