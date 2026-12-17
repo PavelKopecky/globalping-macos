@@ -6,11 +6,26 @@ import Synchronization
 /// the order they are queued, each measurement's polls (the last reply repeats), the probe list and the limits.
 /// Everything it was asked is kept for assertions.
 final class FakeAPI: Sendable {
+	/// Holds a reply back until the test opens it, for acting while a request is in flight.
+	final class Gate: Sendable {
+		private let semaphore = DispatchSemaphore(value: 0)
+
+		func open() {
+			semaphore.signal()
+		}
+
+		fileprivate func wait() {
+			semaphore.wait()
+		}
+	}
+
 	/// One answer of the API.
-	enum Reply: Sendable {
+	indirect enum Reply: Sendable {
 		case response(StubURLProtocol.Response)
 		/// The request did not reach the API.
 		case failure(URLError.Code)
+		/// `reply`, once `gate` opens.
+		case held(Gate, Reply)
 
 		/// A `202 Accepted` measurement.
 		static func created(id: String, probesCount: Int = 1, headers: [String: String] = [:]) -> Reply {
@@ -215,11 +230,19 @@ final class FakeAPI: Sendable {
 			return nil
 		}
 
+		return try resolve(reply)
+	}
+
+	private static func resolve(_ reply: Reply?) throws -> StubURLProtocol.Response {
 		switch reply {
 			case .response(let response):
 				return response
 			case .failure(let code):
 				throw URLError(code)
+			case .held(let gate, let reply):
+				gate.wait()
+
+				return try resolve(reply)
 			case nil:
 				// Nothing scripted: the API does not know it.
 				guard case .response(let response) = Reply.notFound else {

@@ -279,6 +279,62 @@ struct ScheduleRunnerChangeDuringRunTests {
 		#expect(app.runs(of: schedule).count == 1)
 	}
 
+	@Test("A refusal of a schedule's old settings that arrives after it was edited neither pauses it nor counts as a failed run")
+	func refusalOfOldSettingsAfterAnEditIsIgnored() async throws {
+		let app = TestApp()
+		let gate = FakeAPI.Gate()
+		let schedule = app.addSchedule(ScheduleDrafts.ping("old.example.com"), rules: ScheduleAlertRules(runFailed: true))
+		app.api.enqueueCreate(.held(gate, .validation(["target": "\"target\" does not match any of the allowed types"])))
+
+		app.runner.update()
+		await waitUntil { app.api.createdRequests.count == 1 }
+
+		schedule.applyEdit(
+			name: "",
+			template: ScheduleDrafts.ping("new.example.com"),
+			interval: schedule.interval,
+			reusesProbes: false,
+			anchorMeasurementID: nil,
+			alertRules: schedule.alertRules,
+			now: app.clock.now
+		)
+		app.history.save()
+		gate.open()
+		await app.runnerIdle()
+
+		#expect(schedule.isEnabled)
+		#expect(schedule.pausedReason == nil)
+		#expect(schedule.alerting.isEmpty)
+		#expect(app.takeNotes().isEmpty)
+	}
+
+	@Test("A refusal of the hourly limit still pauses a schedule edited while its run was being created")
+	func hourlyLimitAfterAnEditStillPauses() async throws {
+		let app = TestApp()
+		let gate = FakeAPI.Gate()
+		let schedule = app.addSchedule(ScheduleDrafts.ping("old.example.com"))
+		app.api.enqueueCreate(.held(gate, .rateLimited()))
+
+		app.runner.update()
+		await waitUntil { app.api.createdRequests.count == 1 }
+
+		schedule.applyEdit(
+			name: "",
+			template: ScheduleDrafts.ping("new.example.com"),
+			interval: schedule.interval,
+			reusesProbes: false,
+			anchorMeasurementID: nil,
+			alertRules: schedule.alertRules,
+			now: app.clock.now
+		)
+		app.history.save()
+		gate.open()
+		await app.runnerIdle()
+
+		#expect(!schedule.isEnabled)
+		#expect(schedule.pausedReason != nil)
+	}
+
 	@Test("A schedule edited while its run is in progress keeps its DNS baseline")
 	func editDuringRunKeepsTheDNSBaseline() async throws {
 		let app = TestApp()
