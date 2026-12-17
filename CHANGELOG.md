@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **History.** When Globalping can't open the history on this Mac, History and Schedules now say so, and that
+  measurements and schedules added until you quit won't be kept, instead of showing empty as if everything was deleted.
 - **Schedules.** When Globalping can't read your saved sign-in from the keychain, such as after denying it access,
   schedules wait for you to sign in again or sign out, with one notification, instead of running without your account
   and pausing those over its probe limit. The Account screen now offers Sign Out in that state.

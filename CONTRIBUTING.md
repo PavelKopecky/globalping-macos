@@ -112,16 +112,18 @@ opening it again from the Finder brings the window back. Quit is in the panel an
 
 ## History
 
-Every run from the composer and the menu bar is saved in a SwiftData store (`History.store` in the app container's Application
-Support): the requests, measurement IDs, the list's figures and the full JSON of each measurement. Runs the app
-stopped following, such as when it quit, are polled again at launch; once the API no longer has them they are marked
-incomplete. Change the schema by adding a `VersionedSchema` and a stage to `HistoryMigrationPlan`; never edit a shipped
-version. Version 2 added schedules (lightweight stage); version 3 added `isScheduled` and indexes, with a custom stage
-that marks existing schedule runs, so runs kept after their schedule is deleted stay out of the Recent lists; version 4
-added `RecordTag`, with a custom stage that makes one for every tag name the records carry; version 5 added a
-schedule's note and tags (lightweight stage). Settings keep the history forever or 30, 90 or 365 days; pinned runs are
-always kept. History shows runs by hand and schedule runs, with a Source filter; the Recent lists below the composer
-and in the menu bar show only runs by hand.
+Every run from the composer and the menu bar is saved in a SwiftData store (`History.store` in the app container's
+Application Support): the requests, measurement IDs, the list's figures and the full JSON of each measurement. Runs
+the app stopped following, such as when it quit, are polled again at launch; once the API no longer has them they are
+marked incomplete. When the store can't be opened, such as one a newer build migrated, the app runs on an empty store
+in memory, leaves the file as it is and says so at the top of History and Schedules
+(`MeasurementHistory.couldNotOpenStore`). Change the schema by adding a `VersionedSchema` and a stage to
+`HistoryMigrationPlan`; never edit a shipped version. Version 2 added schedules (lightweight stage); version 3 added
+`isScheduled` and indexes, with a custom stage that marks existing schedule runs, so runs kept after their schedule is
+deleted stay out of the Recent lists; version 4 added `RecordTag`, with a custom stage that makes one for every tag
+name the records carry; version 5 added a schedule's note and tags (lightweight stage). Settings keep the history
+forever or 30, 90 or 365 days; pinned runs are always kept. History shows runs by hand and schedule runs, with a
+Source filter; the Recent lists below the composer and in the menu bar show only runs by hand.
 
 The History screen filters and searches in the store (`HistoryFilter.descriptor(limit:now:)`) and loads 100 rows at a
 time as the list scrolls; a schedule's trend merges its runs into at most 360 points. With 100,000 records a page

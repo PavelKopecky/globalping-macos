@@ -25,7 +25,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 	override init() {
 		account = Account.live()
 		service = GlobalpingService(account: account)
-		history = MeasurementHistory(container: MeasurementHistory.makeContainer(), client: service.client)
+		history = MeasurementHistory.live(client: service.client)
 		session = MeasurementSession(service: service, history: history, quickDraft: QuickMeasureDefaults.draft())
 		scheduleRunner = ScheduleRunner(history: history, service: service, notifier: ScheduleNotifier())
 

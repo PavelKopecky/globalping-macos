@@ -242,7 +242,7 @@ struct MainWindow: View {
 #Preview("Main window") {
 	let account = Account.inMemory()
 	let service = GlobalpingService(account: account)
-	let history = MeasurementHistory(container: MeasurementHistory.makeContainer(inMemory: true), client: service.client)
+	let history = MeasurementHistory.inMemory(client: service.client)
 
 	MainWindow()
 		.environment(account)

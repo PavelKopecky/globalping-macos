@@ -34,7 +34,8 @@ struct HistoryView: View {
 			EmptyState(
 				title: "No measurements yet",
 				systemImage: SidebarItem.history.systemImage,
-				description: "Measurements you run are kept on this Mac, so you can open them again, compare and share them."
+				description: "Measurements you run are kept on this Mac, so you can open them again, compare and share them.",
+				banner: history.couldNotOpenStore ? .historyNotOpened : nil
 			) {
 				Button("New Measurement", systemImage: "plus", action: showNewMeasurement)
 					.gpPrimaryButtonStyle()
@@ -89,6 +90,16 @@ struct HistoryView: View {
 		session.rerun(record, onSameProbes: onSameProbes, from: .composer)
 		showNewMeasurement()
 	}
+}
+
+extension FailureBanner.Content {
+	/// History and Schedules keep it at the top while the history runs in memory, its store not opened
+	/// (`MeasurementHistory.couldNotOpenStore`).
+	static let historyNotOpened = FailureBanner.Content(
+		title: "Couldn’t open your history",
+		message: "Measurements and schedules you add now won’t be kept after you quit. The history on this Mac was left as it is; quitting and opening Globalping again, or updating it, may help.",
+		systemImage: "externaldrive.badge.exclamationmark"
+	)
 }
 
 /// The runs selected in the history list, and the one the keyboard and ⇧-click ranges start from.
@@ -177,7 +188,12 @@ private struct HistoryList: View {
 				PageHeader(title: "History") {
 					HistorySearchField(searchText: $filter.searchText)
 				}
-	
+
+				if history.couldNotOpenStore {
+					FailureBanner(content: .historyNotOpened)
+						.padding(.bottom, Spacing.card)
+				}
+
 				HistoryFilterBar(filter: $filter, selectionCount: selection.ids.count, onDeleteSelection: deleteSelection, onClearSelection: clearSelection)
 					.padding(.bottom, Spacing.card)
 

@@ -1,6 +1,7 @@
 import SwiftUI
 
 /// A symbol on a disc with a title and description, and optionally actions below, for screens without content yet.
+/// A banner, when given, stays at the top, where a page's content starts, and the block is centred in the rest.
 ///
 /// The block is centred as a whole for a typical, two-line description, and the actual description flows below
 /// the title, so screens with descriptions of different lengths keep the disc and title in the same place. It is
@@ -11,6 +12,7 @@ struct EmptyState<Actions: View>: View {
 	let title: String
 	let systemImage: String
 	let description: String
+	var banner: FailureBanner.Content?
 	@ViewBuilder var actions: Actions
 
 	@ScaledMetric(relativeTo: .largeTitle) private var discSize = 76
@@ -18,6 +20,19 @@ struct EmptyState<Actions: View>: View {
 	@State private var topInset: CGFloat = 0
 
 	var body: some View {
+		VStack(spacing: 0) {
+			if let banner {
+				FailureBanner(content: banner)
+					.frame(maxWidth: PageScrollView<EmptyView>.maximumWidth)
+					.padding(.horizontal, Spacing.xxLarge)
+					.padding(.top, Spacing.xLarge)
+			}
+
+			block
+		}
+	}
+
+	private var block: some View {
 		ViewThatFits(in: .vertical) {
 			HeaderAnchoredLayout(spacing: Spacing.small, topInset: topInset) {
 				header
@@ -79,7 +94,7 @@ struct EmptyState<Actions: View>: View {
 
 extension EmptyState where Actions == EmptyView {
 	init(title: String, systemImage: String, description: String) {
-		self.init(title: title, systemImage: systemImage, description: description) {
+		self.init(title: title, systemImage: systemImage, description: description, banner: nil) {
 			EmptyView()
 		}
 	}

@@ -14,31 +14,54 @@ import SwiftData
 @Observable
 final class MeasurementHistory {
 	let container: ModelContainer
+	/// Whether the store in Application Support could not be opened, such as one a newer version of the app changed,
+	/// so this history runs on an empty store in memory: nothing recorded meanwhile is kept after quitting, and the
+	/// file is left as it was.
+	let couldNotOpenStore: Bool
 	private let client: any MeasurementFetching
 	/// Records being polled here, so a record is never polled twice.
 	private var resuming: Set<UUID> = []
 
 	private static let logger = Logger(subsystem: "io.globalping.mac", category: "History")
 
-	init(container: ModelContainer, client: any MeasurementFetching) {
+	private init(container: ModelContainer, couldNotOpenStore: Bool, client: any MeasurementFetching) {
 		self.container = container
+		self.couldNotOpenStore = couldNotOpenStore
 		self.client = client
 	}
 
-	/// The store in Application Support, or an empty one in memory when it cannot be opened, so the app still runs.
-	static func makeContainer(inMemory: Bool = false) -> ModelContainer {
-		let schema = Schema(versionedSchema: HistorySchemaV5.self)
-		let configuration = ModelConfiguration("History", schema: schema, isStoredInMemoryOnly: inMemory)
+	/// The history in the store in Application Support, or in an empty one in memory when it cannot be opened, so the
+	/// app still runs.
+	static func live(client: any MeasurementFetching) -> MeasurementHistory {
+		let schema = Self.schema
+		let configuration = ModelConfiguration("History", schema: schema)
 
 		do {
-			return try ModelContainer(for: schema, migrationPlan: HistoryMigrationPlan.self, configurations: configuration)
+			let container = try ModelContainer(for: schema, migrationPlan: HistoryMigrationPlan.self, configurations: configuration)
+
+			return MeasurementHistory(container: container, couldNotOpenStore: false, client: client)
 		} catch {
 			logger.error("Could not open the history store: \(error.localizedDescription, privacy: .public)")
 
-			// Opening a store in memory only fails with an invalid schema, which is a programming error.
-			// swiftlint:disable:next force_try
-			return try! ModelContainer(for: schema, configurations: ModelConfiguration(schema: schema, isStoredInMemoryOnly: true))
+			return MeasurementHistory(container: inMemoryContainer(), couldNotOpenStore: true, client: client)
 		}
+	}
+
+	/// An empty history in memory, for previews.
+	static func inMemory(client: any MeasurementFetching) -> MeasurementHistory {
+		MeasurementHistory(container: inMemoryContainer(), couldNotOpenStore: false, client: client)
+	}
+
+	private static var schema: Schema {
+		Schema(versionedSchema: HistorySchemaV5.self)
+	}
+
+	private static func inMemoryContainer() -> ModelContainer {
+		let schema = Self.schema
+
+		// Opening a store in memory only fails with an invalid schema, which is a programming error.
+		// swiftlint:disable:next force_try
+		return try! ModelContainer(for: schema, configurations: ModelConfiguration(schema: schema, isStoredInMemoryOnly: true))
 	}
 
 	private var context: ModelContext {

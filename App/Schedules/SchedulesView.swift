@@ -13,6 +13,7 @@ struct SchedulesView: View {
 	let showNewMeasurement: () -> Void
 
 	@Environment(ScheduleRunner.self) private var runner
+	@Environment(MeasurementHistory.self) private var history
 	@Query(.allSchedules) private var schedules: [Schedule]
 
 	/// The run open from the schedule's page.
@@ -39,7 +40,8 @@ struct SchedulesView: View {
 			EmptyState(
 				title: "No schedules yet",
 				systemImage: SidebarItem.schedules.systemImage,
-				description: "Run a measurement every few minutes or hours, follow its figures over time, and get notified when results change. Use Schedule on any result, or start from scratch."
+				description: "Run a measurement every few minutes or hours, follow its figures over time, and get notified when results change. Use Schedule on any result, or start from scratch.",
+				banner: history.couldNotOpenStore ? .historyNotOpened : nil
 			) {
 				Button("New Schedule", systemImage: "plus", action: newSchedule)
 					.gpPrimaryButtonStyle()
@@ -56,6 +58,11 @@ struct SchedulesView: View {
 				Button("New Schedule", systemImage: "plus", action: newSchedule)
 					.gpSecondaryButtonStyle()
 					.help("Create a schedule from scratch")
+			}
+
+			if history.couldNotOpenStore {
+				FailureBanner(content: .historyNotOpened)
+					.padding(.bottom, Spacing.card)
 			}
 
 			TimelineView(.periodic(from: .now, by: 30)) { context in
