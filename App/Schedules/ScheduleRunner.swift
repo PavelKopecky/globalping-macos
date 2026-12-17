@@ -463,7 +463,8 @@ final class ScheduleRunner {
 	}
 
 	/// A run the API did not accept: the schedule tries again shortly after an outage, pauses when retrying cannot
-	/// help, waits for a sign-in, or records the failure, which alerts like a failed run. `now` is when the run started.
+	/// help, waits for a sign-in, or records the failure, which alerts like a failed run. A refusal of the run's settings
+	/// is ignored when the schedule was edited meanwhile. `now` is when the run started.
 	private func createFailed(_ id: UUID, error: any Error, type: MeasurementType, due: Date, setup: RunSetup, now: Date) {
 		guard let schedule = schedule(id) else {
 			return
@@ -493,7 +494,13 @@ final class ScheduleRunner {
 			return
 		}
 
+		// Edited while its measurement was being created: a refusal of the old settings says nothing about the new ones,
+		// while one about the account or the service still holds.
+		let isOfCurrentSettings = setup.matches(schedule)
+
 		switch failure {
+			case .invalidFields where !isOfCurrentSettings:
+				break
 			case _ where Self.pausesSchedule(failure):
 				pause(schedule, reason: failure.sentences(after: nil))
 			case .signInRequired:
@@ -504,9 +511,8 @@ final class ScheduleRunner {
 					schedule.nextDueAt = due
 				}
 			default:
-				schedule.lastFailure = failure.sentences(after: nil)
-
-				if setup.matches(schedule) {
+				if isOfCurrentSettings {
+					schedule.lastFailure = failure.sentences(after: nil)
 					applyFailedRun(of: type, to: schedule, recordID: nil)
 				}
 		}
