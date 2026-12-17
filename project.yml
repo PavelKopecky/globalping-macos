@@ -83,6 +83,28 @@ targets:
         SPARKLE_FEED_URL: ""
         SPARKLE_PUBLIC_ED_KEY: "6bTsqNk7tdfIfuDOFDn/w04kzzDDzM9u1v80tUPmvxc="
 
+  # The app's own logic, run in the app, which starts without its state under tests (`AppLauncher`).
+  GlobalpingTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: AppTests
+      # Canned API responses and the URL protocol that serves them, shared with GlobalpingKit's tests.
+      - path: Packages/GlobalpingKit/Tests/GlobalpingKitTests/Support/StubURLProtocol.swift
+      - path: Packages/GlobalpingKit/Tests/GlobalpingKitTests/Fixtures
+        type: folder
+        buildPhase: resources
+    dependencies:
+      - target: Globalping
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.globalping.mac.tests
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_IDENTITY: "-"
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/Globalping.app/Contents/MacOS/Globalping
+        BUNDLE_LOADER: $(TEST_HOST)
+
 schemes:
   Globalping:
     build:
@@ -91,5 +113,6 @@ schemes:
     test:
       targets:
         - package: GlobalpingKit/GlobalpingKitTests
+        - GlobalpingTests
     run:
       config: Debug

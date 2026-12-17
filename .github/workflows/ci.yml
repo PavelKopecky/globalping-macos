@@ -24,3 +24,6 @@ jobs:
           xcodegen generate
       - name: Build the app
         run: xcodebuild -project GlobalpingMac.xcodeproj -scheme Globalping -configuration Debug build
+      # The app's own logic, tested in the app (signed ad hoc, like the build), which starts without its state.
+      - name: Test the app
+        run: xcodebuild -project GlobalpingMac.xcodeproj -scheme Globalping -configuration Debug -only-testing:GlobalpingTests test

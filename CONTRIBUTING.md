@@ -30,6 +30,13 @@ GlobalpingKit tests (fixture-based, no network):
 swift test --package-path Packages/GlobalpingKit
 ```
 
+App tests (Swift Testing, in the app, which starts without its history, keychain, notifications and schedules when it
+hosts them; the API answers from GlobalpingKit's fixtures through a fake, `AppTests/Support/FakeAPI.swift`):
+
+```bash
+xcodebuild -project GlobalpingMac.xcodeproj -scheme Globalping -configuration Debug -only-testing:GlobalpingTests test
+```
+
 Live check against `api.globalping.io` (anonymous; 6 tests from the hourly allowance):
 
 ```bash
@@ -79,6 +86,7 @@ Set `GLOBALPING_TOKEN` to run it signed in.
 | `App/Account/` | The Account screen and `Account`: signing in with a dashboard token or through the browser, who is signed in. |
 | `App/Settings/` | The Settings window: opening at login, the quick measure shortcut, and how long the history is kept. |
 | `App/About/` | The About window, with the acknowledgements (`Acknowledgement`) and their licences: `Resources/Licenses/*.txt` and Lexend's `Resources/Fonts/OFL.txt`. |
+| `AppTests/` | Tests of the app's own logic: the schedule runner, the history, the measurement session, the service and the app's wording; `Support/` has the fake API, measurement bodies, a test clock and the app's state put together as `AppDelegate` does. |
 | `Packages/GlobalpingKit/` | UI-free Swift package: API models, client, poller, sign-in (`Auth/`), the composer's draft, location matching, result summaries, the breakdown and sharing. |
 | `Packages/GlobalpingKit/Sources/globalping-smoke/` | CLI that runs one live measurement of each type. |
 | `Scripts/extract-spec-fixtures.cjs` | Regenerates the spec fixtures from the API repository. |
