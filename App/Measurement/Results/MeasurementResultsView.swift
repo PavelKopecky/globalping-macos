@@ -25,6 +25,7 @@ struct MeasurementResultsView: View {
 	@State private var sortKey = ResultSorting.Key.location
 	@State private var sortOrder = ResultSorting.Order.ascending
 	@State private var saveFailure: FailureBanner.Content?
+	@State private var finishFailure: FailureBanner.Content?
 	@Environment(\.scheduleRun) private var scheduleRun
 
 	var body: some View {
@@ -48,6 +49,12 @@ struct MeasurementResultsView: View {
 			if let saveFailure {
 				FailureBanner(content: saveFailure) {
 					self.saveFailure = nil
+				}
+			}
+
+			if let finishFailure {
+				FailureBanner(content: finishFailure) {
+					self.finishFailure = nil
 				}
 			}
 
@@ -76,6 +83,7 @@ struct MeasurementResultsView: View {
 		.gpAnimation(Motion.reveal, value: failures == nil)
 		.gpAnnouncesRun(run, isRunning: isRunning, comparisonFailure: comparisonFailure, pollingFailure: pollingFailure)
 		.gpAnnouncesFailure(saveFailure)
+		.gpAnnouncesFailure(finishFailure)
 	}
 
 	/// What can be done with the results, for the header.
@@ -108,8 +116,50 @@ struct MeasurementResultsView: View {
 			Button("Stop", systemImage: "stop.fill", action: onStop)
 				.gpSecondaryButtonStyle()
 				.help("Stop waiting for the remaining probes")
-		} else if let record, let onRunAgain {
-			RunAgainButton(record: record, onRunAgain: onRunAgain)
+		} else if let record {
+			FinishRunButton(record: record, failure: $finishFailure)
+
+			if let onRunAgain {
+				RunAgainButton(record: record, onRunAgain: onRunAgain)
+			}
+		}
+	}
+}
+
+/// Fetches the rest of a run that ended before all its results were in, which Globalping went on measuring after the
+/// app stopped following it; shown only once the session or schedule that started the run no longer follows it
+/// (`MeasurementHistory.canFinish(_:)`). It only reads the measurement, so it uses no tests. While the history polls
+/// the run, finishing it or resuming it, such as at launch or when a newer run replaces it, it waits.
+private struct FinishRunButton: View {
+	let record: MeasurementRecord
+	@Binding var failure: FailureBanner.Content?
+
+	@Environment(MeasurementSession.self) private var session
+	@Environment(MeasurementHistory.self) private var history
+
+	var body: some View {
+		if history.canFinish(record) {
+			let isFinishing = history.follower(of: record.id) == .history
+
+			Button(isFinishing ? "Finishing…" : "Finish", systemImage: "arrow.down.circle", action: finish)
+				.gpSecondaryButtonStyle()
+				.disabled(isFinishing)
+				.help("Get the rest of the results Globalping measured, without running the measurement again or using tests")
+		}
+	}
+
+	private func finish() {
+		failure = nil
+
+		Task {
+			switch await session.finish(record) {
+				case .success(let run?):
+					RunStatus.announceEnd(of: run)
+				case .success(nil):
+					break
+				case .failure(let error):
+					failure = FailureBanner.Content(finishing: error)
+			}
 		}
 	}
 }

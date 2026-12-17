@@ -738,6 +738,11 @@ enum HistoryStatus: String, CaseIterable {
 	case finished
 	/// The user stopped waiting; the results are those received until then.
 	case stopped
-	/// The API no longer had the measurement when the app came back to it.
+	/// Some results never came in: the API no longer had a measurement when the app came back to it, or a compared
+	/// target's measurement was never created.
 	case incomplete
+
+	/// Where a run ended before all its results were in, while the API may still have the rest, which Finish fetches:
+	/// stopped by the user, or left in progress when polling failed.
+	static let finishable: Set<Self> = [.stopped, .inProgress]
 }

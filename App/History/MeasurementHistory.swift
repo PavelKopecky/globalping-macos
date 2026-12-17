@@ -6,7 +6,9 @@ import SwiftData
 /// The measurements kept on this Mac. The API keeps results for a limited time and lists none per user, so every
 /// run from the composer, the menu bar panel and the schedules is recorded here: when the API accepts it, again when
 /// its results are in, and with the results of every target as the API sent them. Runs the app stopped following
-/// before they finished, such as when it quit, are polled again until the API has no more results for them.
+/// before they finished, such as when it quit, are polled again until the API has no more results for them; runs that
+/// ended before all their results were in, stopped by the user or left when polling failed, are finished the same way
+/// on request. It knows who follows each run (`RunFollower`), so no two ever poll and save the same record.
 ///
 /// Deleting records is undoable. The main context has no undo manager: SwiftData's own undo restores nothing once
 /// a deletion was saved, and stops the app when the record has results.
@@ -19,8 +21,8 @@ final class MeasurementHistory {
 	/// file is left as it was.
 	let couldNotOpenStore: Bool
 	private let client: any MeasurementFetching
-	/// Records being polled here, so a record is never polled twice.
-	private var resuming: Set<UUID> = []
+	/// Who follows each recorded run being followed right now, so a run is never polled and saved by two.
+	private var followers: [UUID: RunFollower] = [:]
 
 	private static let logger = Logger(subsystem: "io.globalping.mac", category: "History")
 
@@ -70,7 +72,8 @@ final class MeasurementHistory {
 
 	// MARK: - Recording runs
 
-	/// Records a run the API accepted, before its results come in.
+	/// Records a run the API accepted, before its results come in. Its caller follows it (`RunFollower.starter`) until
+	/// `recordEnded(_:status:)` or `stopFollowing(_:)`.
 	///
 	/// - Parameters:
 	///   - schedule: The schedule that ran it.
@@ -89,6 +92,7 @@ final class MeasurementHistory {
 		record.schedule = schedule
 		record.isScheduled = schedule != nil
 		record.probeRenewal = probeRenewal
+		followers[run.id] = .starter
 
 		save()
 	}
@@ -106,8 +110,10 @@ final class MeasurementHistory {
 	}
 
 	/// Saves the results of a run whose polling ended, and where it stands: finished, stopped by the user, or still
-	/// in progress when polling failed, so it is polled again on the next launch.
+	/// in progress when polling failed, so it is polled again on the next launch. Its starter no longer follows it.
 	func recordEnded(_ run: MeasurementRun, status: HistoryStatus) {
+		stopFollowing(run.id)
+
 		guard let record = record(id: run.id) else {
 			return
 		}
@@ -118,7 +124,33 @@ final class MeasurementHistory {
 		save()
 	}
 
-	// MARK: - Resuming
+	// MARK: - Following
+
+	/// Who follows a recorded run, `nil` when no one does.
+	func follower(of id: UUID) -> RunFollower? {
+		followers[id]
+	}
+
+	/// Follows a recorded run again for its starter, such as the session after signing in again; `false` when someone
+	/// follows it already.
+	func startFollowing(_ id: UUID) -> Bool {
+		guard followers[id] == nil else {
+			return false
+		}
+
+		followers[id] = .starter
+
+		return true
+	}
+
+	/// Its starter no longer follows a recorded run, such as the session when a newer run replaces it.
+	func stopFollowing(_ id: UUID) {
+		if followers[id] == .starter {
+			followers[id] = nil
+		}
+	}
+
+	// MARK: - Resuming and finishing
 
 	/// Polls every recorded run that has not finished, at launch.
 	func resumeUnfinished() {
@@ -134,56 +166,86 @@ final class MeasurementHistory {
 	}
 
 	/// Polls a recorded run's measurements until they finish and saves them; a measurement the API no longer has
-	/// leaves the record incomplete, as does a target whose measurement was never created, such as a comparison
-	/// the app quit while creating. A connection failure leaves it in progress, for the next launch.
+	/// leaves the record incomplete. A connection failure leaves it in progress, for the next launch.
 	func resume(_ id: UUID) {
-		guard !resuming.contains(id), let record = record(id: id), record.status == .inProgress else {
-			return
+		Task {
+			do {
+				try await pollToEnd(id, from: [.inProgress], failsWhenExpired: false)
+			} catch {
+				Self.logger.info("Could not resume run \(id, privacy: .public): \(error.localizedDescription, privacy: .public)")
+			}
+		}
+	}
+
+	/// Fetches the rest of a run that ended before all its results were in (`HistoryStatus.finishable`), which the API
+	/// went on measuring, and saves it in its record. It only reads the run's measurements, so it uses no tests.
+	///
+	/// - Returns: The run with its results as saved; `nil` when the record is not finishable, someone follows it already,
+	///   or it can't be read.
+	/// - Throws: `GlobalpingAPIError.notFound` when the API no longer has the run's measurements, or why polling them
+	///   failed; the record stays as it was.
+	func finish(_ id: UUID) async throws -> MeasurementRun? {
+		try await pollToEnd(id, from: HistoryStatus.finishable, failsWhenExpired: true)
+	}
+
+	/// Whether Finish is offered for a recorded run: it ended before all its results were in, and its starter no longer
+	/// follows it. While this history polls it, finishing it already, Finish waits.
+	func canFinish(_ record: MeasurementRecord) -> Bool {
+		HistoryStatus.finishable.contains(record.status) && follower(of: record.id) != .starter
+	}
+
+	/// Polls the measurements of a recorded run in one of `statuses` until each finishes, and saves the run as finished,
+	/// or as incomplete when a target's measurement was never created, such as a comparison the app quit or was stopped
+	/// while creating, or the API no longer has it.
+	///
+	/// - Parameter failsWhenExpired: Whether a measurement the API no longer has throws `GlobalpingAPIError.notFound`
+	///   rather than saving the run incomplete.
+	/// - Returns: The run as saved; `nil` when the record is not in one of `statuses`, someone follows it already, it
+	///   can't be read, or it changed status meanwhile.
+	/// - Throws: Why polling failed, leaving the record as it was.
+	@discardableResult
+	private func pollToEnd(_ id: UUID, from statuses: Set<HistoryStatus>, failsWhenExpired: Bool) async throws -> MeasurementRun? {
+		guard followers[id] == nil, let record = record(id: id), statuses.contains(record.status) else {
+			return nil
 		}
 
+		let status = record.status
 		let stored = record.storedRun
 
-		resuming.insert(id)
+		followers[id] = .history
+		defer { followers[id] = nil }
 
-		Task {
-			defer { resuming.remove(id) }
-
-			// Off the main actor: it is often the previous run, decoded just as a new run's results open.
-			guard var run = await Task.detached(priority: .utility, operation: { stored.run }).value else {
-				return
-			}
-
-			let poller = MeasurementPoller(fetcher: client)
-			var isGone = false
-
-			for index in run.targets.indices {
-				guard let measurementID = run.targets[index].id else {
-					isGone = true
-
-					continue
-				}
-
-				do {
-					for try await snapshot in poller.snapshots(of: measurementID) {
-						run.targets[index].snapshot = snapshot
-					}
-				} catch GlobalpingAPIError.notFound {
-					isGone = true
-				} catch {
-					Self.logger.info("Could not resume run \(id, privacy: .public): \(error.localizedDescription, privacy: .public)")
-					return
-				}
-			}
-
-			guard let record = self.record(id: id), record.status == .inProgress else {
-				return
-			}
-
-			record.apply(run, includingResults: true)
-			record.status = run.isFinished ? .finished : isGone ? .incomplete : .inProgress
-
-			save()
+		// Off the main actor: it is often the previous run, decoded just as a new run's results open.
+		guard var run = await Task.detached(priority: .utility, operation: { stored.run }).value else {
+			return nil
 		}
+
+		let poller = MeasurementPoller(fetcher: client)
+
+		for index in run.targets.indices {
+			guard let measurementID = run.targets[index].id else {
+				continue
+			}
+
+			do {
+				for try await snapshot in poller.snapshots(of: measurementID) {
+					run.targets[index].snapshot = snapshot
+				}
+			} catch GlobalpingAPIError.notFound where !failsWhenExpired {
+				// The target keeps the results it had.
+			}
+		}
+
+		guard let record = self.record(id: id), record.status == status else {
+			return nil
+		}
+
+		record.apply(run, includingResults: true)
+		record.status = run.isFinished ? .finished : .incomplete
+
+		save()
+
+		return run
 	}
 
 	// MARK: - Retention
@@ -432,6 +494,14 @@ final class MeasurementHistory {
 		// Encoding plain request values cannot fail.
 		(try? JSONEncoder().encode(run.targets.map(\.request))) ?? Data("[]".utf8)
 	}
+}
+
+/// Who follows a recorded run: polls it and saves its results when it ends.
+enum RunFollower {
+	/// The session or the schedule runner that started it.
+	case starter
+	/// The history, resuming or finishing it.
+	case history
 }
 
 /// How long unpinned history is kept.

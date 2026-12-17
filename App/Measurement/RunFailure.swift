@@ -3,7 +3,7 @@ import GlobalpingKit
 
 /// Why a measurement could not be started, or a started run could not be followed to its end, in the terms the app
 /// shows it.
-enum RunFailure: Equatable {
+enum RunFailure: Error, Equatable {
 	/// The draft or the API rejected fields; messages by field, plus messages without a field.
 	case invalidFields([MeasurementDraft.Field: String], other: [String])
 	/// No probe matches the locations.
@@ -72,6 +72,7 @@ enum RunFailure: Equatable {
 	/// The titles of a run's failures after it started, which lead the failure's own wording.
 	static let comparisonTitle = "Couldn’t compare the second target"
 	static let pollingTitle = "Results stopped updating"
+	static let finishingTitle = "Couldn’t get the remaining results"
 
 	/// The failure in a sentence or two, as its banner words it, after `title` when given: `Hourly limit reached. This
 	/// hour’s tests…`. For places without a banner, such as a schedule's last failure.
@@ -158,6 +159,20 @@ extension FailureBanner.Content {
 		let content = Self(standalone: failure)
 
 		self.init(title: title, message: content.spokenText, systemImage: content.systemImage)
+	}
+
+	/// The banner for a run that ended early whose remaining results could not be fetched, saying plainly when the API
+	/// no longer has them.
+	init(finishing failure: RunFailure) {
+		if failure == .notFound {
+			self.init(
+				title: "These results are no longer available",
+				message: "Globalping keeps results for a limited time, and the rest of this measurement has expired. The results saved here stay as they are.",
+				systemImage: "clock.badge.xmark"
+			)
+		} else {
+			self.init(RunFailure.finishingTitle, standalone: failure)
+		}
 	}
 
 	/// When more of the hourly tests are available.

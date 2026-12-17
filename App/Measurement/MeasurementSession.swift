@@ -161,8 +161,14 @@ final class MeasurementSession {
 			return
 		}
 
-		pollingFailure = nil
 		stopPolling()
+
+		// Unless the history is finishing it meanwhile.
+		guard history?.startFollowing(run.id) ?? true else {
+			return
+		}
+
+		pollingFailure = nil
 		pollingTask = Task {
 			await self.follow(runID: run.id, now: .now)
 		}
@@ -181,9 +187,43 @@ final class MeasurementSession {
 		}
 	}
 
+	/// Fetches the rest of a recorded run that ended before all its results were in, which the API went on measuring,
+	/// into its record, and into `run` when it is that one. It only reads the run's measurements, so it uses no tests.
+	///
+	/// - Returns: The run with its results; `nil` when there was nothing to finish (`MeasurementHistory.canFinish(_:)`),
+	///   or it is being finished already. A failure, such as the API no longer having the run, leaves the record as it
+	///   was.
+	func finish(_ record: MeasurementRecord) async -> Result<MeasurementRun?, RunFailure> {
+		guard let history, history.canFinish(record) else {
+			return .success(nil)
+		}
+
+		do {
+			let finished = try await history.finish(record.id)
+
+			if let finished, run?.id == finished.id {
+				pollingFailure = nil
+				run = finished
+			}
+
+			return .success(finished)
+		} catch {
+			return .failure(RunFailure(error, accountKind: service.account.kind))
+		}
+	}
+
+	/// Stops following `run`, leaving it to the history.
 	private func stopPolling() {
-		pollingTask?.cancel()
-		pollingTask = nil
+		guard let pollingTask else {
+			return
+		}
+
+		pollingTask.cancel()
+		self.pollingTask = nil
+
+		if let run {
+			history?.stopFollowing(run.id)
+		}
 	}
 
 	/// Keeps the run's ID, probe source and running state in step with the run, setting each only when it changes, so

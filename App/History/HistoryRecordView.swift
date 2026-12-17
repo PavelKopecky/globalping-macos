@@ -50,7 +50,7 @@ struct HistoryRecordView: View {
 			if record.status == .incomplete {
 				FailureBanner(content: FailureBanner.Content(
 					title: "Some results are missing",
-					message: "The app stopped following this measurement before it finished, and Globalping no longer had the rest.",
+					message: "Globalping no longer had the rest when the app came back to this measurement, or a compared target was never measured.",
 					systemImage: "exclamationmark.circle.fill"
 				))
 				.padding(.bottom, Spacing.card)

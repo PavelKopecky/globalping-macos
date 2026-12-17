@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Results.** You can now finish a measurement that stopped early, because you stopped it or its results stopped
+  updating: Finish gets the rest of the results Globalping went on measuring, without running it again or using tests,
+  and saves them with the run in History. When Globalping no longer has them, it says so and keeps what was saved.
 - **Run Again.** "From the Same Locations" is now unavailable for a run on the same probes as an earlier one that was
   stopped or failed before any results came in, whose locations aren't known, instead of doing nothing.
 - **Sharing.** Save JSON of a comparison now always writes an array with each target in order and `null` for a target

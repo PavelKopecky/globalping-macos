@@ -162,7 +162,7 @@ struct HistoryLoss: View {
 }
 
 /// How a recorded run went, unless it simply finished: live while running, and a red mark for failed probes, a
-/// stop or results the API no longer had.
+/// stop or missing results.
 struct HistoryStatusLabel: View {
 	let record: MeasurementRecord
 
@@ -174,7 +174,7 @@ struct HistoryStatusLabel: View {
 				label("Stopped early")
 			case .incomplete:
 				label("Incomplete")
-					.help("Globalping no longer had the results when the app came back to them")
+					.help("Globalping no longer had some results when the app came back to them, or a compared target was never measured")
 			case .finished where record.failureCount > 0:
 				label(record.failureCount == 1 ? "1 failed" : "\(record.failureCount) failed")
 			case .finished:

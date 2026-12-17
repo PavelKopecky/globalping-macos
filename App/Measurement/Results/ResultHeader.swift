@@ -140,7 +140,7 @@ extension View {
 		return self
 			.onChange(of: isRunning) { wasRunning, isRunning in
 				if wasRunning && !isRunning && pollingFailure == nil {
-					AccessibilityNotification.Announcement("Measurement: \(RunStatus(run: run, isRunning: false).title)").post()
+					RunStatus.announceEnd(of: run)
 				}
 			}
 			.gpAnnouncesFailure(problems.comparison)
@@ -193,6 +193,11 @@ enum RunStatus {
 			case .allOffline: "All probes offline"
 			case .stoppedEarly: "Stopped early"
 		}
+	}
+
+	/// Tells VoiceOver how a run went, once it no longer runs.
+	static func announceEnd(of run: MeasurementRun) {
+		AccessibilityNotification.Announcement("Measurement: \(RunStatus(run: run, isRunning: false).title)").post()
 	}
 
 	var kind: StatusChip.Kind {
