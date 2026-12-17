@@ -120,6 +120,11 @@ enum ResultText {
 			return "Could not resolve \(match.1)"
 		}
 
+		// HTTP: Node's `queryA ENOTFOUND example.com`, or `getaddrinfo ENOTFOUND example.com`.
+		if let match = firstLine.wholeMatch(of: /\w+ ENOTFOUND (\S+)/) {
+			return "Could not resolve \(match.1)"
+		}
+
 		return "\(source.failureText): \(firstLine)"
 	}
 

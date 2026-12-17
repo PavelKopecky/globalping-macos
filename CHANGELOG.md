@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Results.** An HTTP probe that could not resolve the target's name now says "Could not resolve" with the name, as
+  ping, traceroute and MTR probes do, instead of Node's "queryA ENOTFOUND" message.
 - **Results.** A comparison's figures that read the same, such as 12 ms for both targets, no longer show a difference
   of 1 ms between them when one of them was exactly halfway, such as 12.5 ms.
 - **Menu bar.** When this hour's tests are used up, the panel no longer grows wider than its window and cuts off its
