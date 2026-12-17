@@ -2,9 +2,11 @@ import GlobalpingKit
 import SwiftUI
 
 /// The probes on a flat world map in the palette's own colours, each a dot in the colour of its result for the
-/// overview target, as on the globalping.io map. The map is cropped to the probes and takes no scroll or drag
-/// gestures. A probe's card, with its result for every target, its network and its place, shows while the pointer
-/// is over its dot; clicking a dot pins its card until a click elsewhere on the map.
+/// overview target, as on the globalping.io map. Probes sit at their city's coordinates, so several often share a
+/// dot, which takes the colour of their worst result. The map is cropped to the probes and takes no scroll or drag
+/// gestures. A dot's card, with each of its probes' results for every target, network and place, shows while the
+/// pointer is over the dot; clicking a dot pins its card, listing all of the dot's probes, until a click elsewhere
+/// on the map.
 struct ProbeMap: View {
 	struct Marker: Identifiable {
 		let id: Int
@@ -24,18 +26,25 @@ struct ProbeMap: View {
 	let overviewTarget: Int
 	let type: MeasurementType
 
-	@State private var hoveredMarker: Int?
-	@State private var pinnedMarker: Int?
+	/// The dot under the pointer and the pinned one, by their group's id.
+	@State private var hoveredGroup: Int?
+	@State private var pinnedGroup: Int?
+	/// Where the pinned card shows, in the map's coordinates: the pointer and clicks there are the card's, not the
+	/// dots' under it.
+	@State private var pinnedCardFrame: CGRect?
 	@Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+	private nonisolated static let coordinateSpace = "ProbeMap"
 
 	var body: some View {
 		GeometryReader { geometry in
-			let viewport = MapViewport(fitting: markers.map(\.point), in: geometry.size)
-			let dots = markers.map { marker in
-				ProbeDots.Dot(id: marker.id, tone: tone(of: marker), position: viewport.position(of: marker.point))
+			let groups = groups
+			let viewport = MapViewport(fitting: groups.map(\.point), in: geometry.size)
+			let dots = groups.map { group in
+				ProbeDots.Dot(id: group.id, tone: tone(of: group.markers[0]), position: viewport.position(of: group.point))
 			}
-			// The pointer's probe goes before the pinned one, so hovering another dot shows its card for as long.
-			let shownMarker = hoveredMarker ?? pinnedMarker
+			// The pointer's dot goes before the pinned one, so hovering another dot shows its card for as long.
+			let shownGroup = hoveredGroup ?? pinnedGroup
 
 			ZStack(alignment: .topLeading) {
 				MapLand(viewport: viewport)
@@ -44,7 +53,7 @@ struct ProbeMap: View {
 				ProbeDots(dots: dots)
 					.equatable()
 
-				if let dot = dots.first(where: { $0.id == shownMarker }) {
+				if let dot = dots.first(where: { $0.id == shownGroup }) {
 					ProbeDot(tone: dot.tone, diameter: ProbeDots.emphasisedDiameter)
 						.position(dot.position)
 						.id(dot.id)
@@ -52,27 +61,40 @@ struct ProbeMap: View {
 				}
 
 				ProbeCardLayout {
-					if let marker = markers.first(where: { $0.id == shownMarker }) {
-						ProbeCard(marker: marker, targets: targets, type: type)
-							.layoutValue(key: ProbeCardAnchor.self, value: viewport.position(of: marker.point))
-							// A card for another probe fades in where it belongs rather than sliding over from the last one.
-							.id(marker.id)
+					if let group = groups.first(where: { $0.id == shownGroup }) {
+						let isPinned = group.id == pinnedGroup
+
+						ProbeCard(group: group, targets: targets, type: type, showsAll: isPinned)
+							// Also reported when the card under the pointer gets pinned without changing its frame.
+							.onGeometryChange(for: CGRect?.self) { proxy in
+								isPinned ? proxy.frame(in: .named(Self.coordinateSpace)) : nil
+							} action: { frame in
+								if let frame {
+									pinnedCardFrame = frame
+								}
+							}
+							.layoutValue(key: ProbeCardAnchor.self, value: viewport.position(of: group.point))
+							// A card for another dot fades in where it belongs rather than sliding over from the last one.
+							.id(group.id)
 							.transition(.opacity)
 					}
 				}
 			}
 			.frame(width: geometry.size.width, height: geometry.size.height, alignment: .topLeading)
+			.coordinateSpace(.named(Self.coordinateSpace))
 			// One hover and one click for the whole map, finding the dot under the pointer, rather than one per dot:
 			// a measurement has up to hundreds of probes, and the pointer would be hit-tested against each.
 			.contentShape(.rect)
 			.onContinuousHover { phase in
 				switch phase {
-					case .active(let location): hover(ProbeDots.dot(at: location, in: dots))
+					case .active(let location): hover(isOnPinnedCard(location) ? nil : ProbeDots.dot(at: location, in: dots))
 					case .ended: hover(nil)
 				}
 			}
 			.gesture(SpatialTapGesture().onEnded { tap in
-				pin(ProbeDots.dot(at: tap.location, in: dots))
+				if !isOnPinnedCard(tap.location) {
+					pin(ProbeDots.dot(at: tap.location, in: dots))
+				}
 			})
 		}
 		.clipShape(.rect(cornerRadius: CornerRadius.control))
@@ -82,26 +104,68 @@ struct ProbeMap: View {
 		.accessibilityHint("The table lists each probe’s result.")
 	}
 
-	private func tone(of marker: Marker) -> LatencyScale.Tone {
-		let summary = marker.summaries.indices.contains(overviewTarget) ? marker.summaries[overviewTarget] : nil
+	/// The markers by their position on the map, in the order of each position's first probe, with the worst result
+	/// first within each.
+	private var groups: [MarkerGroup] {
+		var indices: [MapPoint: Int] = [:]
+		var groups: [[Marker]] = []
 
-		return summary.map { LatencyScale.tone(for: $0, type: type) } ?? .pending
+		for marker in markers {
+			if let index = indices[marker.point] {
+				groups[index].append(marker)
+			} else {
+				indices[marker.point] = groups.count
+				groups.append([marker])
+			}
+		}
+
+		return groups.map { markers in
+			MarkerGroup(id: markers[0].id, place: markers[0].location.placeName, markers: markers.sorted { severity(of: $0) > severity(of: $1) })
+		}
+	}
+
+	private func summary(of marker: Marker) -> ResultSummary? {
+		marker.summaries.indices.contains(overviewTarget) ? marker.summaries[overviewTarget] : nil
+	}
+
+	private func tone(of marker: Marker) -> LatencyScale.Tone {
+		summary(of: marker).map { LatencyScale.tone(for: $0, type: type) } ?? .pending
+	}
+
+	/// How bad a probe's result is, by its tone: a failure, then an error status, then the slowest latency, and last
+	/// a probe that has not reported yet.
+	private func severity(of marker: Marker) -> (Int, Double) {
+		switch tone(of: marker) {
+			case .pending: (0, 0)
+			case .latency: (1, summary(of: marker)?.latency ?? 0)
+			case .error: (2, 0)
+			case .unavailable: (3, 0)
+		}
 	}
 
 	private func hover(_ id: Int?) {
-		guard hoveredMarker != id else {
+		guard hoveredGroup != id else {
 			return
 		}
 
 		withAnimation(Motion.reduced(Motion.hover, reduceMotion)) {
-			hoveredMarker = id
+			hoveredGroup = id
 		}
 	}
 
 	private func pin(_ id: Int?) {
-		withAnimation(Motion.reduced(Motion.hover, reduceMotion)) {
-			pinnedMarker = id
+		// The same card stays pinned, and keeps its frame, when its dot is clicked again.
+		if id != pinnedGroup {
+			pinnedCardFrame = nil
 		}
+
+		withAnimation(Motion.reduced(Motion.hover, reduceMotion)) {
+			pinnedGroup = id
+		}
+	}
+
+	private func isOnPinnedCard(_ location: CGPoint) -> Bool {
+		pinnedGroup != nil && pinnedCardFrame?.contains(location) == true
 	}
 
 	/// The probes' places, most probes first: `Frankfurt 3, Ashburn 2, Tokyo`.
@@ -112,6 +176,19 @@ struct ProbeMap: View {
 		}
 
 		return ListFormatter.localizedString(byJoining: places) + (counts.count > 10 ? ", and \(counts.count - 10) more places" : "")
+	}
+}
+
+/// The probes at one position on the map, which share a dot and a card.
+private struct MarkerGroup: Identifiable {
+	/// The position's first probe's id and place, which stay the same as its probes report.
+	let id: Int
+	let place: String
+	/// At least one, the worst result first.
+	let markers: [ProbeMap.Marker]
+
+	var point: MapPoint {
+		markers[0].point
 	}
 }
 
@@ -144,7 +221,7 @@ private struct MapLand: View, Equatable {
 	}
 }
 
-/// Every probe's dot at its place on the map, drawn at once. They are drawn again only when a dot's place or colour
+/// Every position's dot on the map, drawn at once. They are drawn again only when a dot's place or colour
 /// changes, not when the pointer moves between them.
 private struct ProbeDots: View, Equatable {
 	struct Dot: Equatable {
@@ -180,7 +257,7 @@ private struct ProbeDots: View, Equatable {
 		.accessibilityHidden(true)
 	}
 
-	/// The probe whose dot is under `location`: the topmost, as later dots are drawn over earlier ones.
+	/// The dot under `location`: the topmost, as later dots are drawn over earlier ones.
 	static func dot(at location: CGPoint, in dots: [Dot]) -> Int? {
 		dots.last { dot in
 			hypot(dot.position.x - location.x, dot.position.y - location.y) <= diameter / 2
@@ -188,7 +265,7 @@ private struct ProbeDots: View, Equatable {
 	}
 }
 
-/// One dot, for the probe whose card shows.
+/// One dot, the one whose card shows.
 private struct ProbeDot: View {
 	let tone: LatencyScale.Tone
 	let diameter: CGFloat
@@ -203,18 +280,25 @@ private struct ProbeDot: View {
 	}
 }
 
-/// A probe's result, network and place, as in the globalping.io map's popup: for a single target its result first
-/// and largest; when comparing, the network and place first, then each target's result on a row of its own.
+/// The probes of a dot with their results, networks and places, as in the globalping.io map's popup. For one probe
+/// and a single target, its result first and largest; for one probe when comparing, the network and place first,
+/// then each target's result on a row of its own. Several probes share their place above a row for each, worst
+/// result first, with each target's result in a column of its own: as many as the map has room for while the
+/// pointer is over the dot, and all of them, scrolling within that room, once the card is pinned.
 private struct ProbeCard: View {
-	let marker: ProbeMap.Marker
+	let group: MarkerGroup
 	let targets: [String]
 	let type: MeasurementType
+	/// Whether the card lists every probe, rather than the first few and how many more there are.
+	let showsAll: Bool
 
 	var body: some View {
 		let shape = RoundedRectangle(cornerRadius: CornerRadius.control)
 
 		Group {
-			if targets.count > 1 {
+			if group.markers.count > 1 {
+				list
+			} else if targets.count > 1 {
 				comparison
 			} else {
 				single
@@ -228,6 +312,11 @@ private struct ProbeCard: View {
 				.overlay { shape.strokeBorder(.gpCardBorder) }
 				.shadow(color: .gpShadow.opacity(0.18), radius: 8, y: 3)
 		}
+	}
+
+	/// The only probe of a card for one.
+	private var marker: ProbeMap.Marker {
+		group.markers[0]
 	}
 
 	private var single: some View {
@@ -266,6 +355,77 @@ private struct ProbeCard: View {
 		}
 	}
 
+	/// The most probes a card lists before it is pinned: more than the tallest map has room for.
+	static let maximumHoverRows = 12
+
+	private var list: some View {
+		let markers = group.markers
+
+		return VStack(alignment: .leading, spacing: Spacing.small) {
+			HStack(spacing: Spacing.xSmall) {
+				Text(group.place)
+					.font(.gpBodyMedium)
+					.foregroundStyle(.gpTextPrimary)
+					.lineLimit(1)
+
+				Text("· \(markers.count) probes")
+					.font(.gpBody)
+					.foregroundStyle(.gpTextSecondary)
+					.fixedSize()
+			}
+
+			ViewThatFits(in: .vertical) {
+				if showsAll {
+					// Every probe, scrolling only where the map has no room for all of them.
+					rows(markers[...])
+
+					ScrollView {
+						rows(markers[...])
+					}
+					.scrollBounceBehavior(.basedOnSize)
+					.scrollIndicatorsFlash(onAppear: true)
+				} else {
+					// As many probes as the map has room for, and how to see the rest.
+					ForEach((1...min(markers.count, Self.maximumHoverRows)).reversed(), id: \.self) { count in
+						VStack(alignment: .leading, spacing: Spacing.small) {
+							rows(markers.prefix(count))
+
+							if count < markers.count {
+								Text("and \(markers.count - count) more · click to see all")
+									.font(.gpSubLabel)
+									.foregroundStyle(.gpTextSecondary)
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+
+	private func rows(_ markers: ArraySlice<ProbeMap.Marker>) -> some View {
+		Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: Spacing.large, verticalSpacing: Spacing.xSmall) {
+			// When comparing, rows span the grid, with each target's results in a column of their own width.
+			if targets.count > 1 {
+				HStack(spacing: Spacing.large) {
+					Spacer(minLength: 0)
+
+					ForEach(Array(targets.enumerated()), id: \.offset) { _, target in
+						Text(target)
+							.font(.gpColumnHeader)
+							.foregroundStyle(.gpTextTertiary)
+							.lineLimit(1)
+							.truncationMode(.middle)
+							.frame(width: ProbeCardRow.resultWidth, alignment: .trailing)
+					}
+				}
+			}
+
+			ForEach(markers) { marker in
+				ProbeCardRow(marker: marker, place: marker.location.placeName == group.place ? nil : marker.location.placeName, type: type)
+			}
+		}
+	}
+
 	private var network: some View {
 		Text(marker.location.networkName)
 			.font(.gpBody)
@@ -278,6 +438,75 @@ private struct ProbeCard: View {
 			.font(.gpSubLabel)
 			.foregroundStyle(.gpTextSecondary)
 			.lineLimit(1)
+	}
+}
+
+/// One probe on a card for several, in the card's grid: its network, its place when it differs from the card's, and
+/// each target's result. With a single target they share a grid row; when comparing, the probe spans the grid and
+/// its network has a line of its own, so that it stays readable, above the place and the results under their
+/// targets.
+private struct ProbeCardRow: View {
+	let marker: ProbeMap.Marker
+	let place: String?
+	let type: MeasurementType
+
+	/// The width of a target's results and its name above them when comparing: room for `Probe offline`.
+	static let resultWidth: CGFloat = 88
+
+	var body: some View {
+		if marker.summaries.count > 1 {
+			VStack(alignment: .leading, spacing: Spacing.xxSmall) {
+				network
+
+				HStack(alignment: .firstTextBaseline, spacing: Spacing.large) {
+					if let place {
+						placeText(place)
+					}
+
+					Spacer(minLength: 0)
+
+					results
+						.frame(width: Self.resultWidth, alignment: .trailing)
+				}
+			}
+			// Apart from the probe above, closer to its own results.
+			.padding(.top, Spacing.xSmall)
+		} else {
+			GridRow {
+				VStack(alignment: .leading, spacing: 1) {
+					network
+
+					if let place {
+						placeText(place)
+					}
+				}
+
+				results
+					.fixedSize()
+					.gridColumnAlignment(.trailing)
+			}
+		}
+	}
+
+	private var network: some View {
+		Text(marker.location.networkName)
+			.font(.gpBody)
+			.foregroundStyle(.gpTextPrimary)
+			.lineLimit(1)
+	}
+
+	private func placeText(_ place: String) -> some View {
+		Text(place)
+			.font(.gpSubLabel)
+			.foregroundStyle(.gpTextSecondary)
+			.lineLimit(1)
+	}
+
+	private var results: some View {
+		ForEach(Array(marker.summaries.enumerated()), id: \.offset) { _, summary in
+			ProbeCardTiming(summary: summary, type: type)
+				.font(.gpBodyMedium)
+		}
 	}
 }
 
@@ -326,10 +555,14 @@ private struct ProbeCardTiming: View {
 	}
 }
 
-/// Places each probe's card above its dot, or below it where the map has no room above, and within the map's edges
-/// so that its clipping never cuts the card.
+/// Places each card above its dot, or below it where the map has no room above, or where a tall card has room
+/// neither above nor below, beside it on the side with more room, narrowed to fit there if it can; always within
+/// the map's edges so that its clipping never cuts the card.
 private struct ProbeCardLayout: Layout {
-	static let maximumWidth: CGFloat = 280
+	static let maximumWidth: CGFloat = 320
+	/// The narrowest a card gets to fit beside its dot; any narrower would cut its networks short, so it covers the
+	/// dot instead.
+	static let minimumBesideWidth: CGFloat = 240
 	/// From the dot's centre to the card: half an emphasised dot and a small gap.
 	static let gap = ProbeDots.emphasisedDiameter / 2 + Spacing.xSmall + Spacing.xxSmall
 	static let margin = Spacing.small
@@ -342,10 +575,26 @@ private struct ProbeCardLayout: Layout {
 		for subview in subviews {
 			let anchor = subview[ProbeCardAnchor.self]
 			let width = min(subview.sizeThatFits(.unspecified).width, Self.maximumWidth, max(bounds.width - 2 * Self.margin, 0))
-			let size = subview.sizeThatFits(ProposedViewSize(width: width, height: nil))
+			// A card that can scroll takes no more than the map's height.
+			let height = max(bounds.height - 2 * Self.margin, 0)
+			var size = subview.sizeThatFits(ProposedViewSize(width: width, height: height))
 			let above = anchor.y - Self.gap - size.height
-			let y = above >= Self.margin ? above : anchor.y + Self.gap
-			let x = min(max(anchor.x - size.width / 2, Self.margin), bounds.width - Self.margin - size.width)
+			let below = anchor.y + Self.gap
+			let origin: CGPoint
+
+			if above >= Self.margin || below + size.height <= bounds.height - Self.margin {
+				origin = CGPoint(x: anchor.x - size.width / 2, y: above >= Self.margin ? above : below)
+			} else {
+				let right = anchor.x + Self.gap
+				let rightRoom = bounds.width - Self.margin - right
+				let leftRoom = anchor.x - Self.gap - Self.margin
+
+				size = subview.sizeThatFits(ProposedViewSize(width: min(width, max(rightRoom, leftRoom, Self.minimumBesideWidth)), height: height))
+				origin = CGPoint(x: rightRoom >= leftRoom ? right : anchor.x - Self.gap - size.width, y: anchor.y - size.height / 2)
+			}
+
+			let x = min(max(origin.x, Self.margin), bounds.width - Self.margin - size.width)
+			let y = min(max(origin.y, Self.margin), bounds.height - Self.margin - size.height)
 
 			subview.place(at: CGPoint(x: bounds.minX + x, y: bounds.minY + y), anchor: .topLeading, proposal: ProposedViewSize(size))
 		}
@@ -358,7 +607,7 @@ private struct ProbeCardAnchor: LayoutValueKey {
 }
 
 /// A place on the map.
-private struct MapPoint {
+private struct MapPoint: Hashable {
 	/// Mercator coordinates in radians: x grows eastwards from `WorldMap.westEdge`, y southwards from the equator.
 	let x: CGFloat
 	let y: CGFloat

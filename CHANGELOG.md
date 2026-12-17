@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Results.** Probes at the same place on the map, such as several in one city, now share a card that lists each
+  probe's network and result, worst first, instead of showing only one of them, and clicking their dot pins a card
+  that scrolls through all of them. Their dot takes the colour of the worst result.
 - **Results.** A comparison's headline now gives the median of the per-probe differences between the targets, such as
   "faster on 2 of 3 probes · median 12 ms faster", instead of the difference between each target's own median, which
   could make the faster target look slower or far faster than it was at most probes.
