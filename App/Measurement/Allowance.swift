@@ -36,10 +36,13 @@ struct AllowanceSummary: View {
 	let signInProblem: String?
 	/// Whether the Mac is offline, which no measurement gets past.
 	let isOffline: Bool
+	/// Whether the line names the credits, unless they show next to it, as in the menu bar panel.
+	let showsCredits: Bool
 
 	/// The summary for a measurement of `draft`, from what the service knows of the account, the network and the
 	/// allowance.
-	init(draft: MeasurementDraft, service: GlobalpingService) {
+	init(draft: MeasurementDraft, service: GlobalpingService, showsCredits: Bool = true) {
+		self.showsCredits = showsCredits
 		cost = draft.maximumTestCount
 		targetCount = max(draft.targets.count, 1)
 		allowance = service.allowance
@@ -64,6 +67,9 @@ struct AllowanceSummary: View {
 				TimelineView(.periodic(from: .now, by: 30)) { context in
 					Text(remainingText(allowance, now: context.date))
 						.foregroundStyle(.gpTextSecondary)
+						// Wraps rather than widening a narrow place such as the menu bar panel.
+						.lineLimit(2)
+						.fixedSize(horizontal: false, vertical: true)
 				}
 
 				AllowanceMeter(fraction: allowance.remainingFraction, isShort: isShort)
@@ -75,7 +81,6 @@ struct AllowanceSummary: View {
 		.font(.gpCaption)
 		.monospacedDigit()
 		.lineLimit(1)
-		.fixedSize()
 		.gpAnimation(Motion.state, value: allowance)
 		.gpAnimation(Motion.state, value: signInProblem)
 		.gpAnimation(Motion.state, value: isOffline)
@@ -131,7 +136,7 @@ struct AllowanceSummary: View {
 		if let credits = allowance.credits, let coverage, coverage.credits > 0 || coverage.shortfall > 0 {
 			let hourly = allowance.remaining > 0 ? left : "Hourly tests used up"
 
-			return "\(hourly) · \(credits.formatted()) credits"
+			return showsCredits ? "\(hourly) · \(credits.formatted()) credits" : hourly
 		}
 
 		guard isShort, let minutes = allowance.minutesUntilReset(now: now) else {

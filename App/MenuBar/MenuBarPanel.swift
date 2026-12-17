@@ -65,7 +65,7 @@ struct MenuBarPanel: View {
 			Hairline(.rule)
 
 			MenuBarStatus(
-				tests: AllowanceSummary(draft: session.quickDraft, service: service),
+				tests: AllowanceSummary(draft: session.quickDraft, service: service, showsCredits: false),
 				schedules: SchedulesGlance(schedules, runner: scheduleRunner),
 				onOpenAccount: { show(.account) },
 				onOpenSchedules: { show(.schedule($0)) }

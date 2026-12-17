@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Menu bar.** When this hour's tests are used up, the panel no longer grows wider than its window and cuts off its
+  edges: the Tests line leaves the credits to their own row and wraps when it is long.
 - **Settings.** The Settings window now uses Globalping's own page, cards and colours, like its other windows, instead
   of the system's grey sections, which its dropdowns didn't match.
 - **Results.** The probe map's sea is deep navy again in dark mode, so the continents stand out from it instead of
