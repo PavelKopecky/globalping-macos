@@ -36,6 +36,8 @@
   threshold below 1 ms, which would alert on every run, and a custom interval outside 5 minutes to 24 hours, with a
   message below the field. The custom interval's arrows now stop at 24 hours.
 - **Number fields.** Pasting a huge number into a number field, such as the probe count, no longer crashes Globalping.
+- **History.** Choosing a shorter "Keep measurements" period on a large history no longer freezes Globalping while the
+  older measurements are deleted.
 
 ## 1.0.0
 

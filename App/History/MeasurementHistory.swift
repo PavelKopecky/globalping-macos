@@ -23,6 +23,8 @@ final class MeasurementHistory {
 	private let client: any MeasurementFetching
 	/// Who follows each recorded run being followed right now, so a run is never polled and saved by two.
 	private var followers: [UUID: RunFollower] = [:]
+	/// The latest retention pass (`maintain(now:)`, `prune(keeping:now:)`); each waits for the one before it.
+	private var maintenance: Task<Void, Never>?
 
 	private static let logger = Logger(subsystem: "io.globalping.mac", category: "History")
 
@@ -253,12 +255,31 @@ final class MeasurementHistory {
 	/// Applies the retention setting and trims old schedule runs to their figures (`ScheduleRetention`). Runs at launch
 	/// and, while the app keeps running, once a day from the schedule runner.
 	func maintain(now: Date) {
-		prune(keeping: HistoryRetention.current, now: now)
-		trimScheduleRuns(now: now)
+		runMaintenance {
+			await self.deleteRecords(beyond: HistoryRetention.current, now: now)
+			await self.trimScheduleRuns(now: now)
+		}
 	}
 
-	/// Deletes unpinned records older than `retention` allows. Runs still in progress are kept.
+	/// Deletes unpinned records older than `retention` allows, such as right after the user chose a shorter one. Runs
+	/// still in progress are kept.
 	func prune(keeping retention: HistoryRetention, now: Date) {
+		runMaintenance {
+			await self.deleteRecords(beyond: retention, now: now)
+		}
+	}
+
+	/// Starts `pass` once the passes started before it have finished, so no two change the same records.
+	private func runMaintenance(_ pass: @escaping @MainActor () async -> Void) {
+		let previous = maintenance
+
+		maintenance = Task {
+			await previous?.value
+			await pass()
+		}
+	}
+
+	private func deleteRecords(beyond retention: HistoryRetention, now: Date) async {
 		guard let days = retention.days, let cutoff = Calendar.current.date(byAdding: .day, value: -days, to: now) else {
 			return
 		}
@@ -268,23 +289,15 @@ final class MeasurementHistory {
 			!record.isPinned && record.createdAt < cutoff && record.statusRawValue != inProgress
 		})
 
-		do {
-			let records = try context.fetch(descriptor)
-
-			// Deleted one by one rather than in a batch, so the history's queries and open records see it.
-			for record in records {
-				context.delete(record)
-			}
-
-			save()
-		} catch {
-			Self.logger.error("Could not prune the history: \(error.localizedDescription, privacy: .public)")
+		// Deleted one by one rather than in a batch, so the history's queries and open records see it.
+		await changeInChunks(descriptor, failure: "Could not prune the history") { record in
+			context.delete(record)
 		}
 	}
 
 	/// Deletes the full results of unpinned schedule runs older than `ScheduleRetention.fullResultsDays`, keeping their
 	/// figures for the list and the schedule's chart.
-	func trimScheduleRuns(now: Date) {
+	private func trimScheduleRuns(now: Date) async {
 		guard let cutoff = Calendar.current.date(byAdding: .day, value: -ScheduleRetention.fullResultsDays, to: now) else {
 			return
 		}
@@ -294,19 +307,42 @@ final class MeasurementHistory {
 			record.isScheduled && !record.isPinned && !record.isSummaryOnly && record.createdAt < cutoff && record.statusRawValue != inProgress
 		})
 
-		do {
-			for record in try context.fetch(descriptor) {
-				if let results = record.results {
-					context.delete(results)
-				}
-
-				record.results = nil
-				record.isSummaryOnly = true
+		await changeInChunks(descriptor, failure: "Could not trim schedule runs") { record in
+			if let results = record.results {
+				context.delete(results)
 			}
 
-			save()
+			record.results = nil
+			record.isSummaryOnly = true
+		}
+	}
+
+	/// Applies `change` to the records `descriptor` matches, a chunk at a time on the main context, saving and letting
+	/// the app respond between chunks, so a large store does not hold up the interface. `change` must take a record out
+	/// of `descriptor`'s matches, as the next chunk is fetched with the same descriptor. Each chunk is matched afresh,
+	/// so a record pinned meanwhile is left alone.
+	private func changeInChunks(_ descriptor: FetchDescriptor<MeasurementRecord>, failure: String, change: (MeasurementRecord) -> Void) async {
+		var descriptor = descriptor
+		descriptor.fetchLimit = 500
+
+		do {
+			while true {
+				let records = try context.fetch(descriptor)
+
+				for record in records {
+					change(record)
+				}
+
+				try context.save()
+
+				guard records.count == descriptor.fetchLimit else {
+					return
+				}
+
+				await Task.yield()
+			}
 		} catch {
-			Self.logger.error("Could not trim schedule runs: \(error.localizedDescription, privacy: .public)")
+			Self.logger.error("\(failure, privacy: .public): \(error.localizedDescription, privacy: .public)")
 		}
 	}
 
