@@ -87,9 +87,12 @@ public struct MeasurementDraft: Sendable, Hashable, Codable {
 		targets.count > 1
 	}
 
-	/// The most tests the draft can use: one per probe and target.
+	/// The most tests the draft can use: one per probe and target. A count that would overflow saturates instead,
+	/// since a typed limit's count is shown before `requests(maximumLimit:)` refuses the limit.
 	public var maximumTestCount: Int {
-		limit * max(targets.count, 1)
+		let (count, overflow) = limit.multipliedReportingOverflow(by: max(targets.count, 1))
+
+		return overflow ? (limit < 0 ? .min : .max) : count
 	}
 
 	/// Whether the port applies to the chosen protocol; the API ignores it otherwise.

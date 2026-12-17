@@ -19,6 +19,10 @@
   of a comparison even on the same host, titling each with its URL.
 - **New Measurement.** An HTTP target given as a URL with an IP address no longer offers an IP version, which the API
   rejects for IP targets.
+- **Schedules.** Saving a schedule now refuses a packet loss threshold above 99 %, which could never alert, a latency
+  threshold below 1 ms, which would alert on every run, and a custom interval outside 5 minutes to 24 hours, with a
+  message below the field. The custom interval's arrows now stop at 24 hours.
+- **Number fields.** Pasting a huge number into a number field, such as the probe count, no longer crashes Globalping.
 
 ## 1.0.0
 

@@ -32,22 +32,31 @@ struct FormField<Content: View>: View {
 				.frame(width: 0, height: FormFieldMetrics.messageSlotHeight)
 				.overlay(alignment: .topLeading) {
 					if let message {
-						HStack(spacing: Spacing.xSmall) {
-							FailureDot()
-
-							Text(message)
-								.font(.gpSubLabel)
-								.foregroundStyle(.gpFailure)
-								.lineLimit(1)
-						}
-						.fixedSize()
-						.padding(.top, FormFieldMetrics.messageSpacing)
-						.help(message)
-						.transition(.opacity)
+						FieldMessage(message: message)
+							.padding(.top, FormFieldMetrics.messageSpacing)
+							.transition(.opacity)
 					}
 				}
 		}
 		.gpAnimation(Motion.state, value: message)
+	}
+}
+
+/// An error below a control, on one line; its tooltip has it in full.
+struct FieldMessage: View {
+	let message: String
+
+	var body: some View {
+		HStack(spacing: Spacing.xSmall) {
+			FailureDot()
+
+			Text(message)
+				.font(.gpSubLabel)
+				.foregroundStyle(.gpFailure)
+				.lineLimit(1)
+		}
+		.fixedSize()
+		.help(message)
 	}
 }
 

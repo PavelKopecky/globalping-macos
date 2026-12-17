@@ -4,6 +4,8 @@ import Foundation
 public struct ScheduleInterval: Sendable, Hashable, Codable, Comparable {
 	/// The shortest interval: a schedule runs at most every five minutes.
 	public static let minimumMinutes = 5
+	/// The longest interval a schedule can be given: 24 hours.
+	public static let maximumMinutes = 24 * 60
 	/// The intervals offered as presets: 5, 15 and 30 minutes, and 1, 6, 12 and 24 hours.
 	public static let presets: [ScheduleInterval] = [5, 15, 30, 60, 360, 720, 1440].map { ScheduleInterval(minutes: $0) }
 
@@ -14,8 +16,9 @@ public struct ScheduleInterval: Sendable, Hashable, Codable, Comparable {
 		self.minutes = max(minutes, Self.minimumMinutes)
 	}
 
+	/// In floating point, so the cost of a typed interval of any length can be shown before the editor refuses it.
 	public var seconds: TimeInterval {
-		TimeInterval(minutes * 60)
+		TimeInterval(minutes) * 60
 	}
 
 	public var isPreset: Bool {

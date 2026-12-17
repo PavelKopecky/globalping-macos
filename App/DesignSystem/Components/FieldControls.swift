@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// A whole number in a field well, typed or stepped with the chevrons at its trailing edge. Holding a chevron
-/// keeps stepping.
+/// keeps stepping. The chevrons keep to `range`, but a typed number is taken as it is, so the caller validates it.
 struct NumberField: View {
 	let title: String
 	@Binding var value: Int
@@ -41,16 +41,14 @@ struct NumberField: View {
 				}
 				.accessibilityLabel(title)
 				.accessibilityAdjustableAction { direction in
-					switch direction {
-						case .increment: value = min(value + 1, range.upperBound)
-						case .decrement: value = max(value - 1, range.lowerBound)
-						@unknown default: break
+					if let stepped = stepped(direction) {
+						value = stepped
 					}
 				}
 
 			VStack(spacing: 0) {
-				step("Increase \(title)", systemImage: "chevron.up", by: 1)
-				step("Decrease \(title)", systemImage: "chevron.down", by: -1)
+				step("Increase \(title)", systemImage: "chevron.up", direction: .increment)
+				step("Decrease \(title)", systemImage: "chevron.down", direction: .decrement)
 			}
 			.buttonRepeatBehavior(.enabled)
 			// The chevrons sit closer to the edge than text does.
@@ -64,19 +62,31 @@ struct NumberField: View {
 
 	/// A chevron that steps the value. Its glyph sits towards the other chevron, so the pair reads as one stepper as
 	/// in AppKit's, while each keeps its whole half of the field as its target.
-	private func step(_ label: String, systemImage: String, by delta: Int) -> some View {
-		let stepped = value + delta
+	private func step(_ label: String, systemImage: String, direction: AccessibilityAdjustmentDirection) -> some View {
+		let stepped = stepped(direction)
 
 		return Button {
-			value = min(max(stepped, range.lowerBound), range.upperBound)
+			if let stepped {
+				value = stepped
+			}
 		} label: {
 			Label(label, systemImage: systemImage)
-				.padding(delta > 0 ? .top : .bottom, 7)
+				.padding(direction == .increment ? .top : .bottom, 7)
 		}
 		.font(.system(size: 10, weight: .semibold))
 		.gpIconButtonStyle(width: 18, height: 16)
 		// The chevron fades at the end of the range.
-		.disabled(!range.contains(stepped))
+		.disabled(stepped == nil)
+	}
+
+	/// The value one step in `direction`, brought into the range, such as a typed number past it; `nil` at the end of
+	/// the range. The value is compared with the range before stepping, so no typed number can overflow.
+	private func stepped(_ direction: AccessibilityAdjustmentDirection) -> Int? {
+		switch direction {
+			case .increment: value < range.upperBound ? max(value + 1, range.lowerBound) : nil
+			case .decrement: value > range.lowerBound ? min(value - 1, range.upperBound) : nil
+			@unknown default: nil
+		}
 	}
 }
 

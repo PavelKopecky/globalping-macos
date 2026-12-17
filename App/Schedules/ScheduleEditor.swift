@@ -6,6 +6,19 @@ import SwiftUI
 /// which probes, its alert rules, and what it costs against the hourly allowance. Saving asks for permission to
 /// notify, the first time.
 struct ScheduleEditor: View {
+	/// The editor's own typed settings, for the message of a value out of range.
+	private enum Setting {
+		case interval
+		case lossThreshold
+		case latencyThreshold
+	}
+
+	private static let intervalRange = ScheduleInterval.minimumMinutes...ScheduleInterval.maximumMinutes
+	/// Loss is never above 100 %, so a threshold of 100 % or more would never alert.
+	private static let lossRange = 0...99
+	/// A threshold of 0 ms or less would alert on every run.
+	private static let latencyRange = 1...60_000
+
 	let request: ScheduleEditorRequest
 	/// The tallest the sheet may be, to stay within its window; it scrolls what does not fit.
 	let maximumHeight: CGFloat
@@ -27,6 +40,8 @@ struct ScheduleEditor: View {
 	@State private var lossThreshold = 5
 	@State private var latencyThreshold = 200
 	@State private var failure: RunFailure?
+	/// The settings out of range when saving was last tried.
+	@State private var settingMessages: [Setting: String] = [:]
 	@State private var showsAdvanced = false
 	@Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -155,23 +170,25 @@ struct ScheduleEditor: View {
 				GridRow {
 					rowLabel("Runs")
 
-					HStack(spacing: Spacing.small) {
-						MenuField(
-							title: "Interval",
-							selection: intervalSelection,
-							options: ScheduleInterval.presets.map { .init(value: $0.minutes, title: $0.title) } + [.init(value: 0, title: "Custom…")]
-						)
+					withMessage(of: .interval) {
+						HStack(spacing: Spacing.small) {
+							MenuField(
+								title: "Interval",
+								selection: intervalSelection,
+								options: ScheduleInterval.presets.map { .init(value: $0.minutes, title: $0.title) } + [.init(value: 0, title: "Custom…")]
+							)
 
-						if isCustomInterval {
-							Text("Every")
-								.font(.gpBody)
-								.foregroundStyle(.gpTextSecondary)
+							if isCustomInterval {
+								Text("Every")
+									.font(.gpBody)
+									.foregroundStyle(.gpTextSecondary)
 
-							NumberField(title: "Minutes", value: $intervalMinutes, range: ScheduleInterval.minimumMinutes...(7 * 24 * 60))
+								NumberField(title: "Minutes", value: $intervalMinutes, range: Self.intervalRange, isInvalid: settingMessages[.interval] != nil)
 
-							Text("min")
-								.font(.gpBody)
-								.foregroundStyle(.gpTextSecondary)
+								Text("min")
+									.font(.gpBody)
+									.foregroundStyle(.gpTextSecondary)
+							}
 						}
 					}
 				}
@@ -197,18 +214,29 @@ struct ScheduleEditor: View {
 		SectionCard("Alerts") {
 			VStack(alignment: .leading, spacing: Spacing.medium) {
 				if draft.type.measuresPacketLoss {
-					thresholdRule("Packet loss above", isOn: lossBinding, value: $lossThreshold, range: 0...99, unit: "%")
+					withMessage(of: .lossThreshold) {
+						thresholdRule("Packet loss above", isOn: lossBinding, value: $lossThreshold, range: Self.lossRange, unit: "%", setting: .lossThreshold)
+					}
 				}
 
-				HStack(spacing: Spacing.small) {
-					thresholdRule("\(draft.type.latencyName.capitalizedFirst) above", isOn: latencyBinding, value: $latencyThreshold, range: 1...60_000, unit: "ms")
+				withMessage(of: .latencyThreshold) {
+					HStack(spacing: Spacing.small) {
+						thresholdRule(
+							"\(draft.type.latencyName.capitalizedFirst) above",
+							isOn: latencyBinding,
+							value: $latencyThreshold,
+							range: Self.latencyRange,
+							unit: "ms",
+							setting: .latencyThreshold
+						)
 
-					MenuField(
-						title: "Which latency",
-						selection: $rules.latencyScope,
-						options: [.init(value: .median, title: "at the median"), .init(value: .anyProbe, title: "on any probe")]
-					)
-					.disabled(rules.latencyAbove == nil)
+						MenuField(
+							title: "Which latency",
+							selection: $rules.latencyScope,
+							options: [.init(value: .median, title: "at the median"), .init(value: .anyProbe, title: "on any probe")]
+						)
+						.disabled(rules.latencyAbove == nil)
+					}
 				}
 
 				if draft.type == .http {
@@ -291,18 +319,31 @@ struct ScheduleEditor: View {
 			.gridColumnAlignment(.trailing)
 	}
 
-	private func thresholdRule(_ title: String, isOn: Binding<Bool>, value: Binding<Int>, range: ClosedRange<Int>, unit: String) -> some View {
+	private func thresholdRule(_ title: String, isOn: Binding<Bool>, value: Binding<Int>, range: ClosedRange<Int>, unit: String, setting: Setting) -> some View {
 		HStack(spacing: Spacing.small) {
 			Toggle(title, isOn: isOn)
 				.toggleStyle(.gpCheckbox)
 
-			NumberField(title: title, value: value, range: range, width: 80)
+			NumberField(title: title, value: value, range: range, isInvalid: settingMessages[setting] != nil, width: 80)
 				.disabled(!isOn.wrappedValue)
 
 			Text(unit)
 				.font(.gpBody)
 				.foregroundStyle(.gpTextSecondary)
 		}
+	}
+
+	/// `content` with the message of `setting` below it, while saving refuses the setting.
+	private func withMessage(of setting: Setting, @ViewBuilder content: () -> some View) -> some View {
+		VStack(alignment: .leading, spacing: FormFieldMetrics.messageSpacing) {
+			content()
+
+			if let message = settingMessages[setting] {
+				FieldMessage(message: message)
+					.transition(.opacity)
+			}
+		}
+		.gpAnimation(Motion.state, value: settingMessages[setting])
 	}
 
 	// MARK: - State
@@ -373,11 +414,36 @@ struct ScheduleEditor: View {
 		latencyThreshold = Int(rules.latencyAbove ?? 200)
 	}
 
+	/// The settings in use that are out of range, with what to choose instead.
+	private var settingIssues: [Setting: String] {
+		var issues: [Setting: String] = [:]
+
+		if isCustomInterval, !Self.intervalRange.contains(intervalMinutes) {
+			issues[.interval] = "Choose between \(Self.intervalRange.lowerBound) and \(Self.intervalRange.upperBound.formatted()) minutes (\(Self.intervalRange.upperBound / 60) hours)."
+		}
+
+		if draft.type.measuresPacketLoss, rules.lossAbove != nil, !Self.lossRange.contains(lossThreshold) {
+			issues[.lossThreshold] = "Choose between \(Self.lossRange.lowerBound) and \(Self.lossRange.upperBound) %."
+		}
+
+		if rules.latencyAbove != nil, !Self.latencyRange.contains(latencyThreshold) {
+			issues[.latencyThreshold] = "Choose between \(Self.latencyRange.lowerBound) and \(Self.latencyRange.upperBound.formatted()) ms."
+		}
+
+		return issues
+	}
+
 	private func save() {
+		settingMessages = settingIssues
+
 		do {
 			_ = try draft.requests(maximumLimit: service.maximumProbeLimit)
+			failure = nil
 		} catch {
 			failure = RunFailure(error, accountKind: service.account.kind)
+		}
+
+		guard failure == nil, settingMessages.isEmpty else {
 			return
 		}
 
