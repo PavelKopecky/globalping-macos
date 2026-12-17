@@ -8,10 +8,16 @@ import Network
 @MainActor
 @Observable
 final class GlobalpingService {
-	/// The probes currently online, indexed for location suggestions.
-	enum ProbeDirectory {
-		case loading
-		case loaded(LocationSuggestionIndex)
+	/// The probes online when the directory was last loaded, indexed for location suggestions.
+	private struct ProbeDirectory {
+		let index: LocationSuggestionIndex
+		let loadedAt: Date
+	}
+
+	/// Where loading the probe directory stands.
+	private enum ProbeLoad {
+		case idle
+		case running(Task<Void, Never>)
 		case failed
 	}
 
@@ -70,12 +76,16 @@ final class GlobalpingService {
 	nonisolated static let signedInHourlyTests = 500
 	nonisolated static let anonymousProbeLimit = 50
 	nonisolated static let signedInProbeLimit = 500
+	/// How long a probe directory is used before `loadProbes()` loads it again, so that suggestions follow the probes
+	/// that come and go while the app stays open.
+	private static let probeDirectoryMaxAge: TimeInterval = 3 * 60 * 60
 
 	let account: Account
 	let client: GlobalpingClient
 	/// Whether the Mac has a network connection; `nil` until `monitorNetwork()` hears first, and in previews.
 	private(set) var isOnline: Bool?
-	private var probeDirectory = ProbeDirectory.loading
+	private var probeDirectory: ProbeDirectory?
+	@ObservationIgnored private var probeLoad = ProbeLoad.idle
 	private(set) var allowance: Allowance?
 	@ObservationIgnored private var pathMonitor: NWPathMonitor?
 
@@ -96,15 +106,11 @@ final class GlobalpingService {
 
 	/// The location suggestions from the probes online, once they have loaded; `loadProbes()` loads them.
 	var suggestionIndex: LocationSuggestionIndex? {
-		if case .loaded(let index) = probeDirectory {
-			return index
-		}
-
-		return nil
+		probeDirectory?.index
 	}
 
-	/// Follows the Mac's network connection for `isOnline`. When it comes back, a probe directory that failed to load
-	/// loads again.
+	/// Follows the Mac's network connection for `isOnline`. When it comes back after the probe directory failed to
+	/// load, it loads again.
 	func monitorNetwork() {
 		guard pathMonitor == nil else {
 			return
@@ -122,7 +128,7 @@ final class GlobalpingService {
 
 				self.isOnline = isOnline
 
-				if isOnline, case .failed = self.probeDirectory {
+				if isOnline, case .failed = self.probeLoad {
 					Task {
 						await self.loadProbes()
 					}
@@ -135,22 +141,34 @@ final class GlobalpingService {
 		pathMonitor = monitor
 	}
 
-	/// Loads the probe directory unless it is loaded. A failed load is retried.
-	func loadProbes() async {
-		if case .loaded = probeDirectory {
+	/// Loads the probe directory unless one younger than `probeDirectoryMaxAge` is loaded, or waits for the load
+	/// already running. The current directory stays in use until a new one replaces it, and a failed load leaves it as
+	/// it was, to be retried.
+	func loadProbes(now: Date = .now) async {
+		if case .running(let load) = probeLoad {
+			await load.value
 			return
 		}
 
-		probeDirectory = .loading
-
-		do {
-			let probes = try await client.probes()
-			// Indexing thousands of probes takes a moment, so it happens off the main actor.
-			let index = await Task.detached(priority: .userInitiated) { LocationSuggestionIndex(probes: probes) }.value
-			probeDirectory = .loaded(index)
-		} catch {
-			probeDirectory = .failed
+		if let probeDirectory, now.timeIntervalSince(probeDirectory.loadedAt) < Self.probeDirectoryMaxAge {
+			return
 		}
+
+		// Not tied to the caller, so a view that goes away does not cancel the load the others wait for.
+		let load = Task {
+			do {
+				let probes = try await client.probes()
+				// Indexing thousands of probes takes a moment, so it happens off the main actor.
+				let index = await Task.detached(priority: .userInitiated) { LocationSuggestionIndex(probes: probes) }.value
+				probeDirectory = ProbeDirectory(index: index, loadedAt: now)
+				probeLoad = .idle
+			} catch {
+				probeLoad = .failed
+			}
+		}
+
+		probeLoad = .running(load)
+		await load.value
 	}
 
 	/// Fetches the current allowance. Failures keep the last known one, which is only an estimate anyway; a rejected

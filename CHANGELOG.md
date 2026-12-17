@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Locations.** Location suggestions now load again when they are more than three hours old, so they follow the
+  probes that come and go while Globalping stays open, and a failed load keeps the current suggestions instead of
+  removing them.
 - **Results.** You can now finish a measurement that stopped early, because you stopped it or its results stopped
   updating: Finish gets the rest of the results Globalping went on measuring, without running it again or using tests,
   and saves them with the run in History. When Globalping no longer has them, it says so and keeps what was saved.

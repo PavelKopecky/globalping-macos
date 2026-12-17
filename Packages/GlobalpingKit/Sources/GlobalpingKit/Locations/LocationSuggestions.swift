@@ -44,7 +44,7 @@ public struct LocationSuggestionGroup: Sendable, Hashable, Identifiable {
 /// city, region, US state and network; earlier `+` parts of the location narrow the probes; matches are ranked by
 /// how well they match the typed part (whole line, line prefix, whole word, word prefix, substring), then by probe
 /// count; and at most `limit` suggestions are spread across the categories.
-public struct LocationSuggestionIndex: Sendable {
+public struct LocationSuggestionIndex: Sendable, Identifiable {
 	/// One probe with its searchable values, as the website's `createNormalizedProbeList` builds them. Multi-line
 	/// values hold every name the probe answers to, one per line.
 	struct IndexedProbe: Sendable {
@@ -130,6 +130,8 @@ public struct LocationSuggestionIndex: Sendable {
 		}
 	}
 
+	/// Distinct for each index built, so a field can tell that the probe list was loaded again.
+	public let id = UUID()
 	let probes: [IndexedProbe]
 
 	public init(probes: [Probe]) {

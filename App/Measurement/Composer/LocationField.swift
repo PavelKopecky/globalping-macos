@@ -19,11 +19,12 @@ struct LocationField: View {
 	@State private var highlighted: String?
 	/// The open suggestions; empty while the list is closed. Kept in state so hovering does not rank them again.
 	@State private var groups: [LocationSuggestionGroup] = []
-	/// The candidates for the location's earlier `+` parts, kept so typing the current part only ranks them.
-	@State private var candidates: LocationSuggestionIndex.Candidates?
+	/// The candidates for the location's earlier `+` parts in the index they came from, kept so typing the current part
+	/// only ranks them.
+	@State private var candidates: (indexID: LocationSuggestionIndex.ID, value: LocationSuggestionIndex.Candidates)?
 
 	private var trigger: SuggestionTrigger {
-		SuggestionTrigger(text: text, isOpen: isFocused && !isDismissed, hasIndex: index != nil)
+		SuggestionTrigger(text: text, isOpen: isFocused && !isDismissed, indexID: index?.id)
 	}
 
 	var body: some View {
@@ -67,7 +68,7 @@ struct LocationField: View {
 		}
 	}
 
-	/// The suggestions for `text`, ranking the kept candidates unless an earlier `+` part changed.
+	/// The suggestions for `text`, ranking the kept candidates unless an earlier `+` part or the index changed.
 	private func suggestionGroups() -> [LocationSuggestionGroup] {
 		guard let index else {
 			return []
@@ -75,12 +76,12 @@ struct LocationField: View {
 
 		let context = LocationQuery.EditContext(text: text)
 
-		if let candidates, candidates.conditions == context.conditions {
-			return candidates.suggestions(for: context)
+		if let candidates, candidates.indexID == index.id, candidates.value.conditions == context.conditions {
+			return candidates.value.suggestions(for: context)
 		}
 
 		let narrowed = index.candidates(matching: context.conditions)
-		candidates = narrowed
+		candidates = (index.id, narrowed)
 
 		return narrowed.suggestions(for: context)
 	}
@@ -141,7 +142,8 @@ struct LocationField: View {
 private struct SuggestionTrigger: Equatable {
 	let text: String
 	let isOpen: Bool
-	let hasIndex: Bool
+	/// Which index the suggestions come from, so an open list follows a newly loaded one.
+	let indexID: LocationSuggestionIndex.ID?
 }
 
 /// The list of suggestions under the location field, grouped by category, with each suggestion's probe count.
