@@ -5,6 +5,16 @@ import Testing
 
 private let start = TestClock.start
 
+/// Four minutes from now as the system words it in short. The wording is the system's own and differs between macOS
+/// versions and languages ("in 4 min", "in 4m"), so the tests compare with it rather than with one machine's text.
+private var inFourMinutes: String {
+	let formatter = RelativeDateTimeFormatter()
+	formatter.dateTimeStyle = .named
+	formatter.unitsStyle = .abbreviated
+
+	return formatter.localizedString(fromTimeInterval: 4 * 60)
+}
+
 @Suite("Schedule health")
 @MainActor
 struct ScheduleHealthTests {
@@ -112,7 +122,7 @@ struct ScheduleHealthTests {
 		let schedule = ranSchedule(app)
 		schedule.nextDueAt = start.addingTimeInterval(4 * 60)
 
-		#expect(schedule.nextRunText(now: start) == "in 4 min")
+		#expect(schedule.nextRunText(now: start) == inFourMinutes)
 		#expect(schedule.nextRunText(now: start.addingTimeInterval(4 * 60)) == "Due now")
 		#expect(schedule.nextRunText(now: start.addingTimeInterval(5 * 60)) == "Due now")
 	}
@@ -134,7 +144,7 @@ struct SchedulesGlanceTests {
 	func overviewWhileRunning() {
 		let glance = SchedulesGlance(count: 3, enabledCount: 3, nextRun: start.addingTimeInterval(4 * 60))
 
-		#expect(glance.overview(now: start) == "3 running · next in 4 min")
+		#expect(glance.overview(now: start) == "3 running · next \(inFourMinutes)")
 	}
 
 	@Test("The overview says when every schedule is paused")
