@@ -210,7 +210,10 @@ enum RunStatus {
 }
 
 /// Which of two compared targets was faster, once both have finished: on how many of the probes that measured
-/// both, and by how much at the median.
+/// both, and by how much at the median of those probes' differences. The size is how much slower the other target was
+/// than the faster one at each probe, unsigned and worded as "faster", so it never contradicts the win count: the
+/// probe table's Difference column signs the same differences as the second target minus the first. A median that
+/// shows as zero, when most probes are ties, is left out.
 private struct ComparisonVerdict {
 	let text: String
 
@@ -219,23 +222,24 @@ private struct ComparisonVerdict {
 			return nil
 		}
 
-		let pairs = run.probeRows.compactMap { row -> (Double, Double)? in
+		// How much slower the second target was than the first at each probe that measured both.
+		let differences = run.probeRows.compactMap { row -> Double? in
 			let latencies = row.results.map { $0.flatMap { ResultSummary(result: $0).latency } }
 
 			guard latencies.count == 2, let first = latencies[0], let second = latencies[1] else {
 				return nil
 			}
 
-			return (first, second)
+			return second - first
 		}
 
-		guard !pairs.isEmpty else {
+		guard !differences.isEmpty else {
 			return nil
 		}
 
-		let firstWins = pairs.count { $0.0 < $0.1 }
-		let secondWins = pairs.count { $0.1 < $0.0 }
-		let probes = pairs.count == 1 ? "1 probe" : "\(pairs.count) probes"
+		let firstWins = differences.count { $0 > 0 }
+		let secondWins = differences.count { $0 < 0 }
+		let probes = differences.count == 1 ? "1 probe" : "\(differences.count) probes"
 
 		guard firstWins != secondWins else {
 			text = "Neither target is faster on most of the \(probes)"
@@ -243,10 +247,12 @@ private struct ComparisonVerdict {
 		}
 
 		let winner = firstWins > secondWins ? 0 : 1
-		// Both have a median: `pairs` is not empty.
-		let medians = [pairs.map(\.0), pairs.map(\.1)].map { ResultStatistics.median(ofSorted: $0.sorted())! }
-		let difference = medians[winner] - medians[1 - winner]
+		let verdict = "\(run.targets[winner].target) is faster on \(max(firstWins, secondWins)) of \(probes)"
+		// Not negative: the winner was faster at more probes than it was slower, so at least half of these are not
+		// negative. `differences` is not empty, so there is a median. `0 - $0` keeps a tie at zero, where `-$0` would
+		// make it −0, which formats with a sign.
+		let margin = ResultStatistics.median(ofSorted: differences.map { winner == 0 ? $0 : 0 - $0 }.sorted())!
 
-		text = "\(run.targets[winner].target) is faster on \(max(firstWins, secondWins)) of \(probes) · median \(difference.formattedSignedLatency) ms"
+		text = margin.formattedLatency == 0.0.formattedLatency ? verdict : "\(verdict) · median \(margin.formattedLatency) ms faster"
 	}
 }

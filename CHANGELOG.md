@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Results.** A comparison's headline now gives the median of the per-probe differences between the targets, such as
+  "faster on 2 of 3 probes · median 12 ms faster", instead of the difference between each target's own median, which
+  could make the faster target look slower or far faster than it was at most probes.
 - **Schedules.** A schedule's trend now breaks its line, band and packet loss where the schedule didn't run, such as
   while the Mac slept or Globalping was closed, instead of drawing a straight line across the gap as if it had data.
 - **Schedules.** A schedule's trend now draws only runs of its current measurement type, so after changing a ping
