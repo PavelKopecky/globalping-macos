@@ -11,19 +11,15 @@ enum QuickMeasureDefaults {
 	private static let limitKey = "quickMeasure.limit"
 
 	/// The draft to start from: the last run's choices, or ping from anywhere ("World") on a few probes.
-	static func draft() -> MeasurementDraft {
-		let defaults = UserDefaults.standard
-
-		return MeasurementDraft(
+	static func draft(in defaults: UserDefaults = .standard) -> MeasurementDraft {
+		MeasurementDraft(
 			type: defaults.string(forKey: typeKey).flatMap(MeasurementType.init(rawValue:)) ?? .ping,
 			location: defaults.string(forKey: locationKey) ?? "",
 			limit: defaults.object(forKey: limitKey) as? Int ?? limit
 		)
 	}
 
-	static func remember(_ draft: MeasurementDraft) {
-		let defaults = UserDefaults.standard
-
+	static func remember(_ draft: MeasurementDraft, in defaults: UserDefaults = .standard) {
 		defaults.set(draft.type.rawValue, forKey: typeKey)
 		defaults.set(draft.location, forKey: locationKey)
 		defaults.set(draft.limit, forKey: limitKey)

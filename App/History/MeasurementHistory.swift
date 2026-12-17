@@ -25,20 +25,30 @@ final class MeasurementHistory {
 	private var followers: [UUID: RunFollower] = [:]
 	/// The latest retention pass (`maintain(now:)`, `prune(keeping:now:)`); each waits for the one before it.
 	private var maintenance: Task<Void, Never>?
+	/// How polling waits between requests (`MeasurementPoller`).
+	private let sleep: MeasurementPoller.Sleep
 
 	private static let logger = Logger(subsystem: "io.globalping.mac", category: "History")
 
-	private init(container: ModelContainer, couldNotOpenStore: Bool, client: any MeasurementFetching) {
+	private init(
+		container: ModelContainer,
+		couldNotOpenStore: Bool,
+		client: any MeasurementFetching,
+		sleep: @escaping MeasurementPoller.Sleep = { try await Task.sleep(for: $0) }
+	) {
 		self.container = container
 		self.couldNotOpenStore = couldNotOpenStore
 		self.client = client
+		self.sleep = sleep
 	}
 
 	/// The history in the store in Application Support, or in an empty one in memory when it cannot be opened, so the
 	/// app still runs.
-	static func live(client: any MeasurementFetching) -> MeasurementHistory {
+	///
+	/// - Parameter storeURL: The store's file instead of the one in Application Support, for tests.
+	static func live(client: any MeasurementFetching, storeURL: URL? = nil) -> MeasurementHistory {
 		let schema = Self.schema
-		let configuration = ModelConfiguration("History", schema: schema)
+		let configuration = storeURL.map { ModelConfiguration("History", schema: schema, url: $0) } ?? ModelConfiguration("History", schema: schema)
 
 		do {
 			let container = try ModelContainer(for: schema, migrationPlan: HistoryMigrationPlan.self, configurations: configuration)
@@ -51,9 +61,14 @@ final class MeasurementHistory {
 		}
 	}
 
-	/// An empty history in memory, for previews.
-	static func inMemory(client: any MeasurementFetching) -> MeasurementHistory {
-		MeasurementHistory(container: inMemoryContainer(), couldNotOpenStore: false, client: client)
+	/// An empty history in memory, for previews and tests.
+	///
+	/// - Parameter sleep: How polling waits between requests.
+	static func inMemory(
+		client: any MeasurementFetching,
+		sleep: @escaping MeasurementPoller.Sleep = { try await Task.sleep(for: $0) }
+	) -> MeasurementHistory {
+		MeasurementHistory(container: inMemoryContainer(), couldNotOpenStore: false, client: client, sleep: sleep)
 	}
 
 	private static var schema: Schema {
@@ -222,7 +237,7 @@ final class MeasurementHistory {
 			return nil
 		}
 
-		let poller = MeasurementPoller(fetcher: client)
+		let poller = MeasurementPoller(fetcher: client, sleep: sleep)
 
 		for index in run.targets.indices {
 			guard let measurementID = run.targets[index].id else {
@@ -254,29 +269,39 @@ final class MeasurementHistory {
 
 	/// Applies the retention setting and trims old schedule runs to their figures (`ScheduleRetention`). Runs at launch
 	/// and, while the app keeps running, once a day from the schedule runner.
-	func maintain(now: Date) {
+	///
+	/// - Parameter retention: The retention setting, for tests.
+	/// - Returns: The pass, which callers may wait for.
+	@discardableResult
+	func maintain(now: Date, retention: HistoryRetention = .current) -> Task<Void, Never> {
 		runMaintenance {
-			await self.deleteRecords(beyond: HistoryRetention.current, now: now)
+			await self.deleteRecords(beyond: retention, now: now)
 			await self.trimScheduleRuns(now: now)
 		}
 	}
 
 	/// Deletes unpinned records older than `retention` allows, such as right after the user chose a shorter one. Runs
 	/// still in progress are kept.
-	func prune(keeping retention: HistoryRetention, now: Date) {
+	///
+	/// - Returns: The pass, which callers may wait for.
+	@discardableResult
+	func prune(keeping retention: HistoryRetention, now: Date) -> Task<Void, Never> {
 		runMaintenance {
 			await self.deleteRecords(beyond: retention, now: now)
 		}
 	}
 
 	/// Starts `pass` once the passes started before it have finished, so no two change the same records.
-	private func runMaintenance(_ pass: @escaping @MainActor () async -> Void) {
+	private func runMaintenance(_ pass: @escaping @MainActor () async -> Void) -> Task<Void, Never> {
 		let previous = maintenance
-
-		maintenance = Task {
+		let task = Task {
 			await previous?.value
 			await pass()
 		}
+
+		maintenance = task
+
+		return task
 	}
 
 	private func deleteRecords(beyond retention: HistoryRetention, now: Date) async {

@@ -214,7 +214,7 @@ enum RunStatus {
 /// than the faster one at each probe, unsigned and worded as "faster", so it never contradicts the win count: the
 /// probe table's Difference column signs the same differences as the second target minus the first. A median that
 /// shows as zero, when most probes are ties, is left out.
-private struct ComparisonVerdict {
+struct ComparisonVerdict {
 	let text: String
 
 	init?(run: MeasurementRun) {

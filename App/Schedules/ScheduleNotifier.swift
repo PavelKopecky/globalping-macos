@@ -10,7 +10,7 @@ import UserNotifications
 @Observable
 final class ScheduleNotifier: NSObject, UNUserNotificationCenterDelegate {
 	/// What a clicked notification opens.
-	enum Target {
+	enum Target: Equatable {
 		case run(UUID)
 		case schedule(UUID)
 		case account
@@ -21,10 +21,25 @@ final class ScheduleNotifier: NSObject, UNUserNotificationCenterDelegate {
 
 	@ObservationIgnored var onOpen: ((Target) -> Void)?
 
+	/// A notification as the notifier posts it: one with the same `id` replaces it.
+	struct Note: Equatable {
+		let id: String
+		let title: String
+		let body: String
+		let target: Target
+	}
+
+	/// Where notifications go instead of the notification center, such as a test's list; `nil` posts them.
+	private let deliver: ((Note) -> Void)?
+
 	private nonisolated static let logger = Logger(subsystem: "io.globalping.mac", category: "Notifications")
 
 	private var center: UNUserNotificationCenter {
 		UNUserNotificationCenter.current()
+	}
+
+	init(deliver: ((Note) -> Void)? = nil) {
+		self.deliver = deliver
 	}
 
 	func start() {
@@ -80,6 +95,11 @@ final class ScheduleNotifier: NSObject, UNUserNotificationCenterDelegate {
 	}
 
 	private func post(id: String, title: String, body: String, target: Target) {
+		if let deliver {
+			deliver(Note(id: id, title: title, body: body, target: target))
+			return
+		}
+
 		let content = UNMutableNotificationContent()
 		content.title = title
 		content.body = body

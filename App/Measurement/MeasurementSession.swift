@@ -52,6 +52,11 @@ final class MeasurementSession {
 	private let service: GlobalpingService
 	/// Where runs are recorded; `nil` keeps them in memory only, as in previews.
 	private let history: MeasurementHistory?
+	/// Where the quick measure's choices are remembered (`QuickMeasureDefaults`).
+	private let quickMeasureDefaults: UserDefaults
+	private let now: () -> Date
+	/// How polling waits between requests (`MeasurementPoller`).
+	private let sleep: MeasurementPoller.Sleep
 	/// Creates the comparison measurement of `run` and polls its targets.
 	@ObservationIgnored private var pollingTask: Task<Void, Never>? {
 		didSet {
@@ -59,10 +64,20 @@ final class MeasurementSession {
 		}
 	}
 
-	init(service: GlobalpingService, history: MeasurementHistory? = nil, quickDraft: MeasurementDraft = MeasurementDraft(limit: QuickMeasureDefaults.limit)) {
+	init(
+		service: GlobalpingService,
+		history: MeasurementHistory? = nil,
+		quickDraft: MeasurementDraft = MeasurementDraft(limit: QuickMeasureDefaults.limit),
+		quickMeasureDefaults: UserDefaults = .standard,
+		now: @escaping () -> Date = { .now },
+		sleep: @escaping MeasurementPoller.Sleep = { try await Task.sleep(for: $0) }
+	) {
 		self.service = service
 		self.history = history
 		self.quickDraft = quickDraft
+		self.quickMeasureDefaults = quickMeasureDefaults
+		self.now = now
+		self.sleep = sleep
 	}
 
 	/// The latest run, while it was started from the quick measure and the panel has not dismissed it. Reads `run`
@@ -95,9 +110,9 @@ final class MeasurementSession {
 		do {
 			let draft = origin == .composer ? draft : quickDraft
 
-			start(try draft.requests(maximumLimit: service.maximumProbeLimit), groupID: nil, origin: origin) {
+			start(try draft.requests(maximumLimit: service.maximumProbeLimit), groupID: nil, origin: origin) { [quickMeasureDefaults] in
 				if origin == .quickMeasure {
-					QuickMeasureDefaults.remember(draft)
+					QuickMeasureDefaults.remember(draft, in: quickMeasureDefaults)
 				}
 			}
 		} catch {
@@ -170,7 +185,7 @@ final class MeasurementSession {
 
 		pollingFailure = nil
 		pollingTask = Task {
-			await self.follow(runID: run.id, now: .now)
+			await self.follow(runID: run.id, now: self.now())
 		}
 	}
 
@@ -259,7 +274,7 @@ final class MeasurementSession {
 		startingOrigin = origin
 
 		Task { [service] in
-			let now = Date.now
+			let now = self.now()
 			let run: MeasurementRun
 
 			defer { startingOrigin = nil }
@@ -340,7 +355,7 @@ final class MeasurementSession {
 
 	/// Polls every target of the run until all have finished, updating the run as snapshots arrive.
 	private func poll(runID: UUID) async {
-		let poller = MeasurementPoller(fetcher: service.client)
+		let poller = MeasurementPoller(fetcher: service.client, sleep: sleep)
 		let ids = run?.targets.map(\.id) ?? []
 
 		await withTaskGroup(of: Void.self) { group in

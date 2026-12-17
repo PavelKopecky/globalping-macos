@@ -36,6 +36,9 @@ final class ScheduleRunner {
 	private let history: MeasurementHistory
 	private let service: GlobalpingService
 	let notifier: ScheduleNotifier
+	private let now: () -> Date
+	/// How polling, and a poll that lost the connection, wait (`MeasurementPoller`).
+	private let sleep: MeasurementPoller.Sleep
 
 	@ObservationIgnored private var timer: Task<Void, Never>?
 	@ObservationIgnored private var runTask: Task<Void, Never>?
@@ -57,10 +60,18 @@ final class ScheduleRunner {
 	private static let pollRetryDelay = Duration.seconds(15)
 	private static let logger = Logger(subsystem: "io.globalping.mac", category: "Schedules")
 
-	init(history: MeasurementHistory, service: GlobalpingService, notifier: ScheduleNotifier) {
+	init(
+		history: MeasurementHistory,
+		service: GlobalpingService,
+		notifier: ScheduleNotifier,
+		now: @escaping () -> Date = { .now },
+		sleep: @escaping MeasurementPoller.Sleep = { try await Task.sleep(for: $0) }
+	) {
 		self.history = history
 		self.service = service
 		self.notifier = notifier
+		self.now = now
+		self.sleep = sleep
 	}
 
 	private var context: ModelContext {
@@ -74,7 +85,11 @@ final class ScheduleRunner {
 
 		observers.append(workspace.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { [weak self] _ in
 			MainActor.assumeIsolated {
-				self?.didWake(now: .now)
+				guard let self else {
+					return
+				}
+
+				self.didWake(now: self.now())
 			}
 		})
 
@@ -107,7 +122,7 @@ final class ScheduleRunner {
 	/// Pauses or resumes a schedule for the user, and waits for its next run accordingly.
 	func setEnabled(_ isEnabled: Bool, for schedule: Schedule) {
 		if isEnabled {
-			schedule.resume(now: .now)
+			schedule.resume(now: now())
 		} else {
 			schedule.pause()
 		}
@@ -120,6 +135,11 @@ final class ScheduleRunner {
 	func delete(_ schedule: Schedule, keepingRuns: Bool) {
 		history.delete(schedule, keepingRuns: keepingRuns)
 		update()
+	}
+
+	/// The run in progress, from creating its measurements to evaluating its alerts, for tests to wait for.
+	var runInProgress: Task<Void, Never>? {
+		runTask
 	}
 
 	/// Whether `schedule`'s run is being created or followed.
@@ -147,7 +167,7 @@ final class ScheduleRunner {
 		timer?.cancel()
 		timer = nil
 
-		let now = Date.now
+		let now = self.now()
 		let schedules = (try? context.fetch(FetchDescriptor<Schedule>.allSchedules)) ?? []
 
 		setKeepsTimersPrecise(schedules.contains(where: \.isEnabled))
@@ -214,7 +234,7 @@ final class ScheduleRunner {
 		timer = Task {
 			do {
 				// The continuous clock keeps counting while the Mac sleeps, so an elapsed deadline fires on wake.
-				try await Task.sleep(for: .seconds(max(date.timeIntervalSinceNow, 0)), tolerance: .seconds(1))
+				try await Task.sleep(for: .seconds(max(date.timeIntervalSince(self.now()), 0)), tolerance: .seconds(1))
 			} catch {
 				return
 			}
@@ -433,7 +453,7 @@ final class ScheduleRunner {
 	/// Polls every target to its end. A lost connection, such as when the Mac went to sleep during the run, or a server
 	/// error is retried a few times more than the poller does, since the API keeps the results; other errors end the run.
 	private func poll(_ run: inout MeasurementRun) async -> RunFailure? {
-		let poller = MeasurementPoller(fetcher: service.client)
+		let poller = MeasurementPoller(fetcher: service.client, sleep: sleep)
 
 		for index in run.targets.indices {
 			guard let measurementID = run.targets[index].id else {
@@ -452,7 +472,7 @@ final class ScheduleRunner {
 				} catch where GlobalpingClient.isTransient(error) && retries < Self.pollRetries {
 					retries += 1
 					Self.logger.info("Polling a scheduled run failed, retrying: \(error.localizedDescription, privacy: .public)")
-					try? await Task.sleep(for: Self.pollRetryDelay)
+					try? await sleep(Self.pollRetryDelay)
 				} catch {
 					return RunFailure(error, accountKind: service.account.kind)
 				}

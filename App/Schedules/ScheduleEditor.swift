@@ -7,7 +7,7 @@ import SwiftUI
 /// notify, the first time.
 struct ScheduleEditor: View {
 	/// The editor's own typed settings, for the message of a value out of range; in the order the editor shows them.
-	private enum Setting: CaseIterable {
+	enum Setting: CaseIterable {
 		case interval
 		case lossThreshold
 		case latencyThreshold
@@ -423,18 +423,28 @@ struct ScheduleEditor: View {
 
 	/// The settings in use that are out of range, with what to choose instead.
 	private var settingIssues: [Setting: String] {
+		Self.settingIssues(
+			customInterval: isCustomInterval ? intervalMinutes : nil,
+			lossThreshold: draft.type.measuresPacketLoss && rules.lossAbove != nil ? lossThreshold : nil,
+			latencyThreshold: rules.latencyAbove != nil ? latencyThreshold : nil
+		)
+	}
+
+	/// The settings out of range, with what to choose instead, of those in use: `nil` for the preset interval and for
+	/// the thresholds of rules that are off or don't apply.
+	static func settingIssues(customInterval: Int?, lossThreshold: Int?, latencyThreshold: Int?) -> [Setting: String] {
 		var issues: [Setting: String] = [:]
 
-		if isCustomInterval, !Self.intervalRange.contains(intervalMinutes) {
-			issues[.interval] = "Choose between \(Self.intervalRange.lowerBound) and \(Self.intervalRange.upperBound.formatted()) minutes (\(Self.intervalRange.upperBound / 60) hours)."
+		if let customInterval, !intervalRange.contains(customInterval) {
+			issues[.interval] = "Choose between \(intervalRange.lowerBound) and \(intervalRange.upperBound.formatted()) minutes (\(intervalRange.upperBound / 60) hours)."
 		}
 
-		if draft.type.measuresPacketLoss, rules.lossAbove != nil, !Self.lossRange.contains(lossThreshold) {
-			issues[.lossThreshold] = "Choose between \(Self.lossRange.lowerBound) and \(Self.lossRange.upperBound) %."
+		if let lossThreshold, !lossRange.contains(lossThreshold) {
+			issues[.lossThreshold] = "Choose between \(lossRange.lowerBound) and \(lossRange.upperBound) %."
 		}
 
-		if rules.latencyAbove != nil, !Self.latencyRange.contains(latencyThreshold) {
-			issues[.latencyThreshold] = "Choose between \(Self.latencyRange.lowerBound) and \(Self.latencyRange.upperBound.formatted()) ms."
+		if let latencyThreshold, !latencyRange.contains(latencyThreshold) {
+			issues[.latencyThreshold] = "Choose between \(latencyRange.lowerBound) and \(latencyRange.upperBound.formatted()) ms."
 		}
 
 		return issues

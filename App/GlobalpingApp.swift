@@ -1,7 +1,29 @@
 import SwiftData
 import SwiftUI
 
+/// Starts the app, or, when it hosts the unit tests, an app without state: the tests make their own history, account
+/// and runner, and the app's own would open the history on this Mac, read the keychain, resume unfinished runs and
+/// start the schedules.
 @main
+enum AppLauncher {
+	static func main() {
+		if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil {
+			TestHostApp.main()
+		} else {
+			GlobalpingApp.main()
+		}
+	}
+}
+
+/// The app the unit tests run in: no windows, no menu bar item and no app delegate.
+private struct TestHostApp: App {
+	var body: some Scene {
+		Settings {
+			EmptyView()
+		}
+	}
+}
+
 struct GlobalpingApp: App {
 	/// Owns the app's state and the menu bar item, which live as long as the app, with or without windows.
 	@NSApplicationDelegateAdaptor private var appDelegate: AppDelegate

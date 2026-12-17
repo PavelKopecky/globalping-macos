@@ -82,16 +82,18 @@ final class GlobalpingService {
 
 	let account: Account
 	let client: GlobalpingClient
-	/// Whether the Mac has a network connection; `nil` until `monitorNetwork()` hears first, and in previews.
-	private(set) var isOnline: Bool?
+	/// Whether the Mac has a network connection; `nil` until `monitorNetwork()` hears first, and in previews. Tests set
+	/// it themselves.
+	var isOnline: Bool?
 	private var probeDirectory: ProbeDirectory?
 	@ObservationIgnored private var probeLoad = ProbeLoad.idle
 	private(set) var allowance: Allowance?
 	@ObservationIgnored private var pathMonitor: NWPathMonitor?
 
-	init(account: Account) {
+	/// - Parameter session: Where the client sends its requests, such as a test's canned responses.
+	init(account: Account, session: URLSession = .globalping) {
 		self.account = account
-		self.client = GlobalpingClient(appVersion: Bundle.main.appVersion, tokenProvider: account.tokens)
+		self.client = GlobalpingClient(appVersion: Bundle.main.appVersion, tokenProvider: account.tokens, session: session)
 	}
 
 	/// The most probes a measurement may request.
