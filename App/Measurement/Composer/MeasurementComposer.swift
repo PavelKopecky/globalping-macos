@@ -62,7 +62,7 @@ struct MeasurementComposer: View {
 	private func mainFields(messages: [MeasurementDraft.Field: String]) -> some View {
 		WeightedRow(spacing: Spacing.medium) {
 			FormField(title: draft.isComparison ? "Targets · compared on the same probes" : MeasurementDraft.Field.target.title, message: messages[.target]) {
-				TextField("Target", text: $draft.target, prompt: Text("Hostname or IP — add a second after a comma to compare").foregroundStyle(.gpTextTertiary))
+				TextField("Target", text: $draft.target, prompt: Text("Hostname or IP").foregroundStyle(.gpTextTertiary))
 					.labelsHidden()
 					.gpFieldWell(isInvalid: messages[.target] != nil)
 					.onSubmit(onRun)
